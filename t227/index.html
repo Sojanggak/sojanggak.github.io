@@ -4652,7 +4652,7 @@ function sgOccl(S,P){const now=performance.now();if(S._oct&&now-S._oct<200)retur
 function openStartCam(){if(!VISITOR||mainOpen||!OPENP||!okCam(OPENP.cam)||camera.position.z<TL)return;const c=OPENP.cam;let x=c.p[0],y=c.p[1],z=c.p[2];
   if(walk){x=Math.min(CX1-.35,Math.max(CX0+.35,x));z=Math.min(CZ1-.25,Math.max(CZ0+.25,z));camera.position.set(x,MOBV?y:1.6,z);const dx=c.t[0]-x,dy=c.t[1]-y,dz=c.t[2]-z;yaw=Math.atan2(-dx,-dz);pitch=Math.max(-.6,Math.min(.5,Math.atan2(dy,Math.hypot(dx,dz))));camera.rotation.set(pitch,yaw,0,'YXZ');}
   else{camera.position.set(x,y,z);controls.target.set(c.t[0],c.t[1],c.t[2]);controls.update();}}
-setTimeout(()=>{try{openStartCam();}catch(_){}},0);
+setTimeout(()=>{try{openStartCam();}catch(_){}},0);window.__dbg={dog:{dogFree,dogHeadFree,dogPath,dogPick,dogSt},look(x,y,z,tx,ty,tz){camera.position.set(x,y,z);const dx=tx-x,dy=ty-y,dz=tz-z;yaw=Math.atan2(-dx,-dz);pitch=Math.atan2(dy,Math.hypot(dx,dz));camera.rotation.set(pitch,yaw,0,'YXZ');},exh:()=>({EXH,EXD:EXD&&{e:EXD.e,ax:EXD.ax,az:EXD.az,bx:EXD.bx,bz:EXD.bz},R:staffPolys()}),exhClick,walkZone,openSmRec,smFocus};
 /* v227: 모바일 — 조이스틱 위 메뉴를 '길잡이' 하나로 접고, 누르면 위로 펼침. 메뉴를 쓴 뒤 30초가 지나면 저절로 접힘 */
 const VM={open:false,t:0};
 function vmKick(){clearTimeout(VM.t);VM.t=setTimeout(()=>{if(VM.open){VM.open=false;vtbRender();}},30000);}
