@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><base href="/"><script>window.__T0=performance.now();if(/github\.io$/.test(location.hostname)){try{window.__PUBP=fetch("layout.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});}catch(e){}}</script>
+<head><base href="/"><script>window.__T=[['h',performance.now()]];if(/github\.io$/.test(location.hostname)){try{window.__PUBP=fetch("layout.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});}catch(e){}}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Online Sojanggak</title>
@@ -293,7 +293,7 @@ var STAFF_DEF=[[[0,7.98],[2.33,7.98],[2.33,12.03],[1.67,12.03],[1.67,99],[0,99]]
 if (!window.THREE || !THREE.OrbitControls) { document.getElementById('err').hidden = false; }
 else main();
 
-function main(){
+function main(){__T.push(['main',performance.now()]);
 // ---------------- 치수 (m) ----------------
 // 2026-11-27 실측: 폭 45×8+34=394 / 베란다 바닥 45×2+38=128 / 내창 샤시 15 / 내실 42+45×23+18=1095 / 베란다 층고 350
 const W=3.94, PT=.075, ZMIN=.07, BL=ZMIN+1.28+PT, TL=BL+PT+10.95, H=2.7, HB=3.5;
@@ -2604,7 +2604,7 @@ let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.ad
 
 /* v223: 방문자가 현관 앞에 있는 동안 가구를 몇 개씩 나눠 그려(셰이더 준비) 첫 화면을 빨리 띄움 */
 const WARM={on:false,q:[],tot:0,prev:[],after:[]};
-function warmStart(){if(!VISITOR||mainOpen||camera.position.z<TL)return;const g=[...furnRoot.children];if(!g.length)return;for(const k of g)k.traverse(o=>{if(o.isMesh||o.isLine||o.isPoints||o.isSprite)o.layers.set(1);});WARM.q=g;WARM.tot=g.length;WARM.on=true;warmUI();}
+function warmStart(){__T.push(['warmStart',performance.now()]);if(!VISITOR||mainOpen||camera.position.z<TL)return;const g=[...furnRoot.children];if(!g.length)return;for(const k of g)k.traverse(o=>{if(o.isMesh||o.isLine||o.isPoints||o.isSprite)o.layers.set(1);});WARM.q=g;WARM.tot=g.length;WARM.on=true;warmUI();}
 function warmStep(){for(const o of WARM.prev)o.frustumCulled=true;WARM.prev.length=0;if(!WARM.on)return;
   const b=WARM.q.splice(0,WARM.after.length?36:(MOBV?8:14));
   for(const k of b)k.traverse(o=>{if(o.layers.mask===2){o.layers.set(0);if(o.frustumCulled){o.frustumCulled=false;WARM.prev.push(o);}}});
@@ -3116,7 +3116,7 @@ function tick0(now){
   try{warmStep();}catch(_){WARM.on=false;}renderer.render(scene,camera);
 }
 // 한 프레임에서 오류가 나도 화면이 멈추지 않게: 오류는 기록하고 다음 프레임을 계속 그림
-let tickErr=0;function tick(now){try{tick0(now);}catch(e){tickErr++;if(tickErr<4){console.error(e);const d=document.getElementById('errBox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'errBox'}));d.style.cssText='position:fixed;left:10px;bottom:46px;z-index:30;max-width:60vw;background:#b3261e;color:#fff;font:11px/1.4 monospace;padding:6px 9px;border-radius:8px;white-space:pre-wrap';d.textContent='화면 오류: '+(e&&e.message)+'\n'+String(e&&e.stack||'').split('\n').slice(1,4).join('\n');}try{renderer.render(scene,camera);}catch(_){}}requestAnimationFrame(tick);}
+let tickErr=0;function tick(now){if(!window.__fr)window.__fr=0;if(window.__fr++<40)__T.push(['f'+window.__fr+(WARM.on?'w':''),performance.now()]);try{tick0(now);}catch(e){tickErr++;if(tickErr<4){console.error(e);const d=document.getElementById('errBox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'errBox'}));d.style.cssText='position:fixed;left:10px;bottom:46px;z-index:30;max-width:60vw;background:#b3261e;color:#fff;font:11px/1.4 monospace;padding:6px 9px;border-radius:8px;white-space:pre-wrap';d.textContent='화면 오류: '+(e&&e.message)+'\n'+String(e&&e.stack||'').split('\n').slice(1,4).join('\n');}try{renderer.render(scene,camera);}catch(_){}}requestAnimationFrame(tick);}
 if(!ok){fixGeom();autosave();}
 // ---------------- 안내판 (방콕 거리 표지판 모양, 공간에 고정된 3D 판) ----------------
 // uid: 붙을 가구 번호, lx/lz: 가구 기준 위치(앞 = +z), y: 판 가운데 높이. 방향은 가구의 sgr(45° 단위)로 돌림
@@ -4345,7 +4345,7 @@ function tapWalk(e){if(camTw||BKV.on)return;rcAt(e);const R=sgRc.ray,p=camera.po
     else{pts.push(...[...P_in].reverse());if(b===2)pts.push(...[...M_in].reverse());}}
   pts.push(dest);WALKP={pts,i:0,st:0,face};MW.face=null;ringAt(dest[0],dest[1]);}
 try{if(VISITOR)warmStart();}catch(_){}
-window.__v192ok=1;
+__T.push(['mainEnd',performance.now()]);window.__v192ok=1;
 /* ---------- 로딩 화면 걷기 ---------- */
 {const ld=document.getElementById('ld');if(ld)requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{ld.style.opacity=0;setTimeout(()=>ld.remove(),700);},500)));}
 
