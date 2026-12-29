@@ -1677,7 +1677,7 @@ function load(json){const o=typeof json==='string'?JSON.parse(json):json;if(!o||
   renderLib();setItems(o.items);
   memos=(Array.isArray(o.memos)?o.memos:[]).filter(m=>m&&isFinite(m.x0)&&isFinite(m.z1)).map(m=>({id:memoSeq++,x0:+m.x0,z0:+m.z0,x1:+m.x1,z1:+m.z1,text:String(m.text||'').slice(0,500),src:m.src==='all'?'all':'store',last:m.last?String(m.last).slice(0,200):undefined}));drawMemos();renderMemoList();
   const skL=items.find(i=>types[i.type].kind==='sink');
-  if((+o.geo||1)<GEO||(skL&&!sinkOK(skL))){const r=fixGeom(+o.geo||1);if(r.moved.length||r.nudged.length||r.added.length){geoReport=r;setTimeout(()=>{changed();showGeoReport();},400);}}}
+  if((+o.geo||1)<GEO||(skL&&!sinkOK(skL))){const r=fixGeom(+o.geo||1);if(r.moved.length||r.nudged.length||r.added.length){geoReport=r;setTimeout(()=>{changed();if(!VISITOR)showGeoReport();},400);}}}
 // ---- 실측 반영(geo 2): 벽·기둥·내창·수도 라인·싱크대 자리에 걸리는 가구는 5cm 안에서 살짝 밀어 보고, 안 되면 '배치 필요' 구역으로 ----
 const GEO=28;let geoReport=null;
 function fixGeom(g0=1){const K=it=>types[it.type].kind,nudged=[],moved=[],added=[];
