@@ -2632,7 +2632,7 @@ function smEnsure(){if(SMAP.req)return;SMAP.req=true;const go=()=>{fetch('photos
 function smCover(n){if(SMAP.cov[n])return SMAP.cov[n];const im=new Image();im.onload=()=>{im._ok=1;smRedrawSoon();};im.src='photos/bk/'+n+'.webp';return SMAP.cov[n]=im;}
 let smRT=0;function smRedrawSoon(){clearTimeout(smRT);smRT=setTimeout(smRedraw,120);}
 /* 그리기: W×H 캔버스에 지도. o.panel 이면 핀도 2D로, 아니면(벽 보드) 핀은 3D로 따로 */
-function smDraw(x,W,H,o){o=o||{};const B=SMAP.bx,u=o.u||W/2048,cs=Math.min(2,u/(W/2048)),D=SMAP.data,en=LANG==='en',P=(lo,la)=>[(lo-B[0])/(B[2]-B[0])*W,(B[3]-la)/(B[3]-B[1])*H];
+function smDraw(x,W,H,o){o=o||{};const B=SMAP.bx,u=o.u||W/2048,cs=Math.min(1.2,u/(W/2048)),D=SMAP.data,en=LANG==='en',P=(lo,la)=>[(lo-B[0])/(B[2]-B[0])*W,(B[3]-la)/(B[3]-B[1])*H];
   x.save();x.setTransform(1,0,0,1,0,0);const sg=x.createLinearGradient(0,0,0,H);sg.addColorStop(0,'#d6e5ec');sg.addColorStop(1,'#c8dbe5');x.fillStyle=sg;x.fillRect(0,0,W,H);
   if(D){const sx=W/((B[2]-B[0])*100),sy=H/((B[3]-B[1])*100);const T100=()=>x.setTransform(sx,0,0,-sy,-B[0]*100*sx,B[3]*100*sy),T20=()=>x.setTransform(sx*5,0,0,-sy*5,-B[0]*100*sx,B[3]*100*sy);
     T100();x.fillStyle='#f5f0e2';x.fill(D.land);
@@ -2642,7 +2642,7 @@ function smDraw(x,W,H,o){o=o||{};const B=SMAP.bx,u=o.u||W/2048,cs=Math.min(2,u/(
     for(const R of SM_RIDGE){const pts=R.map(p=>P(p[0],p[1]));x.lineWidth=2.2*u;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
       let acc=0;for(let i=1;i<pts.length;i++){const[ax,ay]=pts[i-1],[bx,by]=pts[i],L=Math.hypot(bx-ax,by-ay);for(let s=(18*u-acc);s<L;s+=18*u){const t=s/L,cx=ax+(bx-ax)*t,cy=ay+(by-ay)*t,k=5*u;x.beginPath();x.moveTo(cx-k,cy+k*.55);x.lineTo(cx,cy-k*.9);x.lineTo(cx+k,cy+k*.55);x.closePath();x.fill();}acc=(acc+L)%(18*u);}}
     /* 강 */
-    for(const r of D.riv){T20();x.strokeStyle=r.rk<=3?'rgba(58,132,186,.95)':'rgba(70,146,196,.75)';x.lineWidth=(r.rk<=2?2.4:r.rk<=4?1.7:1.2)*u/(sx*5);x.stroke(r.p);}
+    for(const r of D.riv){T20();x.strokeStyle=r.rk<=3?'rgba(58,132,186,.9)':'rgba(80,150,196,.55)';x.lineWidth=(r.rk<=2?2.2:r.rk<=4?1.4:1)*u/(sx*5);x.stroke(r.p);}
     /* 해안선 */
     T100();x.strokeStyle='#5f7f8f';x.lineWidth=1.4*u/sx;x.stroke(D.land);
     /* 국경: 흰 테 + 진한 점선 */
@@ -2652,10 +2652,20 @@ function smDraw(x,W,H,o){o=o||{};const B=SMAP.bx,u=o.u||W/2048,cs=Math.min(2,u/(
   /* 나라 이름 + 책 표지 */
   const it=smItem(),bkc=smBkc(it),byC={};for(const n in bkc){if(BKM[n])(byC[bkc[n]]=byC[bkc[n]]||[]).push(+n);}
   const pxm=W/1.03,cov=[];o.hit=o.hit||{};o.hit.cov=cov;
-  for(const c in SM_CTRY){const[k,e,lo0,la0,sz]=SM_CTRY[c];let px,py,off=false;if(lo0==null){[px,py]=P(B[0]+2.6,14.6);off=true;}else[px,py]=P(lo0,la0);const fs=(off?13:15)*sz+(byC[c]?3:0);
-    x.font=F(fs,byC[c]?800:600);x.lineWidth=4*u;x.strokeStyle='rgba(255,255,255,.9)';x.fillStyle=byC[c]?'#1d1d1b':'rgba(60,60,58,.82)';const lab=(off?'◀ ':'')+(en?e:k);x.strokeText(lab,px,py);x.fillText(lab,px,py);
-    const bs=byC[c];if(!bs)continue;const sz_=bs.map(n=>{const b=BKM[n],hh=b.h/180*.04*pxm*cs;return[hh*b.w/b.h,hh];}),gap=5*u,tw=sz_.reduce((a,v)=>a+v[0],0)+gap*(bs.length-1);let cx=px-tw/2;const by=py-fs*u*.75-4*u;
-    bs.forEach((n,i)=>{const[w_,h_]=sz_[i],im=smCover(n);x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=5*u;x.shadowOffsetY=2*u;x.fillStyle=BKM[n].c||'#ddd';x.fillRect(cx,by-h_,w_,h_);x.restore();if(im._ok)x.drawImage(im,cx,by-h_,w_,h_);x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1*u;x.strokeRect(cx,by-h_,w_,h_);cov.push({n,x:cx,y:by-h_,w:w_,h:h_});cx+=w_+gap;});}
+  const labs=[],grps=[];
+  for(const c in SM_CTRY){const[k,e,lo0,la0,sz]=SM_CTRY[c];let px,py,off=false;if(lo0==null){[px,py]=P(B[0]+2.6,14.6);off=true;}else[px,py]=P(lo0,la0);const fs=(off?13:15)*sz+(byC[c]?3:0),lab=(off?'◀ ':'')+(en?e:k);x.font=F(fs,byC[c]?800:600);const lw=x.measureText(lab).width;
+    labs.push({c,px,py,fs,lab,bold:!!byC[c],r:{x:px-lw/2-2*u,y:py-fs*u*.6,w:lw+4*u,h:fs*u*1.2}});
+    const bs=byC[c];if(!bs)continue;const sz_=bs.map(n=>{const b=BKM[n],hh=b.h/180*.04*pxm*cs;return[hh*b.w/b.h,hh];}),gap=4*u,tw=sz_.reduce((a,v)=>a+v[0],0)+gap*(bs.length-1),th=Math.max(...sz_.map(v=>v[1]));
+    grps.push({bs,sz_,gap,ax:px,ay:py-fs*u*.62,x:px-tw/2,y:py-fs*u*.75-4*u-th,w:tw,h:th});}
+  /* 표지끼리, 표지와 나라 이름이 겹치지 않게 조금씩 밀어 냄 */
+  {const m=3*u,ov=(a,b)=>Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)+m,ovy=(a,b)=>Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)+m;
+    for(let it_=0;it_<80;it_++){let mv=false;for(let i=0;i<grps.length;i++){const A=grps[i];
+      for(let j=i+1;j<grps.length;j++){const Bq=grps[j],ox=ov(A,Bq),oy=ovy(A,Bq);if(ox>0&&oy>0){mv=true;if(ox<oy*1.4){const s=(A.x+A.w/2<Bq.x+Bq.w/2?-1:1)*ox/2;A.x+=s;Bq.x-=s;}else{const s=(A.y+A.h/2<Bq.y+Bq.h/2?-1:1)*oy/2;A.y+=s;Bq.y-=s;}}}
+      for(const L_ of labs){const R=L_.r,ox=ov(A,R),oy=ovy(A,R);if(ox>0&&oy>0){mv=true;if(ox<oy*1.4)A.x+=(A.x+A.w/2<R.x+R.w/2?-1:1)*ox;else A.y+=(A.y+A.h/2<R.y+R.h/2?-1:1)*oy;}}
+      A.x=Math.max(4*u,Math.min(W-A.w-4*u,A.x));A.y=Math.max(4*u,Math.min(H-A.h-4*u,A.y));}if(!mv)break;}}
+  for(const G of grps){const cx0=G.x+G.w/2,cy0=G.y+G.h;if(Math.hypot(cx0-G.ax,cy0-G.ay)>10*u){x.strokeStyle='rgba(40,40,40,.55)';x.lineWidth=1.2*u;x.beginPath();x.moveTo(cx0,cy0);x.lineTo(G.ax,G.ay);x.stroke();x.fillStyle='rgba(40,40,40,.6)';x.beginPath();x.arc(G.ax,G.ay,2*u,0,7);x.fill();}
+    let cx=G.x;G.bs.forEach((n,i)=>{const[w_,h_]=G.sz_[i],y_=G.y+G.h-h_,im=smCover(n);x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=5*u;x.shadowOffsetY=2*u;x.fillStyle=BKM[n].c||'#ddd';x.fillRect(cx,y_,w_,h_);x.restore();if(im._ok)x.drawImage(im,cx,y_,w_,h_);x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1*u;x.strokeRect(cx,y_,w_,h_);cov.push({n,x:cx,y:y_,w:w_,h:h_});cx+=w_+G.gap;});}
+  for(const L_ of labs){x.font=F(L_.fs,L_.bold?800:600);x.lineWidth=4*u;x.strokeStyle='rgba(255,255,255,.9)';x.fillStyle=L_.bold?'#1d1d1b':'rgba(60,60,58,.82)';x.strokeText(L_.lab,L_.px,L_.py);x.fillText(L_.lab,L_.px,L_.py);}
   /* 다녀온 도시 이름(벽 보드는 3D 핀 옆에) */
   const C=smCities();x.textAlign='left';for(const ct of C){const[px,py]=P(ct.lo,ct.la);x.font=F(12.5,700);x.lineWidth=3.5*u;x.strokeStyle='rgba(255,255,255,.92)';x.fillStyle='#5b4300';const t=en&&ct.e?ct.e:ct.n;x.strokeText(t,px+11*u,py+9*u);x.fillText(t,px+11*u,py+9*u);}
   if(o.panel){const pin=(px,py,col,dk,sel)=>{x.save();x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.ellipse(px+4*u,py+4*u,8*u,5*u,0,0,7);x.fill();x.fillStyle=col;x.strokeStyle=dk;x.lineWidth=1.4*u;x.beginPath();x.arc(px,py,8.5*u*(sel?1.25:1),0,7);x.fill();x.stroke();x.fillStyle=dk;x.globalAlpha=.55;x.beginPath();x.arc(px,py,4.6*u,0,7);x.fill();x.globalAlpha=1;x.fillStyle=col;x.beginPath();x.arc(px,py,3.4*u,0,7);x.fill();x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(px-3*u,py-3.4*u,2*u,0,7);x.fill();x.restore();};
@@ -2695,7 +2705,7 @@ window.__smOpen=()=>SMP.open;window.__sm={open:()=>openSeaMap(),S:SMAP,redraw:()
 function smClose(){smPan.hidden=true;SMP.open=false;SMP.mode=null;SMP.tmp=null;SMP.sel=null;smTip.hidden=true;resumeWalk&&setTimeout(resumeWalk,50);}
 smPan.querySelector('.sm-x').onclick=smClose;smPan.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target===smPan)smClose();});smPan.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&SMP.open)smClose();});
-SMP.draw=()=>{const r=smCv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.max(300,Math.round(r.width*dpr)),H=Math.round(W*1358/2048);if(smCv.width!==W){smCv.width=W;smCv.height=H;}SMP.u=Math.max(W/2048*1.6,dpr*.75);SMP.hit=smDraw(smCv.getContext('2d'),W,H,{u:Math.max(W/2048*1.6,dpr*.75),panel:true,tmp:SMP.tmp,tmpc:SMP.mode==='city'?'#ffd21f':'#2f7de1',sel:SMP.sel}).hit;};
+SMP.draw=()=>{const r=smCv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.max(300,Math.round(r.width*dpr)),H=Math.round(W*1358/2048);if(smCv.width!==W){smCv.width=W;smCv.height=H;}SMP.u=Math.max(W/2048*1.45,dpr*.75);SMP.hit=smDraw(smCv.getContext('2d'),W,H,{u:SMP.u,panel:true,tmp:SMP.tmp,tmpc:SMP.mode==='city'?'#ffd21f':'#2f7de1',sel:SMP.sel}).hit;};
 function smTipAt(cx,cy,html,btns){smTip.innerHTML=html;smTip.hidden=false;for(const b of btns||[])smTip.append(b);const cw=smCv.getBoundingClientRect(),tw=smTip.offsetWidth,th=smTip.offsetHeight;let lx=cx+12,ly=cy+12;if(lx+tw>cw.width-6)lx=cx-tw-12;if(ly+th>cw.height-6)ly=Math.max(6,cy-th-12);smTip.style.left=Math.max(6,lx)+'px';smTip.style.top=ly+'px';}
 smCv.addEventListener('click',e=>{const r=smCv.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top,k=smCv.width/r.width,X=cx*k,Y=cy*k,[lo,la]=smUVinv(cx/r.width,cy/r.height);
   if(SMP.mode){SMP.tmp=[lo,la];SMP.draw();smForm();return;}
