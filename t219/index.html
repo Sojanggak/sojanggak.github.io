@@ -4106,7 +4106,7 @@ function personWave(it){const pg=objs.get(it.id),P=pg&&pg.userData.parm;if(!P)re
   if(!A){A={it,pg,P,ag,t:0,y0:pg.rotation.y,b:el('div','wvb')};A.b.style.opacity=0;document.body.append(A.b);WAVES.push(A);}else A.t=Math.min(A.t,.5);
   let g;do{g=pool[Math.floor(Math.random()*pool.length)];}while(pool.length>1&&g===A.g);A.g=g;A.b.textContent=g;
   const cp=pg.parent.worldToLocal(camera.position.clone());let d=Math.atan2(cp.x-pg.position.x,cp.z-pg.position.z)-A.y0;d=Math.atan2(Math.sin(d),Math.cos(d));A.dy=Math.max(-1.35,Math.min(1.35,d));}
-function waveTick(dt){for(let k=WAVES.length-1;k>=0;k--){const A=WAVES[k],pg=objs.get(A.it.id);if(pg!==A.pg||!items.includes(A.it)){A.b.remove();WAVES.splice(k,1);continue;}A.t+=dt;const t=A.t,P=A.P,T1=.55,T2=3.0,T3=3.7;
+window.__dbg={get DOTS(){return DOTS},personWave,openFlip,objs,get items(){return items},dotsFor};function waveTick(dt){for(let k=WAVES.length-1;k>=0;k--){const A=WAVES[k],pg=objs.get(A.it.id);if(pg!==A.pg||!items.includes(A.it)){A.b.remove();WAVES.splice(k,1);continue;}A.t+=dt;const t=A.t,P=A.P,T1=.55,T2=3.0,T3=3.7;
     const tw=t<T1?easeIO(t/T1):t<T2?1:t<T3?1-easeIO((t-T2)/(T3-T2)):0;pg.rotation.y=A.y0+A.dy*tw;
     const L_=P.sh.distanceTo(P.el)+P.el.distanceTo(P.wr),dir=new THREE.Vector3(P.sx*(.42+.2*Math.sin((t-T1)*9)),.88,.2).normalize(),up=P.sh.clone().addScaledVector(dir,L_*.9);
     const ar=t<T1?easeIO(t/T1):t<T2-.15?1:t<T3-.1?1-easeIO((t-T2+.15)/(T3-.1-T2+.15)):0;const W=P.wr.clone().lerp(up,ar);
