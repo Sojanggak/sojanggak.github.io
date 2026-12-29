@@ -3102,7 +3102,7 @@ function tick0(now){
   renderer.render(scene,camera);
 }
 // 한 프레임에서 오류가 나도 화면이 멈추지 않게: 오류는 기록하고 다음 프레임을 계속 그림
-let tickErr=0;function tick(now){try{tick0(now);}catch(e){tickErr++;if(tickErr<4){console.error(e);const d=document.getElementById('errBox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'errBox'}));d.style.cssText='position:fixed;left:10px;bottom:46px;z-index:30;max-width:60vw;background:#b3261e;color:#fff;font:11px/1.4 monospace;padding:6px 9px;border-radius:8px;white-space:pre-wrap';d.textContent='화면 오류: '+(e&&e.message)+'\n'+String(e&&e.stack||'').split('\n').slice(1,4).join('\n');}try{renderer.render(scene,camera);}catch(_){}}requestAnimationFrame(tick);}
+let tickErr=0;function tick(now){if(!window.__fr)window.__fr=0;if(window.__fr++<6)window.__T.push(['fr'+window.__fr,performance.now()]);try{tick0(now);}catch(e){tickErr++;if(tickErr<4){console.error(e);const d=document.getElementById('errBox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'errBox'}));d.style.cssText='position:fixed;left:10px;bottom:46px;z-index:30;max-width:60vw;background:#b3261e;color:#fff;font:11px/1.4 monospace;padding:6px 9px;border-radius:8px;white-space:pre-wrap';d.textContent='화면 오류: '+(e&&e.message)+'\n'+String(e&&e.stack||'').split('\n').slice(1,4).join('\n');}try{renderer.render(scene,camera);}catch(_){}}requestAnimationFrame(tick);}
 if(!ok){fixGeom();autosave();}
 (window.__T=window.__T||[]).push(['signs',performance.now()]);// ---------------- 안내판 (방콕 거리 표지판 모양, 공간에 고정된 3D 판) ----------------
 // uid: 붙을 가구 번호, lx/lz: 가구 기준 위치(앞 = +z), y: 판 가운데 높이. 방향은 가구의 sgr(45° 단위)로 돌림
@@ -3814,7 +3814,7 @@ addEventListener('keydown',e=>{if(!BKV.on)return;if(e.key==='Escape')closeBooks(
     try{const v=JSON.parse(s.blind||'null');if(Array.isArray(v)){$('bl').value=+v[0]||0;$('ba').value=+v[1]||0;setBlind(+v[0]||0,+v[1]||0);LS.set('sj1315-blind',s.blind);}}catch(e){}
     if(s.screen!=null&&isFinite(+s.screen)){$('scr').value=+s.screen;setDrop(+s.screen);LS.set('sj1315-screen',String(s.screen));}
     if(s.light){try{applyLights(JSON.parse(s.light));LS.set('sj1315-light',s.light);}catch(e){}}}
-  function loadPub(d){if(!d||typeof d.snap!=='string')return;window.__T.push(['pub0',performance.now()]);setTimeout(()=>window.__T.push(['pub1',performance.now()]));applying=true;try{load(d.snap);applySet(d.set);}catch(e){}applying=false;try{staffBuild();}catch(e){}}
+  function loadPub(d){if(!d||typeof d.snap!=='string')return;window.__T.push(['pub0',performance.now()]);setTimeout(()=>window.__T.push(['pub1',performance.now()]));applying=true;try{load(d.snap);window.__T.push(['pubLoad',performance.now()]);applySet(d.set);window.__T.push(['pubSet',performance.now()]);}catch(e){}applying=false;try{staffBuild();}catch(e){}window.__T.push(['pubStaff',performance.now()]);}
   function loadStatic(){fetch('layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&VISITOR)loadPub(d);}).catch(()=>{});}
   function applyRemote(d,quiet){const s=d.snap;if(typeof s!=='string'||s===snap())return;applying=true;
     try{pushUndo();load(s);autosave();applySet(d.set);LS.set('sj1315-auto-t',String(d.t||Date.now()));lastSnap=s;if(!quiet)toast('다른 기기에서 바꾼 배치를 불러왔어요 · 실행 취소로 되돌릴 수 있어요');}catch(e){}applying=false;}
