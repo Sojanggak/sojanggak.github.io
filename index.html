@@ -2656,14 +2656,14 @@ function smDraw(x,W,H,o){o=o||{};const B=SMAP.bx,u=o.u||W/2048,cs=Math.min(1.2,u
   for(const c in SM_CTRY){const[k,e,lo0,la0,sz,side]=SM_CTRY[c];if(side&&!byC[c])continue;const[px,py]=P(lo0,la0),off=!!side;const fs=(off?13:15)*sz+(byC[c]?3:0),nm=en?e:k,lab=side==='L'?'◀ '+nm:side==='R'?nm+' ▶':nm;x.font=F(fs,byC[c]?800:600);const lw=x.measureText(lab).width;
     labs.push({c,px,py,fs,lab,bold:!!byC[c],r:{x:px-lw/2-2*u,y:py-fs*u*.6,w:lw+4*u,h:fs*u*1.2}});
     const bs=byC[c];if(!bs)continue;const sz_=bs.map(n=>{const b=BKM[n],hh=b.h/180*.04*pxm*cs;return[hh*b.w/b.h,hh];}),gap=4*u,tw=sz_.reduce((a,v)=>a+v[0],0)+gap*(bs.length-1),th=Math.max(...sz_.map(v=>v[1]));
-    grps.push({bs,sz_,gap,ax:px,ay:py-fs*u*.62,x:px-tw/2,y:py-fs*u*.75-4*u-th,w:tw,h:th});}
+    {const up=py-fs*u*.75-4*u-th>6*u;grps.push({bs,sz_,gap,ax:px,ay:up?py-fs*u*.62:py+fs*u*.62,x:px-tw/2,y:up?py-fs*u*.75-4*u-th:py+fs*u*.75+4*u,w:tw,h:th});}}
   /* 표지끼리, 표지와 나라 이름이 겹치지 않게 조금씩 밀어 냄 */
   {const m=3*u,ov=(a,b)=>Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)+m,ovy=(a,b)=>Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)+m;
-    for(let it_=0;it_<80;it_++){let mv=false;for(let i=0;i<grps.length;i++){const A=grps[i];
+    for(let it_=0;it_<240;it_++){let mv=false;for(let i=0;i<grps.length;i++){const A=grps[i];
       for(let j=i+1;j<grps.length;j++){const Bq=grps[j],ox=ov(A,Bq),oy=ovy(A,Bq);if(ox>0&&oy>0){mv=true;if(ox<oy*1.4){const s=(A.x+A.w/2<Bq.x+Bq.w/2?-1:1)*ox/2;A.x+=s;Bq.x-=s;}else{const s=(A.y+A.h/2<Bq.y+Bq.h/2?-1:1)*oy/2;A.y+=s;Bq.y-=s;}}}
       for(const L_ of labs){const R=L_.r,ox=ov(A,R),oy=ovy(A,R);if(ox>0&&oy>0){mv=true;if(ox<oy*1.4)A.x+=(A.x+A.w/2<R.x+R.w/2?-1:1)*ox;else A.y+=(A.y+A.h/2<R.y+R.h/2?-1:1)*oy;}}
       A.x=Math.max(4*u,Math.min(W-A.w-4*u,A.x));A.y=Math.max(4*u,Math.min(H-A.h-4*u,A.y));}if(!mv)break;}}
-  for(const G of grps){const cx0=G.x+G.w/2,cy0=G.y+G.h;if(Math.hypot(cx0-G.ax,cy0-G.ay)>10*u){x.strokeStyle='rgba(40,40,40,.55)';x.lineWidth=1.2*u;x.beginPath();x.moveTo(cx0,cy0);x.lineTo(G.ax,G.ay);x.stroke();x.fillStyle='rgba(40,40,40,.6)';x.beginPath();x.arc(G.ax,G.ay,2*u,0,7);x.fill();}
+  for(const G of grps){const cx0=G.x+G.w/2,cy0=G.ay>G.y+G.h?G.y+G.h:G.y;if(Math.hypot(cx0-G.ax,cy0-G.ay)>10*u){x.strokeStyle='rgba(40,40,40,.55)';x.lineWidth=1.2*u;x.beginPath();x.moveTo(cx0,cy0);x.lineTo(G.ax,G.ay);x.stroke();x.fillStyle='rgba(40,40,40,.6)';x.beginPath();x.arc(G.ax,G.ay,2*u,0,7);x.fill();}
     let cx=G.x;G.bs.forEach((n,i)=>{const[w_,h_]=G.sz_[i],y_=G.y+G.h-h_,im=smCover(n);x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=5*u;x.shadowOffsetY=2*u;x.fillStyle=BKM[n].c||'#ddd';x.fillRect(cx,y_,w_,h_);x.restore();if(im._ok)x.drawImage(im,cx,y_,w_,h_);x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1*u;x.strokeRect(cx,y_,w_,h_);cov.push({n,x:cx,y:y_,w:w_,h:h_});cx+=w_+G.gap;});}
   for(const L_ of labs){x.font=F(L_.fs,L_.bold?800:600);x.lineWidth=4*u;x.strokeStyle='rgba(255,255,255,.9)';x.fillStyle=L_.bold?'#1d1d1b':'rgba(60,60,58,.82)';x.strokeText(L_.lab,L_.px,L_.py);x.fillText(L_.lab,L_.px,L_.py);}
   /* 다녀온 도시 이름(벽 보드는 3D 핀 옆에) */
