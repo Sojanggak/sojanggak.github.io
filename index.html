@@ -3380,7 +3380,7 @@ function openGuest(){RESUME=RESUME||walk;if(walk)setWalk(false);const bd=gbp.que
     if(r&&r.ok){LS.set('sj-gb-last',String(Date.now()));tx.value='';st.textContent=L('타공판에 붙였어요 · 고마워요!','Pinned to the board — thank you!');GBM=[{_id:r._id||('l'+Date.now()),n,m,t:r.t||Date.now()},...GBM.filter(x=>x._id!==r._id)];render();toast(L('방명록을 남겼어요 · 현관 옆 타공판을 보세요','Your note is on the pegboard by the door'));}
     else st.textContent=L('지금은 남기지 못했어요. 잠시 뒤 다시 해 주세요.','Couldn’t post right now. Please try again shortly.');};}
 /* 방명록 기록: 구글 시트(Apps Script 웹 앱). 시트에 못 닿으면(아티팩트 등) claude 데이터베이스로 */
-const GB_API='';
+const GB_API='https://script.google.com/macros/s/AKfycbzR0Eaiqc1vlqZGecuYH1x9dQs1dFkci5u_YgBY7NfT0tTqMXD6eNG_32NVGwSYZmEE/exec';
 function gbJsonp(url){return new Promise(res=>{const cb='__gb'+Math.random().toString(36).slice(2);const sc=document.createElement('script');let done=false;const fin=v=>{if(done)return;done=true;try{delete window[cb];}catch(_){}sc.remove();res(v);};window[cb]=v=>fin(v);sc.onerror=()=>fin(null);sc.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.head.append(sc);setTimeout(()=>fin(null),9000);});}
 async function gbSheetGet(){if(!GB_API)return null;try{const r=await fetch(GB_API,{cache:'no-store'});const a=await r.json();if(Array.isArray(a))return a;}catch(_){}const a=await gbJsonp(GB_API);return Array.isArray(a)?a:null;}
 async function gbDb(){try{return window.claude&&await window.claude.use('db');}catch(_){return null;}}
