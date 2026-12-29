@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Online Sojanggak</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2031.2%2031.2%22%3E%3Crect%20width%3D%2231.2%22%20height%3D%2231.2%22%20rx%3D%227%22%20ry%3D%227%22%20fill%3D%22%23fff100%22/%3E%3Cpath%20fill%3D%22%23231815%22%20d%3D%22M8.3%2C27.6h-.8v-1.6h.8c3%2C0%2C6-3%2C6.4-6.2h-7.2v-1.6h.8c3%2C0%2C6-3%2C6.4-6.2h-7.2v-1.6h.8c3.2%2C0%2C6.5-3.5%2C6.5-7h1.5c0%2C3.5%2C3.3%2C7%2C6.5%2C7h.8v1.6h-.8c-3%2C0-5.9-2.3-7.3-5.2-.7%2C1.4-1.7%2C2.7-2.9%2C3.6h3.7v.8c0%2C3.5%2C3.3%2C7%2C6.5%2C7h.8v1.6h-.8c-3%2C0-5.9-2.3-7.3-5.2-.7%2C1.4-1.7%2C2.7-2.9%2C3.6h3.7v.8c0%2C4.3-4%2C8.6-8%2C8.6Z%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2031.2%2031.2%22%3E%3Cpath%20fill%3D%22%23231815%22%20d%3D%22M6.2%2C31.2h-1v-2.1h1c3.8%2C0%2C7.7-3.9%2C8.3-8H5.2v-2.1h1c3.8%2C0%2C7.7-3.9%2C8.3-8H5.2v-2.1h1C10.4%2C9%2C14.6%2C4.5%2C14.6%2C0h2c0%2C4.5%2C4.2%2C9%2C8.4%2C9h1v2.1h-1c-3.9%2C0-7.6-3-9.4-6.7-.8%2C1.8-2.2%2C3.5-3.8%2C4.7h4.8v1c0%2C4.5%2C4.2%2C9%2C8.4%2C9h1v2.1h-1c-3.9%2C0-7.6-3-9.4-6.7-.8%2C1.8-2.2%2C3.5-3.8%2C4.7h4.8v1c0%2C5.6-5.1%2C11.1-10.4%2C11.1Z%22/%3E%3C/svg%3E">
 <style>
 /* VOICE: 조용한 작업 도구. 공간이 주인공, 패널은 물러선다.
    IDEA: 건축 모형 책상 — 흰 모형 위에 가구 조각을 옮겨 보는 일.
@@ -2333,7 +2333,7 @@ function panBy(dx,dy){camera.updateMatrixWorld();_pr.setFromMatrixColumn(camera.
   camera.getWorldDirection(_pu);_pu.y=0;if(_pu.lengthSq()<1e-3){_pu.setFromMatrixColumn(camera.matrixWorld,1);_pu.y=0;}_pu.normalize();
   const dist=walk?2:camera.position.distanceTo(controls.target),s=2*dist*Math.tan(camera.fov*Math.PI/360)/cv.clientHeight;
   // 높이는 그대로, 바닥과 수평으로만 이동: 바닥을 잡고 끄는 방식(오른쪽으로 끌면 장면이 오른쪽으로, 아래로 끌면 장면이 다가옴)
-  const v=_pr.multiplyScalar(dx*s).add(_pu.multiplyScalar(dy*s)); // v211: 스페이스 드래그 방향 (v210 반전)v.y=0;
+  const v=_pr.multiplyScalar(-dx*s).add(_pu.multiplyScalar(dy*s)); // v212: 스페이스 드래그 좌우만 반전v.y=0;
   if(walk){const p=camera.position;walkTry(p.x+v.x,p.z+v.z)||walkTry(p.x+v.x,p.z)||walkTry(p.x,p.z+v.z);}else{camera.position.add(v);controls.target.add(v);}}
 cv.addEventListener('pointerdown',e=>{
   cv.focus();setRay(e);ptr={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,btn:e.button,mode:'orbit'};
