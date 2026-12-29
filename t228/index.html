@@ -4733,6 +4733,7 @@ const OPH=el('div');OPH.id='opHint';OPH.hidden=true;document.body.append(OPH);
 setInterval(()=>{const on=VISITOR&&!mainOpen&&camera.position.z>TL+.05&&lp.hidden&&performance.now()>2500&&!WARM.on;if(on)OPH.textContent=L('👆 문에 붙은 OPEN 간판을 눌러 들어오세요','👆 Tap the OPEN sign on the door to come in');OPH.hidden=!on;},400);
 
 $('bReview').onclick=openReview;$('bStats').onclick=openStats;
+if(/[?&]dbg=1/.test(location.search))window.__dbg={look(x,y,z,tx,ty,tz){camera.position.set(x,y,z);const dx=tx-x,dy=ty-y,dz=tz-z;yaw=Math.atan2(-dx,-dz);pitch=Math.atan2(dy,Math.hypot(dx,dz));CAMHOLD=true;},EXH,smFocus,openSmRec,signGo:id=>signGo(SIGNS.find(S=>S.id===id)),BKV};
 /* v228: 지도 핀을 누르면 도시 이름(추천은 이유까지) */
 const smT=el('div');smT.id='smT';smT.hidden=true;document.body.append(smT);
 {const st=document.createElement('style');st.textContent='#smT{position:fixed;z-index:56;max-width:260px;background:#fff;color:#222;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.28);padding:8px 11px;font-size:12.5px;line-height:1.45;pointer-events:none}#smT[hidden]{display:none}#smT b{display:block;font-size:13.5px}#smT .y{color:#8a6a00}#smT .bl{color:#163f78}#smT .r{margin-top:4px;border-top:1px solid #eee;padding-top:4px}#smT .w{opacity:.6;font-size:11px}';document.head.append(st);}
