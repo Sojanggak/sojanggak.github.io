@@ -3972,7 +3972,7 @@ function personAct(o,kind){if(PACT)return;const p=personFor(o),pg=p&&objs.get(p.
   const A={kind,p,pg,P,ag,o,og,t:0,stage:0};
   if(kind==='drink'){const d=dimsOf(o);A.grab=toL(og.localToWorld(new THREE.Vector3(.055,d.h*.5,0)));A.orig=toL(og.getWorldPosition(new THREE.Vector3()));A.hOff=A.orig.clone().sub(A.grab);A.mouth=new THREE.Vector3(P.sx*.02*P.Hh,P.hp.y-.07*P.Hh,P.hp.z+P.hr*1.05+.05);A.q0=og.quaternion.clone();A.T=[.8,.8,1.1,.8,.7];}
   else{const ph=og.userData.ph;if(!ph){wtShow(null);return;}A.grab=toL(ph.getWorldPosition(new THREE.Vector3()));A.view=new THREE.Vector3(P.sx*.01*P.Hh,P.hp.y-.1*P.Hh,P.hp.z+.17*P.Hh);A.T=[.8,.9];
-    ph.visible=false;A.phm=ph.clone();A.phm.visible=true;scene.add(A.phm);ph.getWorldPosition(A.phm.position);ph.getWorldQuaternion(A.phm.quaternion);A.q0=A.phm.quaternion.clone();A.ph=ph;A.camP=camera.position.clone();A.camT=controls.target.clone();RESUME=RESUME||walk;}
+    ph.visible=false;A.phm=ph.clone();A.phm.visible=true;scene.add(A.phm);ph.getWorldPosition(A.phm.position);ph.getWorldQuaternion(A.phm.quaternion);A.q0=A.phm.quaternion.clone();A.ph=ph;A.wasWalk=walk;A.camP=camera.position.clone();A.camT=controls.target.clone();}
   PACT=A;}
 function pactTick(dt){const A=PACT;if(!A)return;if(!objs.get(A.p.id)||objs.get(A.p.id)!==A.pg||objs.get(A.o.id)!==A.og){pactEnd();return;}if(A.hold)return;A.t+=dt;let tt=A.t,st=0;while(st<A.T.length&&tt>A.T[st]){tt-=A.T[st];st++;}const u=st<A.T.length?easeIO(Math.min(1,tt/A.T[st])):1,P=A.P,toW=v=>A.pg.localToWorld(v.clone());let W;
   if(A.kind==='drink'){const up=A.mouth.clone().add(new THREE.Vector3(0,.01,0));W=st===0?P.wr.clone().lerp(A.grab,u):st===1?A.grab.clone().lerp(A.mouth,u):st===2?A.mouth.clone().lerp(up,Math.sin(u*Math.PI)):st===3?A.mouth.clone().lerp(A.grab,u):st===4?A.grab.clone().lerp(P.wr,u):P.wr.clone();
@@ -3985,7 +3985,7 @@ function pactTick(dt){const A=PACT;if(!A)return;if(!objs.get(A.p.id)||objs.get(A
     if(back&&st>=A.T.length){armSet(A.ag,P,P.el,P.wr);pactEnd();return;}}
   const[el_,wr]=ik(P,W);armSet(A.ag,P,el_,wr);}
 function pactEnd(){const A=PACT;PACT=null;if(!A)return;try{armSet(A.ag,A.P,A.P.el,A.P.wr);}catch(_){}if(A.phm){scene.remove(A.phm);}if(A.ph)A.ph.visible=true;try{sync(A.o);if(A.q0&&A.kind==='drink')A.og.quaternion.copy(A.q0);}catch(_){}}
-function phoneBack(){const A=PACT;wtv.hidden=true;if(!A||A.kind!=='phone'){resumeWalk();return;}camTo(A.camP.x,A.camP.y,A.camP.z,A.camT.x,A.camT.y,A.camT.z,1.0,()=>{A.back=true;A.hold=false;A.t=0;A.q0=A.ph.getWorldQuaternion(new THREE.Quaternion());resumeWalk();});}
+function phoneBack(){const A=PACT;wtv.hidden=true;if(!A||A.kind!=='phone')return;camTo(A.camP.x,A.camP.y,A.camP.z,A.camT.x,A.camT.y,A.camT.z,1.0,()=>{A.back=true;A.hold=false;A.t=0;A.q0=A.ph.getWorldQuaternion(new THREE.Quaternion());if(A.wasWalk)try{setWalk(true,true);}catch(_){}});}
 /* 아이폰 화면: 소장의 추천 웹툰 (링크트리 모양) */
 const wtv=document.createElement('div');wtv.id='wtv';wtv.hidden=true;document.body.append(wtv);
 {const st=document.createElement('style');st.textContent=`#wtv{position:fixed;inset:0;z-index:66;display:flex;align-items:center;justify-content:center;background:rgba(10,12,16,.28);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}#wtv[hidden]{display:none}
