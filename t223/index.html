@@ -309,7 +309,7 @@ const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x808080);
+const scene=new THREE.Scene();window.__S=scene;window.__R=renderer;scene.background=new THREE.Color(0x808080);
 const camera=new THREE.PerspectiveCamera(55,1,0.02,200);
 let controls=null;
 
