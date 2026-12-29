@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>악시스 문디 시각화</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 연구 도록의 정밀함 — 차분하고 정확하게, 주장과 사실을 구분해서
+   IDEA: 사원 평면도 같은 만달라. 중심에서 바깥으로 시간이 흐르는 우주산 단면
+   PICTURE: 58개 사례가 놓인 만달라 도해. 형태 기호는 흑백에서도 읽힘
+   COLOUR and TYPE: 흰 종이, 먹색, 사프란(승복·금박) 하나. 비교 사례는 회색. Noto Serif KR + IBM Plex Sans KR
+   LAYOUT: 결론을 제목으로, 만달라와 상세 패널, 이어서 지도·연표·흐름·카드·분석 축 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121210);--ink:light-dark(#191714,#ecebe6);--mute:light-dark(#6b6862,#a19e96);
+--line:light-dark(#e4e2dc,#2c2b28);--soft:light-dark(#f4f2ec,#1b1a18);--acc:light-dark(#c96f05,#f09a2a);
+--accsoft:light-dark(#fbe9d2,#3a2a14);--cmp:light-dark(#a9a69f,#6e6b65)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2{font-family:"Noto Serif KR",serif;font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);max-width:22ch}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{max-width:68ch;color:var(--mute);margin:14px 0 0}
+.sub{color:var(--mute);max-width:70ch;margin:0 0 18px}
+.top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:26px}
+.fig{position:relative}.fig>svg{display:block;width:100%;height:100%}
+#mandala{aspect-ratio:1/1;max-height:760px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed=false]{color:var(--mute);background:var(--soft)}
+.chip[aria-pressed=false] svg{opacity:.35}
+.chip:focus-visible,.node:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chip svg{width:16px;height:16px}
+.panel{border-top:3px solid var(--ink);padding-top:14px}
+.panel .id{font-size:14px;color:var(--mute)}
+.panel h3{font-family:"Noto Serif KR",serif;font-size:26px;line-height:1.2;margin:4px 0 12px}
+.panel dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}
+.panel dt{color:var(--mute)}.panel dd{margin:0}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:4px;background:var(--soft)}
+.tag.h{border:1px dashed var(--ink);background:none}.tag.i{background:var(--accsoft)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 18px;font-size:14px;color:var(--mute);margin-top:22px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend svg{width:16px;height:16px;flex:none}
+.alt{background:var(--soft)}
+#map{height:clamp(300px,46vw,520px);background:var(--bg);border:1px solid var(--line)}
+#timeline{height:320px;margin-top:6px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.bars{display:grid;gap:14px;margin-top:10px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:15px}
+.track{display:flex;height:34px;border-radius:3px;overflow:hidden;background:var(--line)}
+.seg{display:flex;align-items:center;justify-content:center;font-size:13px;color:#191714;white-space:nowrap;overflow:hidden}
+.bar b{font-weight:500;text-align:right}
+.cards{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.card{flex:0 0 min(300px,82vw);scroll-snap-align:start;border:1px solid var(--line);border-radius:6px;padding:18px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.card svg{width:34px;height:34px}
+.card h3{font-family:"Noto Serif KR",serif;font-size:20px;margin:0;line-height:1.25}
+.card .meta{font-size:13px;color:var(--mute)}
+.card p{margin:0;font-size:15px}
+.nav{display:flex;gap:8px;margin-top:8px}
+.nav button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.dots{letter-spacing:3px;color:var(--acc);font-size:18px}
+.dots i{color:var(--line);font-style:normal}
+footer{font-size:14px;color:var(--mute)}
+footer a{color:var(--ink)}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+:root{--stage:light-dark(#ebe7de,#1c1b19);--spot:light-dark(#fbf8f1,#2b2925);--card:light-dark(#ffffff,#1d1c1a);
+--e1:light-dark(#257de0,#338ced);--e2:light-dark(#f47230,#e76624);
+--q0:light-dark(#f6e7cf,#4a3418);--q1:light-dark(#efc38a,#7a521f);--q2:light-dark(#de8f2e,#b0741f);--q3:light-dark(#ad5f0b,#e39a3a);--q4:light-dark(#6b3a06,#ffd08a)}
+.toc{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:18px;font-size:14px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding:6px 0}
+.toc a:hover{border-color:var(--acc)}
+.namebar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:14px 0 0}
+.namebar .idx{font-size:14px;color:var(--mute)}
+.namebar h3{font-family:"Noto Serif KR",serif;font-size:clamp(28px,3.8vw,44px);margin:0;line-height:1.1}
+.namebar .fsub{font-size:17px;color:var(--mute);margin-top:4px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font:inherit;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.pill.c{border-style:dashed}
+button.pill{cursor:pointer;min-height:34px}
+button.pill:hover{border-color:var(--acc)}
+.stage{position:relative;height:clamp(420px,62vh,680px);margin-top:10px;border-radius:10px;background:var(--stage);overflow:hidden;touch-action:pan-y;cursor:grab;outline:none}
+.stage:focus-visible{box-shadow:0 0 0 2px var(--acc)}
+.stage.drag{cursor:grabbing}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer;z-index:2}
+.arrow:focus-visible,.pick:focus-visible,button.pill:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.arrow.l{left:12px}.arrow.r{right:12px}
+.hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:var(--mute);pointer-events:none}
+.picks{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scroll-snap-type:x proximity}
+.pick{flex:none;scroll-snap-align:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.pick[aria-current=true]{color:var(--ink);border-color:var(--ink);font-weight:600}
+.pick b{font-weight:500;color:var(--acc);margin-right:6px}
+.finfo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);padding-top:18px}
+.finfo p.desc{font-size:18px;margin:0 0 16px;max-width:60ch}
+.finfo h4{font-family:"Noto Serif KR",serif;font-size:18px;margin:0 0 10px}
+ol.feat{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ol.feat li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}
+ol.feat li span{color:var(--acc);font-weight:600}
+.cases{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+.fax{display:grid;grid-template-columns:5em minmax(0,1fr);gap:6px 12px;font-size:15px;align-items:center}
+.soc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:16px}
+.figbox h3{font-family:"Noto Serif KR",serif;font-size:19px;margin:0 0 4px;line-height:1.35;text-wrap:balance}
+.figbox .cap{font-size:14px;color:var(--mute);margin:0 0 10px}
+#scatter{height:440px}
+#strips{height:320px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.elegend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:10px}
+.elegend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.hyp{margin:24px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.hyp li{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:14px 16px;font-size:15px}
+.hyp b{display:block;font-family:"Noto Serif KR",serif;font-size:17px;line-height:1.35;margin-bottom:6px}
+.sel{margin-top:18px;font-size:15px;border-top:1px solid var(--line);padding-top:12px}
+.tip{position:fixed;pointer-events:none;z-index:9;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:7px 10px;border-radius:5px;max-width:280px;opacity:0;transition:opacity .1s}
+details{margin-top:22px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.mode{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px;align-items:center;font-size:14px;color:var(--mute)}
+.ramp{display:inline-flex;gap:3px;align-items:center;margin-left:4px;font-size:13px}
+.ramp i{width:20px;height:11px;display:inline-block;border-radius:2px}
+#mapfocus:empty{display:none}
+.row:focus-visible rect{outline:none;stroke:var(--acc);stroke-width:2}
+@media(max-width:860px){.soc,.finfo{grid-template-columns:minmax(0,1fr)}.arrow{width:44px;height:44px}.arrow.l{left:6px}.arrow.r{right:6px}}
+
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.node{transition:opacity .25s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>세계의 중심은 산에서 광장으로, 다시 네트워크로 옮겨 왔다</h1>
+<p class="lede">아시아 우주론의 메루·북극성·세계수에서 출발한 '중심'이 사원과 왕도를 거쳐 근대 수도, 민주주의 광장, 데이터센터로 이동해 온 과정을 58개 사례로 그렸다. 아시아 사례 41건이 서사의 주축이고, 회색으로 표시한 17건은 비교 참조다. 각 사례에는 종교·정치·경제 구조와 중앙집권 지수를 함께 붙여, 어떤 사회에서 중심이 더 강하게 모였는지 볼 수 있게 했다.</p>
+<nav class="toc" aria-label="이 페이지의 구성"><a href="#mandala-sec">만달라</a><a href="#forms">중심의 형태들</a><a href="#society">사회 구조와 중심</a><a href="#where">어디에서, 언제</a><a href="#shift">형태의 변화</a><a href="#axes-sec">분석 축</a></nav>
+
+<div class="top" id="mandala-sec">
+ <div>
+  <div class="ctrl" id="chips" role="group" aria-label="유형 필터"></div>
+  <div class="fig" id="mandala" role="img" aria-label="만달라 도해: 중심에서 바깥으로 고대, 고전기, 근대, 현대. 부채꼴은 권역"></div>
+ </div>
+ <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+<div class="legend" id="legend"></div>
+</div></header>
+
+<section class="band" id="forms"><div class="wrap">
+<h2>중심의 형태들</h2>
+<p class="sub">산, 나무, 제단, 사원, 왕도, 기념탑, 광장, 데이터센터, 그리고 중심 없는 길. 연구에서 정리한 열 가지 중심의 구조를 45도 위에서 본 모형으로 만들어 원형 진열대 위에 올렸다. 옆으로 밀거나 화살표를 눌러 돌린다.</p>
+<div class="namebar">
+ <div><div class="idx" id="f-idx"></div><h3 id="f-nm"></h3><div class="fsub" id="f-sb"></div></div>
+ <div class="pills" id="f-tg"></div>
+</div>
+<div class="stage" id="f-stage" tabindex="0" role="group" aria-roledescription="회전 진열대" aria-label="중심 구조 모형. 왼쪽·오른쪽 화살표 키로 돌린다">
+ <canvas id="f-cv"></canvas>
+ <button class="arrow l" id="f-pv" aria-label="이전 구조">‹</button>
+ <button class="arrow r" id="f-nx" aria-label="다음 구조">›</button>
+ <div class="hint">옆으로 밀어서 돌리기 · 옆의 모형을 눌러도 된다</div>
+</div>
+<nav class="picks" id="f-picks" aria-label="구조 선택"></nav>
+<div class="finfo" aria-live="polite">
+ <div><p class="desc" id="f-ds"></p><h4>모형에서 볼 곳</h4><ol class="feat" id="f-ft"></ol></div>
+ <div><h4>대표 사례 <span class="note" style="font-weight:400">누르면 만달라와 상세 패널에서 열린다</span></h4><div class="cases" id="f-cs"></div>
+  <h4>네 분석 축 <span class="tag i">해석</span></h4><div class="fax" id="f-ax"></div></div>
+</div>
+<p class="note">모형은 특징을 드러내기 위해 단순화했으며 실제 비례·방위·개수와 다르다(예: 보로부두르의 원형 단 위 작은 탑은 실제 72기).</p>
+</div></section>
+
+<section class="band alt" id="society"><div class="wrap">
+<h2>사회 구조와 중심: 종교·정치·경제</h2>
+<p class="sub">각 사례에 종교 계열, 정치 체계, 경제 기반과 두 지수를 붙였다. 중앙집권 지수(0 무국가·다중심 → 4 고도 집권)와 성속 결합(0 세속 → 3 신성 통치)은 모두 연구자의 코딩, 곧 <span class="tag i">해석</span>이다. 58건은 '중심'이 뚜렷한 사례를 고른 것이라 통계 표본이 아니다.</p>
+<div class="elegend"><span><i style="background:var(--e1)"></i>전근대(고대·고전기)</span><span><i style="background:var(--e2)"></i>근현대</span><span><i style="border:2px solid var(--mute);width:9px;height:9px"></i>속이 빈 점: 비교 사례</span></div>
+<div class="soc">
+ <div class="figbox"><h3>전근대에는 신성할수록 집권했고, 근현대에는 국가 상징을 앞세운 정권이 가장 집권했다</h3><p class="cap">가로 성속 결합, 세로 중앙집권. 점 하나가 사례 하나다.</p><div class="fig" id="scatter" role="img" aria-label="성속 결합과 중앙집권의 산점도"></div></div>
+ <div class="figbox"><h3 id="stript"></h3><p class="cap">줄마다 범주, 점은 사례, 세로 막대는 평균. 줄을 누르면 지도·연표·만달라에서 그 범주만 강조된다.</p>
+  <div class="tabs" id="tabs" role="group" aria-label="범주 기준"><button class="chip" aria-pressed="false" data-k="eco">경제 기반</button><button class="chip" aria-pressed="true" data-k="pol">정치 체계</button><button class="chip" aria-pressed="false" data-k="rel">종교 계열</button></div>
+  <div class="fig" id="strips"></div></div>
+</div>
+<div class="sel" id="socsel" aria-live="polite"></div>
+<ol class="hyp">
+ <li><b>잉여를 거두는 방식이 중심의 크기를 정한다</b>조세·공납·부역으로 잉여를 모으는 사회(평균 3.0–3.2)는 수렵채집·소농 사회(0.5–1.0)보다 집권이 높다. 교역·순례 경제(2.0)는 정치 수도보다 공동의 성소를 만든다. <span class="tag i">해석</span></li>
+ <li><b>신성성은 중심을 높이 쌓지만 멀리 뻗게 하지는 않는다</b>발리(성속 3·집권 1), 티베트 간덴 포당(3·2), 마야(3·2)처럼 의례의 중심은 강해도 주변 통제는 약한 사례가 뚜렷하다(탐비아의 은하형 정체, 기어츠의 극장국가). <span class="tag h">학설</span></li>
+ <li><b>수직의 중심과 수평의 중심</b>인도계 만달라 왕국은 가장 큰 사원을 지었지만 평균 집권은 2.3, 중국계 제국(3.6)은 가장 높은 탑보다 가장 긴 축선을 지었다. 기념비는 행정력의 빈자리를 의례로 메우고, 축선 도시는 관료제를 공간에 옮긴다. <span class="tag i">해석</span></li>
+ <li><b>근대 이후 집권을 끌어올린 것은 종교보다 정권이다</b>권위주의 국가(8건, 3.9)는 모나스·네피도·천안문처럼 기념비적 중심을 지었고, 민주 정체(7건, 2.1)는 의사당을 언덕에 묻거나 권력을 나란히 두었다. <span class="tag i">해석</span></li>
+ <li><b>디지털 시대: 정치는 분산, 경제는 재집중</b>민주 정체 안에서 플랫폼이 시장의 중심을 다시 만든다. 중심을 만드는 힘의 원천이 정치에서 경제로 옮겨 간다. <span class="tag i">해석</span></li>
+</ol>
+<details><summary>표로 보기: 58개 사례의 사회 구조 코딩</summary><div class="scroll"><table class="stack" id="soctable"><thead><tr><th>ID</th><th>사례</th><th>종교</th><th>정치 체계</th><th>경제 기반</th><th>집권</th><th>성속</th></tr></thead><tbody></tbody></table></div></details>
+</div></section>
+
+<section class="band" id="where"><div class="wrap">
+<h2>어디에서, 언제</h2>
+<p class="sub">좌표가 있는 49건을 지도에, 대표 연도가 있는 사례를 연표에 놓았다. 기본 보기는 중앙집권 지수다: 지도는 색이 짙을수록, 연표는 위로 갈수록 권력이 한 중심에 더 모인 사례다. 위의 범주 줄을 누르면 그 범주만 강조된다.</p>
+<div class="mode" id="mapmode"><span>지도 색</span><button class="chip" data-m="cen" aria-pressed="true">중앙집권 지수</button><button class="chip" data-m="axis" aria-pressed="false">서사(주축·비교)</button><span class="ramp" id="ramp"></span></div>
+<p class="note" id="mapfocus"></p>
+<div id="map"></div>
+<div class="mode" id="tlmode"><span>연표 세로축</span><button class="chip" data-t="cen" aria-pressed="true">중앙집권 지수</button><button class="chip" data-t="lane" aria-pressed="false">서사별 줄</button></div>
+<div class="fig" id="timeline" aria-label="연표"></div>
+<p class="note" id="tlnote"></p>
+</div></section>
+
+<section class="band alt" id="shift"><div class="wrap">
+<h2>중심이 놓인 형태의 변화</h2>
+<p class="sub">아시아 주축 41건을 시대별로 나누면, 고대에는 산과 나무·기둥이, 고전기에는 건축이, 현대에는 도시·광장과 네트워크가 중심을 차지한다.</p>
+<div class="bars" id="bars"></div>
+<p class="note">값은 데이터셋 '집계' 시트와 같은 계산(시대 × 주 유형, 서사=주축)이다. 사례 선정에 따른 분포이며 전체 역사의 통계는 아니다.</p>
+</div></section>
+
+
+<section class="band" id="axes-sec"><div class="wrap">
+<h2>네 분석 축으로 본 변화 <span class="tag i">해석</span></h2>
+<p class="sub">문서 7-7의 표를 옮겼다. 점의 수는 상대적인 강도를 나타내는 연구자의 해석이며 측정값이 아니다.</p>
+<table class="stack" id="axes"><thead><tr><th>분석 축</th><th>고대 우주산</th><th>근대 수도</th><th>디지털 네트워크</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<footer class="band alt"><div class="wrap">
+<p>자료: 연구 문서 「악시스 문디: 아시아에서 본 세계 중심의 역사」와 데이터셋 시트(사례·집계·범례·사회 구조). 종교·정치·경제 코딩과 두 지수는 연구자의 해석이며, 근거 메모는 시트 '사례'의 U–AC열에 있다. 좌표는 소수점 셋째 자리까지, 높이는 기준(해발·지표·건축물)이 서로 달라 크기 비교에 쓰지 않는다. 점선 테두리는 학설이 포함된 사례, 별표(*)는 연구자의 해석이 포함된 사례다.</p>
+<p><a href="https://claude.ai/artifact/NgkRxf5uYWAEp5Spi99Pwt">연구 문서 열기</a> · <a href="https://claude.ai/artifact/5uGQ3o6BVqJHeZUhR4nand">데이터셋 시트 열기</a></p>
+</div></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+{
+const RAW=[
+["A01","메루(힌두 우주론)","주축","남아시아","고대","산",-500,"근사",null,null,"상상(좌표 없음)",null,"","서사시·푸라나 시대","인도","신들","아시아 사원 건축의 원형","사실","문서 2-1"],
+["A02","수미산·구산팔해(『구사론』)","주축","남아시아","고대","산",400,"근사",null,null,"상상(좌표 없음)",null,"","5세기경","인도→동아시아","제석천·사천왕","사찰의 수미단·사천왕문","사실","문서 2-1"],
+["A03","카일라스(강 린포체)","주축","내륙아시아","고대","산",-500,"근사",31.067,81.312,"실재",6638,"해발","고대–현재","티베트","시바·붓다·리샤바","코라 순례","사실","문서 2-1, 3-4"],
+["A04","곤륜산","주축","동아시아","고대","산",-300,"근사",null,null,"상상(좌표 없음)",null,"","전국–한대 문헌","중국","서왕모","도교의 낙원 이미지","학설 포함","문서 2-2"],
+["A05","태산 봉선","주축","동아시아","고대","산",-219,"정확",36.256,117.101,"실재",1545,"해발","기원전 219–1008","중국","황제(천자)","세계유산(1987)","사실","문서 2-2"],
+["A06","북극성·자미원","주축","동아시아","고대","나무·기둥",-500,"근사",null,null,"하늘(좌표 없음)",null,"","고대","중국","황제","자금성이라는 이름","사실","문서 2-2"],
+["A07","세계수·샤먼의 기둥","주축","내륙아시아","고대","나무·기둥",null,"미상",null,null,"광역(좌표 없음)",null,"","고대–현재","시베리아·몽골","샤먼","오보, 솟대, 당산나무","학설 포함","문서 2-3"],
+["A08","신단수·태백산","주축","동아시아","고대","나무·기둥",null,"미상",null,null,"비정 논쟁(좌표 없음)",null,"","『삼국유사』(1281년경) 기록","한반도","환웅·단군","개천절","학설 포함","문서 2-3, 3-3"],
+["A09","시카라·비마나 사원","주축","남아시아","고전기","건축",1010,"정확",10.783,79.132,"대표 지점(탄자부르 브리하디스와라)",66,"건축물(비마나)","6–13세기","인도","신(성소의 신상)","살아 있는 사원 의례","사실","문서 3-1"],
+["A10","시기리야","주축","남아시아","고전기","건축",477,"정확",7.957,80.76,"실재",180,"바위 높이(지표 기준)","5세기 후반","스리랑카","카샤파 1세","세계유산, 성격 논쟁","학설 포함","문서 3-1"],
+["A11","프놈 바켕","주축","동남아시아","고전기","건축",900,"근사",13.424,103.856,"실재",65,"언덕 높이(지표 기준)","900년 전후","캄보디아","야쇼바르만 1세","앙코르 산형 사원의 원형","사실","문서 3-2"],
+["A12","앙코르 와트","주축","동남아시아","고전기","건축",1113,"근사",13.412,103.867,"실재",65,"건축물(중앙탑)","12세기 전반","캄보디아","수리야바르만 2세","국기 도안, 세계유산","학설 포함","문서 3-2"],
+["A13","바이욘(앙코르 톰)","주축","동남아시아","고전기","건축",1190,"근사",13.441,103.859,"실재",43,"건축물(중앙탑)","12세기 말–13세기 초","캄보디아","자야바르만 7세","세계유산","사실","문서 3-2"],
+["A14","보로부두르","주축","동남아시아","고전기","건축",780,"근사",-7.608,110.204,"실재",35,"건축물","8세기 말–9세기 초","인도네시아(자바)","샤일렌드라 왕조","세계유산, 웨사크 순례","사실","문서 3-2"],
+["A15","프람바난","주축","동남아시아","고전기","건축",856,"정확",-7.752,110.491,"실재",47,"건축물(시바 사원)","9세기 중엽","인도네시아(자바)","마타람 왕조","세계유산","사실","문서 3-2"],
+["A16","아궁산·메루 탑","주축","동남아시아","고전기","산",null,"미상",-8.343,115.508,"실재",3031,"해발","고대–현재","인도네시아(발리)","신들·왕가","카자–클로드 방위 체계","사실","문서 3-2"],
+["A17","바간·쉐지곤","주축","동남아시아","고전기","건축",1044,"정확",21.195,94.896,"실재(쉐지곤)",null,"","11–13세기","미얀마","아노라타 이후의 왕들","세계유산(2019)","사실","문서 3-2"],
+["A18","쉐다곤 파고다","주축","동남아시아","고전기","건축",1450,"근사",16.798,96.149,"실재",99,"건축물","현재 형태 15세기 이후","미얀마(양곤)","왕·승가","국가 상징, 8요일 기도처, 시위 무대","사실","문서 3-2, 6-2"],
+["A19","왓 프라깨우·프라 메루맛","주축","동남아시아","고전기","건축",1782,"정확",13.751,100.492,"실재",50.49,"건축물(2017년 화장 누각)","1782–현재(2017 화장)","태국(방콕)","국왕","왕실 의례","사실","문서 3-2"],
+["A20","천단·원구단","주축","동아시아","고전기","건축",1420,"정확",39.882,116.407,"실재",null,"","1420 / 1530","중국(베이징)","황제","세계유산","사실","문서 3-3"],
+["A21","자금성","주축","동아시아","고전기","도시·광장",1420,"정확",39.916,116.397,"실재",null,"","1420","중국(베이징)","황제","고궁박물원","사실","문서 3-3"],
+["A22","한양·경복궁","주축","동아시아","고전기","도시·광장",1394,"정확",37.58,126.977,"실재",null,"","1394–1395","한국","조선 국왕","광화문광장","사실","문서 3-3"],
+["A23","헤이안쿄·이세 신궁","주축","동아시아","고전기","도시·광장",794,"정확",34.455,136.725,"실재(이세 내궁)",null,"","794 / 고대–현재","일본","천황","식년천궁(20년마다 재건)","사실","문서 3-3"],
+["A24","후지산·후지즈카","주축","동아시아","고전기","산",1700,"근사",35.361,138.727,"실재",3776,"해발","에도 시대","일본","후지코 신앙 공동체","세계유산(2013)","사실","문서 3-3"],
+["A25","백두산","주축","동아시아","고전기","산",1712,"정확",41.993,128.077,"실재",2744,"해발","조선 후기–현재","한국·중국·북한","조선·청·북한","세 국가의 성산 서사","학설 포함","문서 3-3"],
+["A26","포탈라궁","주축","내륙아시아","고전기","건축",1645,"정확",29.656,91.117,"실재",117,"건축물","1645–","티베트","달라이 라마","세계유산, 정치적 긴장","사실","문서 3-4"],
+["M01","뉴델리 킹스웨이→카르타비야 파트","주축","남아시아","근대","도시·광장",1911,"정확",28.613,77.215,"실재",null,"","1911–1931 / 2022","인도","영국 총독→인도 공화국","센트럴 비스타 재개발","사실","문서 5-2"],
+["M02","이슬라마바드","주축","남아시아","현대","도시·광장",1961,"근사",33.73,73.038,"실재(파이살 모스크)",null,"","1960년대","파키스탄","국가","파이살 모스크","사실","문서 5-3"],
+["M03","모나스·메르데카 광장","주축","동남아시아","현대","건축",1961,"정확",-6.175,106.827,"실재",132,"건축물","1961–1975","인도네시아","수카르노→국가","국가 의례","사실","문서 5-4"],
+["M04","푸트라자야","주축","동남아시아","현대","도시·광장",1999,"정확",2.936,101.689,"실재(푸트라 모스크)",null,"","1999–","말레이시아","연방정부","행정수도","사실","문서 5-3"],
+["M05","네피도","주축","동남아시아","현대","도시·광장",2005,"정확",19.745,96.129,"실재",99,"건축물(우파타산티 파고다)","2005–","미얀마","군정","광장 없는 수도","해석 포함","문서 5-3, 6-2"],
+["M06","세종","주축","동아시아","현대","도시·광장",2004,"정확",36.48,127.289,"실재",null,"","2004 위헌 결정 / 2012 출범","한국","행정부","관습헌법 논쟁","사실","문서 5-3"],
+["M07","천안문 광장","주축","동아시아","현대","도시·광장",1949,"정확",39.903,116.391,"실재",null,"","1949 / 1989","중국","국가 대 시민","국가 의례의 독점","사실","문서 6-2"],
+["M08","광화문광장·여의도·안국동","주축","동아시아","현대","도시·광장",2016,"정확",37.572,126.977,"실재(광화문광장)",null,"","2009 조성 / 2016–17 / 2024–25","한국","시민","흩어진 시위의 중심","해석 포함","문서 6-2"],
+["M09","방콕 민주기념탑·사남루앙","주축","동남아시아","근대","건축",1939,"정확",13.757,100.502,"실재",24,"건축물(날개)","1939 / 1973·1992·2020","태국","시민 대 왕실·군","왕권과 민주주의의 중첩","해석 포함","문서 6-2"],
+["M10","EDSA","주축","동남아시아","현대","도시·광장",1986,"정확",14.588,121.059,"실재(EDSA 성소)",null,"","1986","필리핀","시민","EDSA 성소","사실","문서 6-2"],
+["M11","국회의사당(스나얀)","주축","동남아시아","현대","건축",1998,"정확",-6.21,106.8,"실재",null,"","1998","인도네시아","학생","레포르마시(개혁)","사실","문서 6-2"],
+["M12","입법원·애드미럴티","주축","동아시아","현대","건축",2014,"정확",25.044,121.519,"실재(타이베이 입법원)",null,"","2014","타이완·홍콩","시민","해바라기·우산운동","사실","문서 6-2"],
+["M13","판교 데이터센터","주축","동아시아","현대","네트워크",2022,"정확",37.4,127.1,"근사 지점",null,"","2022","한국","플랫폼 기업","디지털 재난 대응 논의","사실","문서 7-3"],
+["M14","싱가포르 해저 케이블 거점","주축","동남아시아","현대","네트워크",null,"미상",1.352,103.82,"근사 지점",null,"","현재","싱가포르","통신·클라우드 기업","동남아 디지털 허브","사실","문서 7-3"],
+["M15","슈퍼앱(위챗·라인·카카오·그랩)","주축","동아시아","현대","네트워크",2011,"근사",null,null,"광역(좌표 없음)",null,"","2010년대–","동아시아·동남아","플랫폼 기업","디지털 만달라","해석 포함","문서 7-4"],
+["C01","지구라트(우르·에테메난키)","비교","서아시아·지중해","고대","건축",-2100,"근사",30.963,46.103,"실재(우르)",null,"","기원전 21–6세기","이라크","왕·사제","바벨탑 모티프","사실","문서 4-1"],
+["C02","델포이 옴팔로스","비교","서아시아·지중해","고대","건축",-800,"근사",38.482,22.501,"실재",null,"","기원전 8세기–","그리스","신탁","배꼽 은유","사실","문서 4-1"],
+["C03","예루살렘 성전산","비교","서아시아·지중해","고대","산",-950,"근사",31.778,35.235,"실재",null,"","기원전 10세기–","예루살렘","세 종교","성지 분쟁","사실","문서 4-1"],
+["C04","메카 카바","비교","서아시아·지중해","고전기","건축",630,"정확",21.4225,39.8262,"실재",13,"건축물","7세기–","사우디아라비아","이슬람 공동체","하지, 키블라","사실","문서 4-1"],
+["C05","벤벤석·오벨리스크(헬리오폴리스)","비교","아프리카","고대","건축",-2500,"근사",30.129,31.307,"실재",21,"건축물(오벨리스크, 근사)","기원전 3천년기–","이집트","파라오","근대의 오벨리스크","사실","문서 4-2"],
+["C06","일레이페","비교","아프리카","고전기","도시·광장",1100,"근사",7.49,4.552,"실재",null,"","11–15세기 전성기","나이지리아","오오니","요루바 정체성","사실","문서 4-2"],
+["C07","그레이트 짐바브웨","비교","아프리카","고전기","도시·광장",1100,"근사",-20.271,30.934,"실재",null,"","11–15세기","짐바브웨","쇼나 왕","국가 이름","사실","문서 4-2"],
+["C08","테노치티틀란·템플로 마요르","비교","아메리카","고전기","도시·광장",1325,"정확",19.435,-99.131,"실재",null,"","1325–1521","멕시코","틀라토아니(군주)","소칼로 광장","사실","문서 4-3"],
+["C09","마야 세계수(팔렝케)","비교","아메리카","고전기","나무·기둥",692,"정확",17.484,-92.046,"실재",null,"","7세기","멕시코","왕(아하우)","마야 정체성 운동","사실","문서 4-3"],
+["C10","쿠스코·코리칸차","비교","아메리카","고전기","도시·광장",1438,"근사",-13.52,-71.975,"실재",null,"","15세기","페루","사파 잉카","인티 라이미 축제","학설 포함","문서 4-3"],
+["C11","호피 시파푸","비교","아메리카","고대","나무·기둥",null,"미상",35.8,-110.5,"대표 지점(호피 메사)",null,"","고대–현재","미국","공동체","키바 의례","사실","문서 4-3"],
+["C12","송라인·울루루","비교","오세아니아","고대","경로",null,"미상",-25.345,131.036,"실재(울루루)",348,"바위 높이(지표 기준)","고대–현재","오스트레일리아","공동체","2019 등반 금지","사실","문서 1-2, 4-4"],
+["C13","마우나 케아","비교","오세아니아","고대","산",null,"미상",19.821,-155.468,"실재",4207,"해발","고대–현재","하와이","공동체 대 천문학계","TMT 갈등","사실","문서 4-4"],
+["C14","워싱턴 D.C.","비교","아메리카","근대","도시·광장",1791,"정확",38.89,-77.009,"실재(국회의사당)",null,"","1791–","미국","의회","공화국 수도의 모델","사실","문서 5-2"],
+["C15","브라질리아 삼권 광장","비교","아메리카","현대","도시·광장",1960,"정확",-15.8,-47.861,"실재",null,"","1960 / 2023","브라질","삼권","2023년 1월 8일 난입 사태","해석 포함","문서 5-3, 6-3"],
+["C16","캔버라 의사당","비교","오세아니아","근대","도시·광장",1913,"정확",-35.308,149.125,"실재",null,"","1913 / 1988","오스트레일리아","의회·시민","지붕 위를 걷는 의사당","사실","문서 5-3"],
+["C17","타흐리르 광장","비교","아프리카","현대","도시·광장",2011,"정확",30.044,31.236,"실재",null,"","2011","이집트","시민","아랍의 봄","사실","문서 6-3"]];
+const K=["id","name","axis","region","era","type","year","acc","lat","lon","loc","h","hb","period","country","owner","legacy","grade","ref"];
+const D=RAW.map(r=>Object.fromEntries(K.map((k,i)=>[k,r[i]])));
+const BY=Object.fromEntries(D.map(d=>[d.id,d]));
+const SOC=[["A01", "인도계", "힌두 푸라나 우주론", "분절적 왕국·봉건", "굽타 이후 인도의 왕국들", "농경 잉여·조세", "쌀·밀 농경과 토지 하사", 2, 2, "왕은 전륜성왕·인드라에 비유되지만 영역 지배는 분절적"], ["A02", "인도계", "불교(아비다르마)", "분절적 왕국·봉건", "굽타기 인도, 이후 동아시아 왕조", "교역·상업·순례", "교역로를 따른 승원 경제", 2, 2, "승가는 왕권과 분리된 조직, 왕은 후원자"], ["A03", "인도계", "힌두·불교·자이나·본교", "분절적 왕국·봉건", "구게 등 티베트 서부 왕국, 현재 중국", "교역·상업·순례", "순례와 고원 교역", 1, 1, "산 자체는 어느 왕도도 아닌 순례의 중심"], ["A04", "중국계", "신선·도교 신화", "중앙집권 왕조·제국", "한 제국", "농경 잉여·조세", "조세·부역 기반의 농업 제국", 3, 1, "불사의 낙원으로 황제의 관심을 받았으나 통치 정당성의 근거는 아님"], ["A05", "중국계", "천명·국가 제사", "중앙집권 왕조·제국", "진·한·당·송 제국", "농경 잉여·조세", "조세·부역 기반의 농업 제국", 4, 3, "봉선은 천자만 거행하는 천명 공표 의례"], ["A06", "중국계", "천문·천명", "중앙집권 왕조·제국", "역대 중국 제국", "농경 잉여·조세", "역법 반포와 조세", 4, 3, "황제는 북극성, 관료는 뭇별인 정치 우주론"], ["A07", "샤머니즘·토착(아시아)", "텡그리 신앙·샤머니즘", "추장사회", "씨족·부족 연합, 때로 유목 제국", "수렵채집·유목", "유목·수렵", 1, 1, "중심은 천막과 마을마다 복제되고 상위 권력에 묶이지 않음"], ["A08", "샤머니즘·토착(아시아)", "천신·산신 신앙", "추장사회", "단군왕검: 제사장과 군장이 하나인 제정일치 서사", "소농·마을 농경", "초기 농경", 2, 3, "제정일치는 신화의 서사이며 실제 정치 구조는 학설 영역"], ["A09", "인도계", "시바파 힌두", "분절적 왕국·봉건", "촐라 왕조(분절 국가론은 학설)", "농경 잉여·조세", "사원이 토지·재분배의 중심(사원 경제)", 3, 3, "왕의 이름을 붙인 사원. 집권 정도는 논쟁(Stein의 분절 국가론)"], ["A10", "인도계", "상좌부 불교", "중앙집권 왕조·제국", "아누라다푸라 왕국(찬탈 왕)", "농경 잉여·조세", "저수지 관개 벼농사", 3, 2, "정당성 위기 속에 지은 궁성이라는 해석이 있음"], ["A11", "인도계", "시바파 힌두", "분절적 왕국·봉건", "앙코르 왕국(만달라)", "농경 잉여·조세", "벼농사와 저수지(바라이), 노동 동원", 3, 3, "왕도 중심 산형 사원의 원형"], ["A12", "인도계", "비슈누파 힌두", "분절적 왕국·봉건", "앙코르 왕국 전성기", "농경 잉여·조세", "벼농사와 대규모 부역", 3, 3, "관개 도시설(그로슬리에)은 이후 연구로 수정·논쟁 중"], ["A13", "인도계", "대승불교", "분절적 왕국·봉건", "자야바르만 7세의 확장기", "농경 잉여·조세", "도로·병원·숙소망 건설", 3, 3, "왕의 얼굴 탑, 최대 판도"], ["A14", "인도계", "대승불교", "분절적 왕국·봉건", "샤일렌드라 왕조(만달라)", "농경 잉여·조세", "화산 토양 벼농사와 해상 교역", 2, 2, "거대 건축에 비해 행정 집권의 기록은 적음"], ["A15", "인도계", "시바파 힌두", "분절적 왕국·봉건", "마타람(산자야) 왕조", "농경 잉여·조세", "벼농사", 2, 2, "보로부두르와 같은 시대·지역의 경쟁 왕가"], ["A16", "인도계", "발리 힌두", "분절적 왕국·봉건", "여러 소왕국(기어츠의 극장국가)", "소농·마을 농경", "수박(subak) 물 사원이 관개를 조정", 1, 3, "신성성은 높지만 행정 집권은 낮은 반례(Geertz, Lansing)"], ["A17", "인도계", "상좌부 불교", "중앙집권 왕조·제국", "바간 왕조", "농경 잉여·조세", "관개 벼농사, 사원에 토지 기진(공덕 경제)", 3, 2, "기진이 쌓이며 왕실 재정이 약해졌다는 학설"], ["A18", "인도계", "상좌부 불교", "분절적 왕국·봉건", "한타와디(몬) 왕국 등", "교역·상업·순례", "바고·양곤의 항구 교역과 순례", 2, 2, "왕조가 바뀌어도 이어진 공동의 성소"], ["A19", "인도계", "상좌부 불교·브라만 왕실 의례", "중앙집권 왕조·제국", "짜끄리 왕조(1932년까지 절대왕정)", "교역·상업·순례", "쌀 수출과 조공 교역", 3, 3, "1932년 이후 입헌군주제, 왕실 의례는 지속"], ["A20", "중국계", "천명·국가 제사", "중앙집권 왕조·제국", "명·청 제국", "농경 잉여·조세", "조세와 대운하 조운", 4, 3, "동지 제천은 황제만 거행"], ["A21", "중국계", "천명·유교", "중앙집권 왕조·제국", "명·청 제국", "농경 잉여·조세", "조세와 조운", 4, 3, "관료제와 축선 도시의 결합"], ["A22", "중국계", "성리학·국가 제사", "중앙집권 왕조·제국", "조선(관료제 왕조)", "농경 잉여·조세", "조세·공납·군역", 3, 2, "왕은 신이 아닌 도덕적 군주, 종묘사직이 정당성의 축"], ["A23", "신도", "신도·불교", "중앙집권 왕조·제국", "율령 국가(헤이안 초기)", "농경 잉여·조세", "율령제 조세(조용조)", 3, 3, "이후 귀족·무사에게 실권이 넘어감"], ["A24", "신도", "센겐 신앙·후지코(민간 결사)", "분절적 왕국·봉건", "도쿠가와 막번 체제", "교역·상업·순례", "에도의 도시 상업과 순례 결사", 1, 1, "서민 결사가 중심을 복제한 아래로부터의 성지"], ["A25", "중국계", "성리학·산악 신앙", "중앙집권 왕조·제국", "조선 후기·청(이후 북한)", "농경 잉여·조세", "조세", 3, 2, "북한 시기에는 지도자 계보의 성역으로 집권 4·성속 3에 가까움"], ["A26", "인도계", "티베트 불교(겔룩파)", "신정", "간덴 포당(달라이 라마 정부)", "농경 잉여·조세", "사원·귀족 장원과 목축", 2, 3, "수도 밖 지역에 대한 통제는 제한적"], ["M01", "세속", "제국 이념(식민 통치)", "식민 국가", "영국령 인도 → 인도 공화국", "식민 경제", "식민지 수탈과 교역", 4, 1, "1911년 기준. 2022년 재개발은 독립 국가의 재서술"], ["M02", "아브라함계", "이슬람", "권위주의 국가", "아유브 칸 군사정부가 천도 결정", "산업·국가 개발", "국가 주도 개발", 4, 2, "이슬람 공화국 정체성과 대모스크"], ["M03", "세속", "판차실라 민족주의(힌두-자바 상징)", "권위주의 국가", "교도 민주주의(수카르노)·신질서(수하르토)", "산업·국가 개발", "국가 주도 개발", 4, 1, "착공은 수카르노, 완공은 수하르토 정부"], ["M04", "아브라함계", "이슬람(국교)", "민주 정체", "입헌군주제 연방, 장기 집권 연정 시기", "산업·국가 개발", "수출 산업화와 국가 주도 개발", 3, 2, "행정수도 이전, 강한 행정부"], ["M05", "인도계", "상좌부 불교", "권위주의 국가", "군사정부", "산업·국가 개발", "자원 수출, 국가 주도", 4, 2, "왕도 천도 전통과 파고다 건립으로 정당성 연출"], ["M06", "세속", "세속 국가", "민주 정체", "대통령제 민주공화국", "산업·국가 개발", "고도 산업·서비스 경제", 2, 0, "수도권 집중을 줄이려는 시도와 헌재 결정"], ["M07", "세속", "공산주의 이념(지도자 숭배)", "권위주의 국가", "일당 국가", "산업·국가 개발", "계획경제에서 개혁개방으로", 4, 1, "광장 의례를 국가가 독점"], ["M08", "세속", "세속 국가", "민주 정체", "대통령제 민주공화국", "산업·국가 개발", "고도 산업·서비스 경제", 2, 0, "경제·인구는 수도권에 집중, 정치권력은 삼권과 선거로 분산"], ["M09", "세속", "입헌 민족주의·상좌부 불교", "권위주의 국가", "1939년 군 주도 입헌 정부", "교역·상업·순례", "쌀 수출 경제", 3, 1, "이후 시위의 무대"], ["M10", "아브라함계", "가톨릭(교회가 시위 동원)", "권위주의 국가", "마르코스 정권 → 퇴진", "산업·국가 개발", "정실 자본주의", 4, 1, "지수는 무너진 정권 기준. 교회는 정권에 맞섬"], ["M11", "세속", "이슬람 다수·판차실라", "권위주의 국가", "신질서 정권 → 퇴진", "산업·국가 개발", "외환위기 직후", 4, 1, "지수는 퇴진한 정권 기준"], ["M12", "세속", "세속", "민주 정체", "타이완 민주정·홍콩 특별행정구", "산업·국가 개발", "수출 산업과 금융", 2, 0, "홍콩은 선거 민주주의가 제한된 특별행정구"], ["M13", "세속", "세속", "기업·플랫폼", "민주 정체 안의 민간 플랫폼", "금융·디지털", "메신저·결제·모빌리티", 3, 0, "정치권력이 아니라 시장 점유의 집중"], ["M14", "세속", "세속", "기업·플랫폼", "도시국가 안의 통신·클라우드 기업", "금융·디지털", "해저 케이블·데이터센터", 3, 0, "물리적 경로의 집중"], ["M15", "세속", "세속", "기업·플랫폼", "플랫폼 기업", "금융·디지털", "슈퍼앱 생태계", 3, 0, "국경 대신 이용자 범위로 정해지는 중심"], ["C01", "고대 다신교", "메소포타미아 다신교", "중앙집권 왕조·제국", "우르 제3왕조(관료제)", "공납·재분배", "신전·궁정의 재분배 경제", 4, 3, "슐기 왕은 스스로를 신격화"], ["C02", "고대 다신교", "그리스 다신교(아폴론)", "도시국가·연합", "독립 폴리스들의 인보동맹", "교역·상업·순례", "봉헌물과 순례", 1, 2, "어느 도시에도 속하지 않은 공동의 중심"], ["C03", "아브라함계", "고대 이스라엘 종교", "중앙집권 왕조·제국", "통일 왕국(역사성 논쟁)", "공납·재분배", "성전 봉헌과 공납", 3, 3, "성전 국가. 초기 왕국의 규모는 학설"], ["C04", "아브라함계", "이슬람", "신정", "초기 이슬람 공동체·칼리프", "교역·상업·순례", "대상 교역과 순례", 3, 3, "정치 공동체 밖으로 확장되는 중심(키블라)"], ["C05", "고대 다신교", "이집트 태양신 신앙", "중앙집권 왕조·제국", "고왕국", "농경 잉여·조세", "나일 범람 농경과 부역", 4, 3, "파라오는 호루스"], ["C06", "토착(아메리카·아프리카·오세아니아)", "요루바 신앙(오리샤)", "도시국가·연합", "신성왕 오오니의 도시국가", "교역·상업·순례", "유리구슬 생산과 교역", 2, 3, "요루바 왕국들의 의례적 원천"], ["C07", "토착(아메리카·아프리카·오세아니아)", "쇼나 조상 신앙", "분절적 왕국·봉건", "쇼나 왕국(구조는 학설)", "교역·상업·순례", "금·상아의 인도양 교역과 소", 2, 2, "정치 구조 해석에 논쟁"], ["C08", "토착(아메리카·아프리카·오세아니아)", "메시카 신앙", "중앙집권 왕조·제국", "삼각동맹의 공납 제국", "공납·재분배", "정복지 공납", 3, 3, "영토 지배보다 공납 수취의 패권 제국"], ["C09", "토착(아메리카·아프리카·오세아니아)", "마야 신앙", "도시국가·연합", "신성 군주(쿠훌 아하우)의 도시국가", "농경 잉여·조세", "옥수수 농경", 2, 3, "여러 도시국가가 경쟁"], ["C10", "토착(아메리카·아프리카·오세아니아)", "잉카 태양 신앙", "중앙집권 왕조·제국", "타완틴수유 제국", "공납·재분배", "노동 부역(미타)과 창고 재분배, 시장 미발달", 4, 3, "사파 잉카는 태양의 아들"], ["C11", "토착(아메리카·아프리카·오세아니아)", "호피 신앙(카치나)", "무국가·공동체", "마을 단위, 종교 지도자", "소농·마을 농경", "건조지 옥수수 농경", 0, 2, "키바마다 시파푸가 복제됨"], ["C12", "토착(아메리카·아프리카·오세아니아)", "꿈의 시대(추쿠르파)", "무국가·공동체", "친족과 법의 공동체", "수렵채집·유목", "수렵채집", 0, 2, "중심 대신 경로"], ["C13", "토착(아메리카·아프리카·오세아니아)", "하와이 신앙(카푸)", "추장사회", "복합 추장사회(이후 왕국)", "공납·재분배", "관개 타로 농경과 공납", 2, 3, "알리이(추장)의 신성성"], ["C14", "세속", "시민 종교(개신교 다수)", "민주 정체", "연방 공화국", "교역·상업·순례", "농업·상업", 2, 1, "의회를 중심에 둔 공화국"], ["C15", "세속", "세속(가톨릭 다수)", "민주 정체", "연방 대통령제(1964–85 군정)", "산업·국가 개발", "국가 주도 개발주의", 2, 0, "군정기에는 집권 4에 가까움"], ["C16", "세속", "세속", "민주 정체", "입헌군주제 연방", "교역·상업·순례", "1차 산품 수출", 2, 0, "의사당을 언덕 안에 묻음"], ["C17", "아브라함계", "이슬람 다수", "권위주의 국가", "무바라크 정권 → 퇴진", "산업·국가 개발", "국가 주도와 원조", 4, 1, "지수는 퇴진한 정권 기준"]];
+const SK=["rel","relD","pol","polD","eco","ecoD","cen","sac","note"];
+SOC.forEach(r=>{const d=BY[r[0]];SK.forEach((k,i)=>d[k]=r[i+1]);d.pre=d.era==="고대"||d.era==="고전기";});
+const CENL=["무국가·다중심","지역 공동체","분절적","관료제·동원","고도 집권"],SACL=["세속","상징","국가 의례","신성 통치"];
+const SHORT={"토착(아메리카·아프리카·오세아니아)":"토착(아메리카·아프리카·오세아니아)","샤머니즘·토착(아시아)":"샤머니즘·토착(아시아)"};
+
+const ERAS=["고대","고전기","근대","현대"];
+const TYPES=["산","나무·기둥","건축","도시·광장","네트워크","경로"];
+const P={"산":"M10 1.5L19 18H1Z","나무·기둥":"M8.3 1h3.4v18H8.3ZM3 5.5h14v3H3Z","건축":"M2.5 2.5h15v15h-15Z","도시·광장":"M10 1a9 9 0 1 1-.01 0Z","네트워크":"M10 1l8 4.5v9L10 19l-8-4.5v-9Z","경로":"M10 1l9 9-9 9-9-9Z"};
+const SEGF={"산":"#f3c27a","나무·기둥":"#e6a44a","건축":"#c96f05","도시·광장":"#8c5a1e","네트워크":"#4a3626","경로":"#ddd"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const probe=document.createElement("i");probe.style.display="none";document.body.appendChild(probe);
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color;};
+const glyph=(t,fill,stroke)=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${P[t]}" fill="${fill}" stroke="${stroke||'none'}" stroke-width="1.4"/></svg>`;
+const yr=y=>y==null?"미상":y<0?`기원전 ${-y}`:`${y}`;
+const st={sel:"A14",types:new Set(TYPES),mm:"cen",tl:"cen",tab:"pol",focus:null};
+const fm=d=>!st.focus||d[st.focus.k]===st.focus.v;
+
+/* chips + legend */
+const chips=document.getElementById("chips");
+chips.innerHTML=TYPES.map(t=>`<button class="chip" aria-pressed="true" data-t="${esc(t)}">${glyph(t,"currentColor")}${esc(t)}</button>`).join("");
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const t=b.dataset.t;
+ if(st.types.has(t)&&st.types.size>1)st.types.delete(t);else st.types.add(t);
+ for(const c of chips.children)c.setAttribute("aria-pressed",st.types.has(c.dataset.t));drawAll();});
+document.getElementById("legend").innerHTML=
+ `<span>${glyph("건축","var(--ink)")}주축(아시아)</span><span>${glyph("건축","none","var(--cmp)")}비교 참조</span>`+
+ `<span><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--ink)" stroke-dasharray="2 2"/></svg>학설 포함</span>`+
+ `<span><svg viewBox="0 0 20 20"><text x="10" y="16" text-anchor="middle" font-size="18" fill="var(--acc)">*</text></svg>해석 포함</span>`+
+ `<span>안쪽부터 고대 · 고전기 · 근대 · 현대</span>`;
+
+/* detail panel */
+function panel(){const d=BY[st.sel];if(!d)return;
+ const g=d.grade==="학설 포함"?'<span class="tag h">학설 포함</span>':d.grade==="해석 포함"?'<span class="tag i">해석 포함</span>':'<span class="tag">사실</span>';
+ const rows=[["서사",d.axis==="주축"?"주축(아시아)":"비교 참조"],["권역",d.region],["시대",d.era],["유형",d.type],["시기",d.period],["국가·지역",d.country],["점유 주체",d.owner],["종교",d.relD],["정치 체계",d.pol+" · "+d.polD],["경제 기반",d.eco+" · "+d.ecoD],["중앙집권",d.cen+" / 4 · "+CENL[d.cen]],["성속 결합",d.sac+" / 3 · "+SACL[d.sac]],["사회 구조 메모",d.note],["현대적 유산",d.legacy],["위치",d.lat!=null?`${d.lat.toFixed(3)}, ${d.lon.toFixed(3)} · ${d.loc}`:d.loc],["높이",d.h!=null?`${d.h.toLocaleString("ko-KR")} m · ${d.hb}`:"—"],["근거",d.ref]];
+ document.getElementById("panel").innerHTML=`<div class="id">${esc(d.id)} · ${yr(d.year)}${d.acc==="근사"?" 경":""}</div><h3>${esc(d.name)}</h3><p>${g} <span class="tag">코딩은 해석</span></p><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>`;}
+function socSel(){const d=BY[st.sel],f=st.focus;
+ document.getElementById("socsel").innerHTML=(f?`<p style="margin:0 0 8px"><b>강조 중:</b> ${esc(f.label)} · ${D.filter(fm).length}건 <button class="chip" id="clearf">강조 해제</button></p>`:`<p class="note" style="margin:0 0 8px">산점도의 점을 누르면 그 사례가, 범주 줄을 누르면 그 범주가 페이지 전체에서 선택된다.</p>`)+
+  `<p style="margin:0"><b>${esc(d.id)} ${esc(d.name)}</b>: ${esc(d.relD)} · ${esc(d.polD)} · ${esc(d.ecoD)} · 중앙집권 ${d.cen} · 성속 ${d.sac}. ${esc(d.note)}</p>`;
+ document.getElementById("mapfocus").textContent=f?`강조 중: ${f.label} (${D.filter(fm).length}건)`:"";}
+function select(id){st.sel=id;panel();socSel();drawMandala();drawTimeline();mapHi();drawSoc();}
+function refocus(){socSel();drawMandala();drawTimeline();mapHi();drawSoc();}
+window.axisSelect=id=>{if(BY[id]){select(id);document.getElementById("mandala-sec").scrollIntoView({behavior:"smooth",block:"start"});}};
+document.getElementById("socsel").addEventListener("click",e=>{if(e.target.id==="clearf"){st.focus=null;refocus();}});
+
+/* mandala */
+const M=document.getElementById("mandala");
+const SECT=["남아시아","내륙아시아","동아시아","동남아시아"];
+function sectors(){const cmpDeg=62,GAP=14,rest=360-cmpDeg-GAP,cnt=SECT.map(s=>D.filter(d=>d.region===s).length);
+ let w=cnt.map(c=>Math.max(34,rest*c/41));const k=rest/w.reduce((a,b)=>a+b);w=w.map(x=>x*k);
+ let a=90+cmpDeg/2+GAP;const out=[];SECT.forEach((s,i)=>{out.push({name:s,a0:a,a1:a+w[i],cmp:false});a+=w[i];});
+ out.push({name:"비교 참조",a0:a,a1:a+cmpDeg,cmp:true});return out;}
+function drawMandala(){if(M.clientWidth<120)return;const W=M.clientWidth,H=M.clientHeight,S=Math.min(W,H),cx=W/2,cy=H/2,R=S/2-(S<520?54:84);
+ const ringR=[0.17,0.42,0.67,0.79,1].map(x=>x*R);const small=S<520;
+ const rad=a=>a*Math.PI/180,pt=(a,r)=>[cx+r*Math.cos(rad(a)),cy+r*Math.sin(rad(a))];
+ const ink=css("--ink"),cmp=css("--cmp"),acc=css("--acc"),line=css("--line"),bg=css("--bg"),soft=css("--soft");
+ const sec=sectors();let s="";
+ const arc=(a0,a1,r0,r1)=>{const[p0x,p0y]=pt(a0,r1),[p1x,p1y]=pt(a1,r1),[p2x,p2y]=pt(a1,r0),[p3x,p3y]=pt(a0,r0),l=a1-a0>180?1:0;
+  return `M${p0x} ${p0y}A${r1} ${r1} 0 ${l} 1 ${p1x} ${p1y}L${p2x} ${p2y}A${r0} ${r0} 0 ${l} 0 ${p3x} ${p3y}Z`;};
+ sec.forEach(o=>{for(let e=0;e<4;e++)s+=`<path d="${arc(o.a0,o.a1,ringR[e],ringR[e+1])}" fill="${o.cmp?soft:(e%2?bg:soft)}" stroke="${line}"/>`;
+  const am=(o.a0+o.a1)/2,[lx,ly]=pt(am,R+16),cs=Math.cos(rad(am)),anc=cs>0.3?"start":cs<-0.3?"end":"middle";
+  s+=`<text x="${lx}" y="${ly}" text-anchor="${anc}" dominant-baseline="middle" font-size="${small?13:14}" fill="${o.cmp?cmp:ink}" font-weight="600">${esc(small?({"남아시아":"남아","내륙아시아":"내륙","동아시아":"동아","동남아시아":"동남아","비교 참조":"비교"})[o.name]:o.name)}</text>`;});
+ for(let k=0;k<5;k++){s+=`<circle cx="${cx}" cy="${cy}" r="${ringR[0]*(1-k*0.18)}" fill="none" stroke="${acc}" stroke-width="${k?1:2}"/>`;}
+ s+=`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" font-size="13" fill="${ink}">중심</text>`;
+ {const ga=90+31+7;ERAS.forEach((e,i)=>{const[x,y]=pt(ga,(ringR[i]+ringR[i+1])/2);
+  s+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${small?10:13}" fill="${css('--mute')}" paint-order="stroke" stroke="${bg}" stroke-width="4">${e}</text>`;});}
+ const nodes=[];
+ sec.forEach(o=>{ERAS.forEach((e,ei)=>{const items=D.filter(d=>(o.cmp?d.axis==="비교":d.region===o.name)&&d.era===e).sort((a,b)=>(a.year??9999)-(b.year??9999));
+  if(!items.length)return;const r0=ringR[ei],r1=ringR[ei+1],rm=(r0+r1)/2,band=r1-r0;
+  const pad=4,span=o.a1-o.a0-2*pad,need=items.length*(16/(rm*Math.PI/180));const rowsN=need>span?(need>span*2?3:2):1;
+  items.forEach((d,i)=>{const row=i%rowsN,col=Math.floor(i/rowsN),nInRow=Math.ceil((items.length-row)/rowsN);
+   const a=o.a0+pad+(col+0.5)*span/nInRow,r=rowsN===1?rm:r0+band*(row+1)/(rowsN+1);nodes.push({d,a,r});});});});
+ const sz=small?13:16;
+ nodes.forEach(({d,a,r})=>{const[x,y]=pt(a,r),on=st.types.has(d.type),sel=d.id===st.sel,c=d.axis==="주축";
+  const fill=c?(sel?acc:ink):"none",stroke=c?(sel?ink:"none"):(sel?acc:cmp);
+  s+=`<g class="node" tabindex="0" role="button" aria-label="${esc(d.id+' '+d.name)}" data-id="${d.id}" opacity="${on&&fm(d)?1:0.12}" style="cursor:pointer">`;
+  if(d.grade==="학설 포함")s+=`<circle cx="${x}" cy="${y}" r="${sz*0.78}" fill="none" stroke="${c?ink:cmp}" stroke-dasharray="2 2"/>`;
+  s+=`<path d="${P[d.type]}" transform="translate(${x-sz/2} ${y-sz/2}) scale(${sz/20})" fill="${fill}" stroke="${stroke}" stroke-width="${(sel?2.6:1.6)*20/sz}"/>`;
+  if(d.grade==="해석 포함")s+=`<text x="${x+sz*0.62}" y="${y-sz*0.35}" font-size="14" fill="${acc}">*</text>`;
+  if(sel)s+=`<circle cx="${x}" cy="${y}" r="${sz*1.05}" fill="none" stroke="${acc}" stroke-width="2"/>`;
+  s+=`<title>${esc(d.id+' '+d.name)}</title></g>`;});
+ M.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;}
+M.addEventListener("click",e=>{const g=e.target.closest(".node");if(g)select(g.dataset.id);});
+M.addEventListener("keydown",e=>{const g=e.target.closest(".node");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();select(g.dataset.id);}});
+
+/* timeline */
+const T=document.getElementById("timeline");
+const SEG=[[-2600,-500,0,.14],[-500,500,.14,.30],[500,1800,.30,.66],[1800,2030,.66,1]];
+const fx=y=>{for(const[a,b,u,v]of SEG)if(y<=b)return u+(Math.max(y,a)-a)/(b-a)*(v-u);return 1;};
+function drawTimeline(){const W=T.clientWidth,H=T.clientHeight;if(W<50)return;const small=W<520;
+ const ink=css("--ink"),cmp=css("--cmp"),acc=css("--acc"),line=css("--line"),mute=css("--mute"),bgc=css("--bg");
+ const items=D.filter(d=>d.year!=null&&st.types.has(d.type)).sort((a,b)=>a.year-b.year);let s="",skipped=0;
+ const ticks=small?[-2500,0,1000,1800,2000]:[-2500,-500,0,500,1000,1500,1800,1900,2000];
+ const glyphAt=(d,x,y,sz)=>{const c=d.axis==="주축",sel=d.id===st.sel;return `<g class="node" data-id="${d.id}" opacity="${fm(d)?1:.13}" style="cursor:pointer"><path d="${P[d.type]}" transform="translate(${x-sz/2} ${y-sz/2}) scale(${sz/20})" fill="${c?(sel?acc:ink):bgc}" stroke="${c?(sel?ink:bgc):(sel?acc:cmp)}" stroke-width="${20/sz*(sel?2.4:1.5)}"/></g>`;};
+ if(st.tl==="cen"){const L=small?30:104,Rr=W-12,top=12,bot=H-30,rh=(bot-top)/5,X=y=>L+fx(y)*(Rr-L),sz=small?10:12;
+  for(let c=0;c<5;c++){const y0=top+(4-c)*rh;s+=`<rect x="${L}" y="${y0+1}" width="${Rr-L}" height="${rh-2}" fill="${c%2?css('--soft'):'none'}" opacity=".7"/><text x="${L-8}" y="${y0+rh/2}" text-anchor="end" dominant-baseline="middle" font-size="13" fill="${mute}">${c}${small?"":" "+CENL[c]}</text>`;}
+  ticks.forEach(t=>{const x=X(t);s+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${bot}" stroke="${line}"/><text x="${x}" y="${bot+18}" text-anchor="middle" font-size="13" fill="${mute}">${t<0?'BC '+(-t):t}</text>`;});
+  const lanes={};items.forEach(d=>{const x=X(d.year),k=d.cen,ln=lanes[k]??=[];let i=ln.findIndex(v=>x-v>=sz+2);if(i<0){if(ln.length<3){ln.push(-99);i=ln.length-1}else{i=ln.length-1;skipped++}}ln[i]=x;
+   const y=top+(4-k+.5)*rh+(i-1)*(rh/3.4);s+=glyphAt(d,x,y,sz);});
+  T.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+  document.getElementById("tlnote").textContent=`세로축은 중앙집권 지수(연구자 해석), 가로축은 구간별로 압축한 연대다(기원전 2600–500 / 기원전 500–500 / 500–1800 / 1800–현재). 채운 기호는 아시아 주축, 빈 기호는 비교 사례. 대표 연도가 미상인 ${D.filter(d=>d.year==null).length}건은 빠진다.`+(skipped?` 겹침이 심한 ${skipped}건은 같은 줄에 겹쳐 그렸다.`:"");return;}
+ const L=14,Rr=W-14,mid=H/2,X=y=>L+fx(y)*(Rr-L);s+=`<line x1="${L}" x2="${Rr}" y1="${mid}" y2="${mid}" stroke="${ink}"/>`;
+ ticks.forEach(t=>{const x=X(t);s+=`<line x1="${x}" x2="${x}" y1="${mid-4}" y2="${mid+4}" stroke="${ink}"/><text x="${x}" y="${mid+20}" text-anchor="middle" font-size="13" fill="${mute}" paint-order="stroke" stroke="${bgc}" stroke-width="4">${t<0?'BC '+(-t):t}</text>`;});
+ const lanes={주축:[],비교:[]},gap=small?11:15,sz=small?11:13;
+ items.forEach(d=>{const x=X(d.year),ln=lanes[d.axis];let k=ln.findIndex(v=>x-v>=gap);
+  if(k<0){if(ln.length<(d.axis==="주축"?6:3)){ln.push(x);k=ln.length-1;}else{k=ln.length-1;skipped++;}}ln[k]=x;
+  const y=d.axis==="주축"?mid-36-k*gap*1.15:mid+40+k*gap*1.15;s+=`<line x1="${x}" x2="${x}" y1="${mid}" y2="${y}" stroke="${line}"/>`+glyphAt(d,x,y,sz);});
+ s+=`<text x="${L}" y="16" font-size="13" fill="${ink}" font-weight="600">아시아 · 주축</text><text x="${L}" y="${H-6}" font-size="13" fill="${cmp}" font-weight="600">비교 참조</text>`;
+ T.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+ document.getElementById("tlnote").textContent=`가로축은 구간별로 압축했다(기원전 2600–500 / 기원전 500–500 / 500–1800 / 1800–현재). 대표 연도가 미상인 ${D.filter(d=>d.year==null).length}건은 연표에서 빠진다.`+(skipped?` 겹침이 심한 ${skipped}건은 같은 줄에 겹쳐 그렸다.`:"");}
+document.getElementById("tlmode").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;st.tl=b.dataset.t;for(const c of document.querySelectorAll("#tlmode [data-t]"))c.setAttribute("aria-pressed",c.dataset.t===st.tl);drawTimeline();});
+T.addEventListener("click",e=>{const g=e.target.closest(".node");if(g)select(g.dataset.id);});
+
+/* map */
+const MAP=document.getElementById("map");let chart=null;
+const QV=i=>css("--q"+i);
+function mapCol(d){if(st.mm==="cen")return{color:QV(d.cen),borderColor:css("--ink"),borderWidth:.6};return{color:d.axis==="주축"?(d.id===st.sel?css("--acc"):css("--ink")):css("--bg"),borderColor:d.axis==="주축"?css("--bg"):css("--cmp"),borderWidth:d.axis==="주축"?1:1.6};}
+function mapData(){return D.filter(d=>d.lat!=null&&st.types.has(d.type)).map(d=>({name:d.id+" "+d.name,id:d.id,value:[d.lon,d.lat],symbol:"path://"+P[d.type],symbolSize:d.id===st.sel?20:13,
+ itemStyle:Object.assign(mapCol(d),{opacity:fm(d)?1:.15},d.id===st.sel?{borderColor:css("--acc"),borderWidth:2.4}:{})}));}
+function ramp(){document.getElementById("ramp").innerHTML=st.mm==="cen"?`0 ${[0,1,2,3,4].map(i=>`<i style="background:var(--q${i});outline:1px solid var(--line)"></i>`).join("")} 4`:"";}
+document.getElementById("mapmode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;st.mm=b.dataset.m;for(const c of document.querySelectorAll("#mapmode [data-m]"))c.setAttribute("aria-pressed",c.dataset.m===st.mm);ramp();mapHi();});
+function __old_mapData(){return D.filter(d=>d.lat!=null&&st.types.has(d.type)).map(d=>({name:d.id+" "+d.name,id:d.id,value:[d.lon,d.lat],symbol:"path://"+P[d.type],symbolSize:d.id===st.sel?20:12,
+ itemStyle:{color:d.axis==="주축"?(d.id===st.sel?css("--acc"):css("--ink")):css("--bg"),borderColor:d.axis==="주축"?css("--bg"):css("--cmp"),borderWidth:d.axis==="주축"?1:1.6}}));}
+function mapHi(){if(chart)chart.setOption({series:[{data:mapData()}]});else fallbackMap();}
+function initMap(){try{if(!window.echarts||!echarts.getMap||!echarts.getMap("world"))throw 0;
+ chart=echarts.init(MAP);chart.setOption({backgroundColor:"transparent",
+  geo:{map:"world",roam:true,zoom:1.15,center:[60,18],itemStyle:{areaColor:css("--soft"),borderColor:css("--line")},emphasis:{itemStyle:{areaColor:css("--soft")},label:{show:false}},label:{show:false}},
+  tooltip:{trigger:"item",formatter:p=>esc(p.name)},series:[{type:"scatter",coordinateSystem:"geo",data:mapData(),zlevel:2}]});
+ chart.on("click",p=>{if(p.data&&p.data.id)select(p.data.id);});new ResizeObserver(()=>chart.resize()).observe(MAP);}
+ catch(_){chart=null;fallbackMap();}}
+function fallbackMap(){const W=MAP.clientWidth,H=MAP.clientHeight,x=l=>(l+180)/360*W,y=a=>(90-a)/180*H;let s="";
+ for(let l=-150;l<=180;l+=30)s+=`<line x1="${x(l)}" x2="${x(l)}" y1="0" y2="${H}" stroke="${css('--line')}"/>`;
+ for(let a=-60;a<=60;a+=30)s+=`<line y1="${y(a)}" y2="${y(a)}" x1="0" x2="${W}" stroke="${css('--line')}"/>`;
+ D.filter(d=>d.lat!=null&&st.types.has(d.type)).forEach(d=>{const sz=d.id===st.sel?16:11,c=mapCol(d);
+  s+=`<g class="node" data-id="${d.id}" opacity="${fm(d)?1:.15}" style="cursor:pointer"><path d="${P[d.type]}" transform="translate(${x(d.lon)-sz/2} ${y(d.lat)-sz/2}) scale(${sz/20})" fill="${c.color}" stroke="${d.id===st.sel?css('--acc'):c.borderColor}" stroke-width="${20/sz*(d.id===st.sel?2.4:1.2)}"/></g>`;});
+ MAP.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">${s}<text x="10" y="${H-10}" font-size="13" fill="${css('--mute')}">지도 배경을 불러오지 못해 경위도 격자 위에 표시했다</text></svg>`;}
+MAP.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest(".node");if(g)select(g.dataset.id);});
+
+/* bars */
+function drawBars(){document.getElementById("bars").innerHTML=ERAS.map(e=>{const its=D.filter(d=>d.axis==="주축"&&d.era===e),n=its.length;
+ const segs=TYPES.map(t=>[t,its.filter(d=>d.type===t).length]).filter(x=>x[1]);
+ return `<div class="bar"><span>${e}</span><div class="track">${segs.map(([t,c])=>`<div class="seg" title="${esc(t)} ${c}건" style="width:${c/n*100}%;background:${SEGF[t]};color:${t==="네트워크"||t==="도시·광장"?"#fff":"#191714"}">${c/n>.12?esc(t)+" "+c:c}</div>`).join("")}</div><b>${n}건</b></div>`;}).join("");}
+
+/* society */
+const SC=document.getElementById("scatter"),SG=document.getElementById("strips");
+function drawScatter(){const W=SC.clientWidth,H=SC.clientHeight;if(W<50)return;const small=W<520,L=small?34:112,B=46,Tp=8,R=6;
+ const cw=(W-L-R)/4,rh=(H-Tp-B)/5,ink=css("--ink"),mute=css("--mute"),line=css("--line"),e1=css("--e1"),e2=css("--e2"),bgc=css("--bg");let s="";
+ for(let i=0;i<=5;i++){const y=Tp+i*rh;s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${line}"/>`}
+ for(let j=0;j<=4;j++){const x=L+j*cw;s+=`<line x1="${x}" x2="${x}" y1="${Tp}" y2="${Tp+5*rh}" stroke="${line}"/>`}
+ for(let c=0;c<5;c++)s+=`<text x="${L-8}" y="${Tp+(4-c+.5)*rh}" text-anchor="end" dominant-baseline="middle" font-size="13" fill="${mute}">${c}${small?"":" "+CENL[c]}</text>`;
+ for(let k=0;k<4;k++)s+=`<text x="${L+(k+.5)*cw}" y="${Tp+5*rh+18}" text-anchor="middle" font-size="13" fill="${mute}">${k}${small?"":" "+SACL[k]}</text>`;
+ s+=`<text x="${W-R}" y="${H-4}" text-anchor="end" font-size="13" fill="${ink}">성속 결합 →</text><text x="${L}" y="${H-4}" font-size="13" fill="${ink}">↑ 중앙집권</text>`;
+ const grp={};D.forEach(d=>{(grp[d.sac+"_"+d.cen]??=[]).push(d)});const r=small?5:6,gap=r*2+3;
+ Object.values(grp).forEach(g=>{g.sort((a,b)=>(b.pre-a.pre)||a.id.localeCompare(b.id));const per=Math.max(1,Math.floor((cw-8)/gap)),rows=Math.ceil(g.length/per);
+  g.forEach((d,i)=>{const row=Math.floor(i/per),col=i%per,n=Math.min(per,g.length-row*per),cx=L+(d.sac+.5)*cw+(col-(n-1)/2)*gap,cy=Tp+(4-d.cen+.5)*rh+(row-(rows-1)/2)*gap,c=d.pre?e1:e2,sel=d.id===st.sel;
+   s+=`<g class="node" data-id="${d.id}" tabindex="0" role="button" aria-label="${esc(d.id+' '+d.name)}" opacity="${fm(d)?1:.15}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="${r+3}" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${d.axis==="주축"?c:bgc}" stroke="${c}" stroke-width="2"/>${sel?`<circle cx="${cx}" cy="${cy}" r="${r+4}" fill="none" stroke="${ink}" stroke-width="2"/>`:""}</g>`;});});
+ SC.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;}
+const LENS={eco:["경제 기반","잉여를 조세·공납으로 거두는 경제일수록 집권이 높다"],pol:["정치 체계","권위주의 국가와 중앙집권 제국이 가장 높고, 무국가 공동체가 가장 낮다"],rel:["종교 계열","중국계가 가장 높고, 토착 사회와 인도계는 폭이 넓다"]};
+function drawStrips(){const W=SG.clientWidth;if(W<50)return;const k=st.tab,small=W<520;
+ const cats=[...new Set(D.map(d=>d[k]))].map(v=>{const g=D.filter(d=>d[k]===v);return{v,g,m:g.reduce((a,d)=>a+d.cen,0)/g.length}}).sort((a,b)=>b.m-a.m||b.g.length-a.g.length);
+ const LW=small?122:200,RW=46,rh=40,Tp=22,H=Tp+cats.length*rh+4;SG.style.height=H+"px";
+ const x0=LW+10,x1=W-RW-8,X=v=>x0+v/4*(x1-x0),ink=css("--ink"),mute=css("--mute"),line=css("--line"),e1=css("--e1"),e2=css("--e2"),bgc=css("--bg"),soft=css("--accsoft");let s="";
+ for(let v=0;v<=4;v++)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Tp-4}" y2="${H}" stroke="${line}"/><text x="${X(v)}" y="${Tp-8}" text-anchor="middle" font-size="13" fill="${mute}">${v}</text>`;
+ s+=`<text x="${W}" y="${Tp-8}" text-anchor="end" font-size="13" fill="${mute}">평균</text>`;
+ cats.forEach((c,i)=>{const y0=Tp+i*rh,cy=y0+rh/2,on=st.focus&&st.focus.k===k&&st.focus.v===c.v,lab=c.v.length>(small?8:14)?c.v.replace("(아메리카·아프리카·오세아니아)","(아·아·오)").replace("(아시아)",""):c.v;
+  s+=`<g class="row" data-v="${esc(c.v)}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${esc(c.v)} ${c.g.length}건 강조" style="cursor:pointer"><rect x="0" y="${y0+2}" width="${W}" height="${rh-4}" rx="4" fill="${on?soft:"transparent"}"/>`+
+   `<text x="0" y="${cy}" dominant-baseline="middle" font-size="${small?12:13}" fill="${ink}"${on?' font-weight="600"':""}>${esc(lab)}<tspan fill="${mute}"> ${c.g.length}</tspan></text><title>${esc(c.v)}</title></g>`;
+  const by={};c.g.forEach(d=>(by[d.cen]??=[]).push(d));
+  Object.entries(by).forEach(([v,g])=>{g.sort((a,b)=>(b.pre-a.pre));const per=4,nc=Math.ceil(g.length/per);g.forEach((d,j)=>{const col=Math.floor(j/per),row=j%per,cx=X(+v)+(col-(nc-1)/2)*9,cy2=cy+(row-(Math.min(per,g.length)-1)/2)*7.5,cc=d.pre?e1:e2;
+   s+=`<g class="node" data-id="${d.id}" opacity="${fm(d)?1:.2}" style="cursor:pointer"><circle cx="${cx}" cy="${cy2}" r="6" fill="transparent"/><circle cx="${cx}" cy="${cy2}" r="3.6" fill="${d.axis==="주축"?cc:bgc}" stroke="${cc}" stroke-width="1.6"/>${d.id===st.sel?`<circle cx="${cx}" cy="${cy2}" r="7" fill="none" stroke="${ink}" stroke-width="1.6"/>`:""}</g>`;});});
+  s+=`<line x1="${X(c.m)}" x2="${X(c.m)}" y1="${y0+6}" y2="${y0+rh-6}" stroke="${ink}" stroke-width="2.5"/><text x="${W}" y="${cy}" text-anchor="end" dominant-baseline="middle" font-size="13" fill="${ink}">${c.m.toFixed(2)}</text>`;});
+ SG.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px">${s}</svg>`;
+ document.getElementById("stript").textContent=LENS[k][1];}
+function drawSoc(){drawScatter();drawStrips();}
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;st.tab=b.dataset.k;for(const c of document.querySelectorAll("#tabs [data-k]"))c.setAttribute("aria-pressed",c.dataset.k===st.tab);drawStrips();});
+const rowAct=g=>{const v=g.dataset.v;if(st.focus&&st.focus.k===st.tab&&st.focus.v===v)st.focus=null;else st.focus={k:st.tab,v,label:`${LENS[st.tab][0]} · ${v}`};refocus();};
+SG.addEventListener("click",e=>{const n=e.target.closest(".node");if(n){select(n.dataset.id);return}const g=e.target.closest(".row");if(g)rowAct(g);});
+SG.addEventListener("keydown",e=>{const g=e.target.closest(".row");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();rowAct(g);}});
+SC.addEventListener("click",e=>{const n=e.target.closest(".node");if(n)select(n.dataset.id);});
+SC.addEventListener("keydown",e=>{const n=e.target.closest(".node");if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();select(n.dataset.id);}});
+document.querySelector("#soctable tbody").innerHTML=D.map(d=>`<tr><td>${esc(d.id)}</td><td>${esc(d.name)}</td><td>${esc(d.rel)}</td><td>${esc(d.pol)}</td><td>${esc(d.eco)}</td><td>${d.cen}</td><td>${d.sac}</td></tr>`).join("");
+/* tooltip */
+const TIP=document.getElementById("tip");
+document.addEventListener("pointermove",e=>{const n=e.target.closest&&e.target.closest(".fig [data-id], #map [data-id]");if(!n){TIP.style.opacity=0;return}const d=BY[n.dataset.id];if(!d)return;
+ TIP.innerHTML=`<b>${esc(d.id)} ${esc(d.name)}</b><br>${esc(d.period)} · ${esc(d.region)}<br>${esc(d.rel)} · ${esc(d.pol)} · ${esc(d.eco)}<br>중앙집권 ${d.cen} · 성속 결합 ${d.sac}`;
+ const x=Math.min(innerWidth-290,e.clientX+14),y=Math.min(innerHeight-110,e.clientY+14);TIP.style.left=x+"px";TIP.style.top=y+"px";TIP.style.opacity=1;});
+/* axes table */
+const dots=n=>`<span class="dots" aria-label="${n}/3">${"●".repeat(n)}<i>${"●".repeat(3-n)}</i></span>`;
+const AX=[["수직성",[3,"하늘–땅–지하"],[2,"언덕 위의 의사당·탑"],[1,"피드의 '상단'으로만 남음"]],["방위성",[3,"사방·오방"],[2,"축선과 방사형 도로"],[0,"거의 없음"]],["정치성",[null,"왕·신이 점유"],[null,"국가·의회가 점유"],[null,"플랫폼 기업과 알고리즘이 점유"]],["이동성",[1,"순례로 다가감"],[2,"행진과 집회"],[3,"중심이 사용자를 따라옴(개인화)"]]];
+document.querySelector("#axes tbody").innerHTML=AX.map(([k,...c])=>`<tr><td><b>${k}</b></td>${c.map(([n,t])=>`<td>${n==null?"":dots(n)+"<br>"}${esc(t)}</td>`).join("")}</tr>`).join("");
+
+function drawAll(){drawMandala();drawTimeline();mapHi();drawSoc();}
+const ro=new ResizeObserver(()=>{drawMandala();drawTimeline();drawSoc();if(!chart)fallbackMap();});ro.observe(M);ro.observe(T);ro.observe(SC);
+const rethemes=()=>{drawAll();drawBars();if(chart)chart.setOption({geo:{itemStyle:{areaColor:css("--soft"),borderColor:css("--line")}}});mapHi();};
+new MutationObserver(rethemes).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rethemes);}catch(_){}
+panel();socSel();ramp();drawBars();initMap();drawAll();
+}
+</script>
+<script>
+{
+/* ---------- tiny 3D engine: convex prims, painter's sort, 45° view ---------- */
+const PITCH=0.75,CA=Math.cos(PITCH),SA=Math.sin(PITCH);
+const L=(()=>{const v=[-0.55,0.8,0.42],l=Math.hypot(...v);return v.map(x=>x/l)})();
+const hex=c=>{const n=parseInt(c.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const nrm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
+function faceN(p,c){let n=[0,0,0];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];n[0]+=(a[1]-b[1])*(a[2]+b[2]);n[1]+=(a[2]-b[2])*(a[0]+b[0]);n[2]+=(a[0]-b[0])*(a[1]+b[1]);}
+ let f=[0,0,0];for(const q of p){f[0]+=q[0];f[1]+=q[1];f[2]+=q[2]}f=f.map(x=>x/p.length);
+ if(n[0]*(f[0]-c[0])+n[1]*(f[1]-c[1])+n[2]*(f[2]-c[2])<0)n=n.map(x=>-x);return nrm(n);}
+function prim(m,faces,layer=2,flat=false){let s=[0,0,0],k=0;for(const f of faces)for(const q of f.p){s[0]+=q[0];s[1]+=q[1];s[2]+=q[2];k++}
+ const c=s.map(x=>x/k);for(const f of faces){f.rgb=hex(f.c);f.n=flat?[0,1,0]:faceN(f.p,c);}m.push({faces,layer,c,ord:m.length});}
+function fr(m,x,y,z,rb,rt,h,seg,col,o={}){const a0=o.rot||0,sx=o.sx||1,sz=o.sz||1,B=[],T=[],f=[];
+ for(let i=0;i<seg;i++){const a=a0+i*2*Math.PI/seg,c=Math.cos(a),s=Math.sin(a);B.push([x+rb*c*sx,y,z+rb*s*sz]);T.push([x+rt*c*sx,y+h,z+rt*s*sz]);}
+ for(let i=0;i<seg;i++){const j=(i+1)%seg;f.push(rt>1e-4?{p:[B[i],B[j],T[j],T[i]],c:col,e:o.e}:{p:[B[i],B[j],[x,y+h,z]],c:col,e:o.e});}
+ if(rt>1e-4)f.push({p:T,c:o.top||col,e:o.e});prim(m,f,o.layer??2);}
+function bx(m,x,y,z,w,h,d,col,o={}){const r=o.ry||0,c=Math.cos(r),s=Math.sin(r),P=(a,b)=>[x+a*c-b*s,y,z+a*s+b*c];
+ const b=[P(-w/2,-d/2),P(w/2,-d/2),P(w/2,d/2),P(-w/2,d/2)],t=b.map(q=>[q[0],y+h,q[2]]),f=[{p:t,c:o.top||col}];
+ for(let i=0;i<4;i++){const j=(i+1)%4;f.push({p:[b[i],b[j],t[j],t[i]],c:col})}prim(m,f,o.layer??2);}
+function sp(m,x,y,z,r,col,o={}){const seg=o.seg||10,rg=o.rings||6,sx=o.sx||1,sy=o.sy||1,sz=o.sz||1,l0=o.hemi?0:-Math.PI/2,f=[];
+ const P=(i,j)=>{const la=l0+(Math.PI/2-l0)*j/rg,lo=i*2*Math.PI/seg;return[x+r*sx*Math.cos(la)*Math.cos(lo),y+r*sy*Math.sin(la),z+r*sz*Math.cos(la)*Math.sin(lo)]};
+ for(let j=0;j<rg;j++)for(let i=0;i<seg;i++){const a=P(i,j),b=P(i+1,j),c=P(i+1,j+1),d=P(i,j+1);
+  f.push({p:j===rg-1?[a,b,c]:(!o.hemi&&j===0)?[a,c,d]:[a,b,c,d],c:col,e:o.e})}prim(m,f,o.layer??2);}
+function bm(m,a,b,r,col,o={}){const d=nrm([b[0]-a[0],b[1]-a[1],b[2]-a[2]]),u=nrm(cross(d,Math.abs(d[1])<.9?[0,1,0]:[1,0,0])),v=cross(d,u),A=[],B=[],f=[],seg=o.seg||4;
+ for(let i=0;i<seg;i++){const an=i*2*Math.PI/seg+.785,cc=Math.cos(an)*r,ss=Math.sin(an)*r,off=[0,1,2].map(k=>u[k]*cc+v[k]*ss);A.push(a.map((q,k)=>q+off[k]));B.push(b.map((q,k)=>q+off[k]));}
+ for(let i=0;i<seg;i++){const j=(i+1)%seg;f.push({p:[A[i],A[j],B[j],B[i]],c:col,e:o.e})}f.push({p:B,c:col,e:o.e},{p:A,c:col,e:o.e});prim(m,f,o.layer??2);}
+const poly=(m,pts,y,col,o={})=>prim(m,[{p:pts.map(q=>[q[0],y,q[1]]),c:col,e:o.e}],o.layer??1,true);
+const disc=(m,x,z,r,y,col,o={})=>{const s=o.seg||40,p=[];for(let i=0;i<s;i++){const a=i*2*Math.PI/s;p.push([x+r*Math.cos(a)*(o.sx||1),z+r*Math.sin(a)*(o.sz||1)])}poly(m,p,y,col,o)};
+const rib=(m,pts,w,y,col,o={})=>{const f=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l*w/2,nz=dx/l*w/2;
+ f.push({p:[[a[0]+nx,y,a[1]+nz],[b[0]+nx,y,b[1]+nz],[b[0]-nx,y,b[1]-nz],[a[0]-nx,y,a[1]-nz]],c:col})}prim(m,f,o.layer??1,true)};
+const ln=(m,a,b,col,w)=>m.push({line:1,a,b,rgb:hex(col),w,layer:2,c:a.map((q,k)=>(q+b[k])/2),ord:m.length});
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const curve=(pts,n)=>{const out=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+ for(let t=0;t<n;t++){const s=t/n,s2=s*s,s3=s2*s;out.push([0,1].map(k=>.5*((2*p1[k])+(-p0[k]+p2[k])*s+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*s2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*s3)))}}out.push(pts[pts.length-1]);return out};
+
+function render(ctx,m,yaw,u,ox,oy,alpha=1){const cy=Math.cos(yaw),sy=Math.sin(yaw);
+ const T=q=>{const xr=q[0]*cy+q[2]*sy,zr=-q[0]*sy+q[2]*cy;return[ox+xr*u,oy-(q[1]*CA-zr*SA)*u,zr*CA+q[1]*SA]};
+ ctx.fillStyle="rgba(20,16,10,.13)";ctx.beginPath();ctx.ellipse(ox,oy+.32*u,2.85*u,2.85*SA*u,0,0,7);ctx.fill();
+ const list=m.map(p=>[p,T(p.c)[2]]).sort((A,B)=>(A[0].layer-B[0].layer)||(A[0].layer<2?A[0].ord-B[0].ord:A[1]-B[1]));
+ ctx.lineJoin="round";
+ for(const[p]of list){
+  if(p.line){const a=T(p.a),b=T(p.b);ctx.strokeStyle=`rgb(${p.rgb})`;ctx.lineWidth=Math.max(.8,p.w*u);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();continue}
+  for(const f of p.faces){const n=f.n,nx=n[0]*cy+n[2]*sy,nz=-n[0]*sy+n[2]*cy,ny=n[1];if(ny*SA+nz*CA<=.002)continue;
+   const k=f.e?1:.5+.62*Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]),c=`rgb(${Math.min(255,f.rgb[0]*k)|0},${Math.min(255,f.rgb[1]*k)|0},${Math.min(255,f.rgb[2]*k)|0})`;
+   ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineWidth=.7;ctx.beginPath();
+   f.p.forEach((q,i)=>{const s=T(q);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});ctx.closePath();ctx.fill();ctx.stroke();}}}
+
+/* ---------- palette ---------- */
+const C={water:"#6c9bb1",waterT:"#86b2c4",gold:"#cf9b36",goldL:"#e7bd5f",green:"#7f9e55",greenD:"#4e7845",earth:"#7a5a3c",bark:"#6b4a2f",stone:"#8b877f",stoneL:"#a8a49a",
+ sand:"#c3a778",sandL:"#d6bd90",marble:"#e9e6de",marbleT:"#f7f5f0",red:"#9e3b2e",tile:"#33507a",roof:"#45464b",plaster:"#d9d0bd",lawn:"#8ea66a",path:"#ece6d6",dark:"#2c2a27",
+ candle:"#ffb43c",acc:"#c96f05",ochre:"#c66b40",rock:"#a54d2a",cream:"#f4e7cc",ped:"#c9c3b6",pedT:"#e6e1d6",slab:"#3a3936",slabT:"#484641",node:"#e08a1e",edge:"#7c9cb0",cable:"#2d6f8f"};
+function pedestal(m){fr(m,0,-.24,0,2.6,2.52,.24,56,C.ped,{top:C.pedT,layer:0});disc(m,0,0,2.46,.001,C.acc,{layer:0,seg:56});disc(m,0,0,2.38,.002,C.pedT,{layer:0,seg:56});}
+const wallRect=(m,x0,z0,x1,z1,h,t,col,top,gapS)=>{const seg=(ax,az,bx_,bz)=>{const n=Math.max(1,Math.round(Math.hypot(bx_-ax,bz-az)/.45));for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,cx=ax+(bx_-ax)*(a+b)/2,cz=az+(bz-az)*(a+b)/2;
+ if(gapS&&Math.abs(cx-(x0+x1)/2)<gapS&&Math.abs(cz-z1)<.01)continue;const len=Math.hypot(bx_-ax,bz-az)/n;bx(m,cx,0,cz,bx_!==ax?len+t:t,h,bz!==az?len+t:t,col,{top})}};
+ seg(x0,z0,x1,z0);seg(x1,z0,x1,z1);seg(x1,z1,x0,z1);seg(x0,z1,x0,z0);};
+
+/* ---------- models ---------- */
+const B={
+meru(m){pedestal(m);disc(m,0,0,2.3,.003,C.water);disc(m,0,0,2.3,.004,C.dark,{seg:56});disc(m,0,0,2.2,.005,C.water,{seg:56});
+ [[0,1.98,"tri"],[1.98,0,"half"],[-1.98,0,"round"],[0,-1.98,"sq"]].forEach(([x,z,k])=>{const g=k==="tri"?[3,-Math.PI/2,1,1]:k==="half"?[8,0,.55,1]:k==="round"?[10,0,1,1]:[4,Math.PI/4,1,1];
+  fr(m,x,0,z,.2,.18,.05,g[0],C.green,{rot:g[1],sx:g[2],sz:g[3]})});
+ for(let i=0;i<7;i++)fr(m,0,i?.06+(i-1)*.065:0,0,1.82-i*.17,1.8-i*.17,i?.065:.06,48,C.gold,{top:C.waterT});
+ const y0=.06+6*.065;[.98,.84,.7,.58].forEach((s,i)=>bx(m,0,y0+i*.11,0,s,.11,s,C.goldL));
+ bx(m,0,y0+.44,0,.42,.95,.42,C.gold);bx(m,0,y0+1.39,0,.76,.13,.76,C.goldL);bx(m,0,y0+1.52,0,.3,.2,.3,C.marble);fr(m,0,y0+1.72,0,.27,0,.2,4,C.red,{rot:Math.PI/4});
+ sp(m,1.3,1.75,-.5,.12,"#f2c14e",{e:1,seg:8,rings:5});sp(m,-1.35,1.55,-.35,.1,"#ecebe4",{seg:8,rings:5});},
+tree(m){pedestal(m);disc(m,0,0,1.6,.003,C.dark);disc(m,0,0,1.1,.004,"#4a4239");
+ [[.8,.55],[-.85,.5],[.2,-.9],[-.4,.85],[.9,-.6]].forEach(([x,z])=>bm(m,[x*.25,.55,z*.25],[x,.02,z],.045,C.bark));
+ fr(m,0,.5,0,.95,1.6,.45,9,C.earth,{top:C.green});
+ fr(m,0,.95,0,.19,.11,1.9,7,C.bark);
+ [[1.55,1.02,.7,C.greenD],[2.05,.8,.65,"#5a874c"],[2.52,.54,.62,"#679552"]].forEach(([y,r,h,c])=>fr(m,0,y,0,r,0,h,9,c));
+ bm(m,[0,3.12,0],[0,3.62,0],.014,C.gold);sp(m,0,3.72,0,.15,"#f0c24a",{seg:4,rings:2,e:1});
+ fr(m,.98,.95,.42,.3,.3,.22,10,"#ece4d2");fr(m,.98,1.17,.42,.34,.06,.18,10,"#d3c7b0");bm(m,[.98,1.17,.42],[.98,1.42,.42],.012,C.bark);
+ bm(m,[-.88,.95,.55],[-.88,1.78,.55],.022,C.bark);bx(m,-.88,1.78,.55,.2,.05,.06,C.bark);fr(m,-.78,1.79,.55,.03,0,.07,4,C.bark);
+ fr(m,-.55,.95,-.75,.22,.06,.26,6,C.stone);bm(m,[-.55,1.21,-.75],[-.55,1.42,-.75],.012,C.bark);},
+altar(m){pedestal(m);poly(m,[[-1.65,-1.65],[1.65,-1.65],[1.65,1.65],[-1.65,1.65]],.003,"#b6b39a");
+ wallRect(m,-1.62,-1.62,1.62,1.62,.2,.08,C.red,C.tile,.22);
+ for(let i=0;i<20;i++){if(i%5===0)continue;const a=(i+.5)*Math.PI/10;bx(m,1.32*Math.cos(a),0,1.32*Math.sin(a),.4,.15,.06,C.red,{ry:a+Math.PI/2,top:C.tile})}
+ [[1.05,0],[.8,.16],[.55,.32]].forEach(([r,y])=>fr(m,0,y,0,r+.02,r,.16,36,C.marble,{top:C.marbleT}));
+ for(let d=0;d<4;d++){const a=d*Math.PI/2,c=Math.cos(a),s=Math.sin(a);[[1.12,.16],[.88,.32],[.63,.48]].forEach(([r,h])=>bx(m,c*r,0,s*r,d%2?.24:.16,h,d%2?.16:.24,"#dcd8cd",{top:"#efece5"}))}
+ fr(m,0,.48,0,.085,.085,.012,12,"#5b5751");bm(m,[0,.5,0],[0,2.35,0],.01,C.gold,{e:1});fr(m,0,2.35,0,.46,.46,.035,24,"#6f93c4",{top:"#88a9d6"});},
+borobudur(m){pedestal(m);const S=[3.3,2.92,2.58,2.26,1.98,1.72],h=.17;
+ S.forEach((s,i)=>{bx(m,0,i*h,0,s,h,s,C.stone,{top:C.stoneL});if(i>=1){const e=s/2-.05;for(let k=-3;k<=3;k++){const q=k*e/3.4;[[q,e],[q,-e],[e,q],[-e,q]].forEach(([x,z])=>fr(m,x,(i+1)*h,z,.045,0,.11,4,C.stone,{rot:Math.PI/4}))}}});
+ S.forEach((s,i)=>{for(let d=0;d<4;d++){const a=d*Math.PI/2;bx(m,Math.cos(a)*(s/2-.06),i*h,Math.sin(a)*(s/2-.06),d%2?.28:.14,h+.01,d%2?.14:.28,"#b7b2a7")}});
+ const y0=6*h;[[.82,16],[.64,12],[.46,8]].forEach(([r,n],i)=>{fr(m,0,y0+i*.1,0,r+.03,r+.03,.1,28,"#99958d",{top:"#aeaaa1"});
+  for(let k=0;k<n;k++){const a=k*2*Math.PI/n+.2,x=Math.cos(a)*(r-.07),z=Math.sin(a)*(r-.07),y=y0+(i+1)*.1;fr(m,x,y,z,.065,.05,.06,8,C.stone);fr(m,x,y+.06,z,.05,.02,.07,8,C.stoneL);fr(m,x,y+.13,z,.018,0,.06,4,C.stone)}});
+ const yt=y0+.3;fr(m,0,yt,0,.3,.3,.05,16,C.stone);fr(m,0,yt+.05,0,.3,.14,.3,16,C.stoneL);fr(m,0,yt+.35,0,.12,.05,.1,8,C.stone);fr(m,0,yt+.45,0,.05,0,.24,6,C.stoneL);},
+angkor(m){pedestal(m);poly(m,[[-1.75,-1.75],[1.75,-1.75],[1.75,1.75],[-1.75,1.75]],.003,C.water);poly(m,[[-1.42,-1.42],[1.42,-1.42],[1.42,1.42],[-1.42,1.42]],.004,"#9fae7c");
+ rib(m,[[0,2.1],[0,1.3]],.24,.005,C.sandL);rib(m,[[0,1.3],[0,.85]],.14,.006,"#cdb98f");
+ wallRect(m,-1.3,-1.3,1.3,1.3,.12,.06,"#b49a70","#c5ab80",.25);bx(m,0,0,1.3,.5,.26,.16,C.sand,{top:C.sandL});fr(m,0,.26,1.3,.1,0,.24,8,C.sand);
+ [[1.75,.22],[1.25,.28],[.84,.32]].reduce((y,[s,h])=>{bx(m,0,y,0,s,h,s,C.sand,{top:C.sandL});const e=s/2-.04;[[0,e,s,.06],[0,-e,s,.06],[e,0,.06,s],[-e,0,.06,s]].forEach(([x,z,w,d])=>bx(m,x,y+h,z,w,.06,d,"#8e7a57"));return y+h},0);
+ const tower=(x,z,y,k)=>{[[.16,.15,.14],[.17,.13,.22],[.13,.08,.22],[.08,0,.2]].reduce((yy,[a,b,h])=>{fr(m,x,yy,z,a*k,b*k,h*k,8,"#b5996a",{top:"#c4a97a"});return yy+h*k},y)};
+ const yt=.82;tower(0,0,yt,1.45);[[.36,.36],[-.36,.36],[.36,-.36],[-.36,-.36]].forEach(([x,z])=>tower(x,z,yt-.32,.95));},
+capital(m){pedestal(m);poly(m,[[-1.7,-1.7],[1.7,-1.7],[1.7,1.7],[-1.7,1.7]],.003,"#bcab88");
+ rib(m,curve([[-1.75,1.32],[-.8,1.55],[0,1.4],[.9,1.6],[1.75,1.42]],6),.17,.004,C.water);rib(m,[[0,1.15],[0,-.6]],.13,.005,"#e7dcc2");
+ fr(m,0,0,-1.3,.95,.07,1.3,7,"#6f8a5a");fr(m,-1.38,0,-.55,.62,.08,.5,6,"#7d9763",{sx:.6,sz:1});fr(m,1.38,0,-.55,.62,.08,.5,6,"#7d9763",{sx:.6,sz:1});
+ wallRect(m,-1.2,-.78,1.2,1.15,.12,.06,"#8b7f6d","#a1957f",.2);bx(m,0,0,1.15,.36,.2,.14,C.plaster);fr(m,0,.2,1.15,.27,.06,.12,4,C.roof,{rot:Math.PI/4,sx:1.15,sz:.6});
+ wallRect(m,-.38,-.72,.38,.08,.08,.04,C.red,"#b65040",.1);
+ [[-.05,.26,.12,.12],[-.32,.42,.16,.22],[-.56,.3,.12,.14]].forEach(([z,w,h,d])=>{bx(m,0,0,z,w,h,d,C.plaster);fr(m,0,h,z,w*.75,w*.18,.12,4,C.roof,{rot:Math.PI/4,sx:1,sz:d/w})});
+ const r=rnd(7);for(let x=-1.02;x<=1.03;x+=.26)for(let z=-.58;z<=1.0;z+=.23){if(Math.abs(x)<.5&&z<.2)continue;if(Math.abs(x)<.14)continue;const h=.05+r()*.06;bx(m,x,0,z,.17,h,.15,C.plaster,{top:"#5d5e63"})}},
+monument(m){pedestal(m);poly(m,[[-1.7,-1.7],[1.7,-1.7],[1.7,1.7],[-1.7,1.7]],.003,C.lawn);
+ rib(m,[[-1.7,-1.7],[1.7,1.7]],.12,.004,C.path);rib(m,[[1.7,-1.7],[-1.7,1.7]],.12,.004,C.path);rib(m,[[0,-1.7],[0,1.7]],.12,.004,C.path);rib(m,[[-1.7,0],[1.7,0]],.12,.004,C.path);
+ const r=rnd(3);for(let i=0;i<34;i++){const x=(r()-.5)*3.2,z=(r()-.5)*3.2;if(Math.hypot(x,z)<.95||Math.abs(x)<.12||Math.abs(z)<.12||Math.abs(Math.abs(x)-Math.abs(z))<.12)continue;fr(m,x,0,z,.09,0,.22,6,"#56794a")}
+ bx(m,0,0,0,1.35,.06,1.35,"#d7d2c6");fr(m,0,.06,0,.5,.76,.3,4,"#eeebe3",{rot:Math.PI/4,top:"#e2ded3"});
+ fr(m,0,.36,0,.15,.085,2.1,4,"#f2f0ea",{rot:Math.PI/4});bx(m,0,2.46,0,.24,.05,.24,"#d7d2c6");
+ fr(m,0,2.51,0,.07,.07,.05,8,"#b88a2a");fr(m,0,2.56,0,.1,.03,.2,7,"#e2a634",{e:1});fr(m,0,2.76,0,.045,0,.14,6,"#f6c44e",{e:1});
+ bx(m,0,0,-1.42,1.0,.22,.34,C.marble,{top:"#d8d3c8"});bx(m,1.42,0,.2,.32,.18,.9,C.marble,{top:"#d8d3c8"});bx(m,-1.42,0,-.3,.32,.16,.7,C.marble,{top:"#d8d3c8"});},
+square(m){pedestal(m);poly(m,[[-1.55,-1.6],[1.55,-1.6],[1.55,1.6],[-1.55,1.6]],.003,"#d7d1c4");rib(m,[[0,1.6],[0,2.3]],.5,.004,"#bdb6a8");
+ for(let k=-3;k<=3;k++){rib(m,[[k*.45,-1.6],[k*.45,1.6]],.012,.005,"#c8c1b3")}
+ bx(m,0,0,-1.25,1.3,.32,.5,C.marble,{top:"#d6d2c8"});for(let k=-4;k<=4;k++)bx(m,k*.13,0,-.98,.04,.26,.04,"#f4f2ec");bx(m,0,.32,-1.25,.5,.06,.3,"#d6d2c8");sp(m,0,.38,-1.25,.2,"#bfc6c2",{hemi:1,seg:12,rings:4});
+ bx(m,-1.38,0,.3,.3,.24,1.4,C.plaster,{top:"#bdb4a3"});bx(m,1.38,0,.3,.3,.2,1.4,C.plaster,{top:"#bdb4a3"});
+ disc(m,0,.25,.47,.006,C.acc,{seg:40});disc(m,0,.25,.43,.007,"#d7d1c4",{seg:40});
+ const r=rnd(11);let n=0;while(n<250){const x=(r()*2-1)*1.15,z=.25+(r()*2-1)*1.05;const d=Math.hypot(x/1.15,(z-.25)/1.05),dd=Math.hypot(x,z-.25);if(d>1||dd<.52)continue;n++;
+  bx(m,x,0,z,.05,.1,.05,"#34312d");if(r()<.45)fr(m,x,.1,z,.022,.012,.035,4,C.candle,{e:1})}},
+network(m){pedestal(m);bx(m,0,0,0,3.4,.07,3.4,C.slab,{top:C.slabT,layer:0});poly(m,[[.95,1.7],[1.7,.95],[1.7,1.7]],.072,C.water,{layer:0});
+ const hub=[0,.62,0],r=rnd(5),N=[];for(let i=0;i<22;i++){const a=i/22*Math.PI*2+r()*.2,rr=.95+r()*.65,deg=i%7===0?6:i%5===0?4:1+Math.floor(r()*2.2);N.push({x:Math.cos(a)*rr,z:Math.sin(a)*rr,deg,h:.18+deg*.1})}
+ N.forEach((p,i)=>{ln(m,[p.x,p.h,p.z],hub,C.edge,.012);if(p.deg<4){const j=N.reduce((b,q,k)=>q.deg>=4&&k!==i&&(b<0||Math.hypot(q.x-p.x,q.z-p.z)<Math.hypot(N[b].x-p.x,N[b].z-p.z))?k:b,-1);if(j>=0)ln(m,[p.x,p.h,p.z],[N[j].x,N[j].h,N[j].z],C.edge,.008)}});
+ N.forEach(p=>{bm(m,[p.x,.07,p.z],[p.x,p.h,p.z],.012,"#8c8880");sp(m,p.x,p.h,p.z,.045+p.deg*.012,C.node,{seg:8,rings:4,e:p.deg>=4?1:0})});
+ bm(m,[.3,.09,.3],[1.4,.09,1.4],.035,C.cable);
+ bx(m,0,.07,0,1.0,.45,.62,"#e4e1da",{top:"#cbc6bc"});for(let k=-1;k<=1;k++)bx(m,k*.3,.52,0,.2,.05,.44,"#5c5a55");for(let k=0;k<5;k++)bx(m,-.4+k*.2,.12,.312,.12,.3,.01,"#9aa5ad");bm(m,[.38,.52,-.2],[.38,.9,-.2],.01,"#5c5a55");},
+songline(m){pedestal(m);disc(m,0,0,2.3,.003,C.ochre,{seg:56});
+ const W=[[-.9,.75],[.7,.55],[-.2,-.2],[1.15,-.55]];
+ const P=[[[-2,1.2],[-.9,.75],[-.2,-.2],[.4,-1.2],[.9,-2]],[[-1.9,-.4],[-.2,-.2],[.7,.55],[1.6,1.4]],[[-1.4,1.8],[-.9,.75],[.7,.55],[1.15,-.55],[2,-.7]],[[-.4,2.1],[.7,.55],[1.15,-.55],[.6,-1.9]],[[-2.1,.2],[-.9,.75]]];
+ P.forEach(pts=>{const c=curve(pts,10);let acc=0;for(let i=1;i<c.length;i++){acc+=Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]);if(acc>.12){acc=0;if(Math.hypot(...c[i])<2.25)disc(m,c[i][0],c[i][1],.034,.005,C.cream,{seg:7})}}});
+ W.forEach(([x,z])=>{[[.26,C.cream],[.2,"#8a3a22"],[.14,C.cream],[.08,"#8a3a22"]].forEach(([r,c])=>disc(m,x,z,r,.006,c,{seg:20}))});
+ sp(m,.35,0,-1.15,1,C.rock,{hemi:1,sx:.95,sy:.42,sz:.5,seg:14,rings:4});
+ const r=rnd(9);for(let i=0;i<16;i++){const x=(r()-.5)*3.6,z=(r()-.5)*3.6;if(Math.hypot(x,z)>2.1||Math.hypot(x-.35,z+1.15)<1)continue;fr(m,x,0,z,.07,0,.09,5,"#8f8f4a")}}
+};
+
+/* ---------- content ---------- */
+const NM={A01:"메루(힌두 우주론)",A02:"수미산·구산팔해",A03:"카일라스",A05:"태산 봉선",A06:"북극성·자미원",A07:"세계수·샤먼의 기둥",A08:"신단수·태백산",A11:"프놈 바켕",A12:"앙코르 와트",A13:"바이욘",A14:"보로부두르",A15:"프람바난",A16:"아궁산·메루 탑",A20:"천단·원구단",A21:"자금성",A22:"한양·경복궁",A23:"헤이안쿄·이세 신궁",M01:"뉴델리 카르타비야 파트",M03:"모나스",M07:"천안문 광장",M08:"광화문광장·여의도",M09:"방콕 민주기념탑",M10:"EDSA",M13:"판교 데이터센터",M14:"싱가포르 해저 케이블",M15:"슈퍼앱",C12:"송라인·울루루"};
+const IT=[
+{k:"meru",n:"우주산",s:"메루 · 수미산",t:"산",e:"고대",r:"남아시아에서 아시아 전역으로",d:"대지 한가운데 솟은 황금의 산. 일곱 겹의 산맥과 바다가 동심원으로 둘러싸고, 사람이 사는 대륙은 바깥 바다에 떠 있다. 이후 아시아의 사원과 왕도는 모두 이 산을 다시 지었다.",f:["가운데로 갈수록 높아지는 일곱 겹의 금빛 산맥과 그 사이의 바다","바깥 바다 사방의 네 대륙. 사람은 남쪽 대륙(잠부드비파)에 산다","허리가 잘록하고 위가 넓은 산, 꼭대기의 신들의 궁전과 그 둘레를 도는 해와 달"],c:["A01","A02","A03"],a:[3,3,1],o:"신들"},
+{k:"tree",n:"세계수",s:"세계수 · 하늘의 말뚝",t:"나무·기둥",e:"고대",r:"내륙아시아(시베리아·몽골)",d:"하늘·땅·지하를 잇는 나무. 샤먼은 이 나무를 타고 하늘의 층으로 오른다. 유목민은 북극성을 하늘을 붙들어 맨 쇠말뚝이라 불렀고, 천막의 중심 기둥도 같은 축에 섰다.",f:["떠 있는 땅을 뚫고 지하로 내려간 뿌리, 하늘로 오르는 세 층의 가지","나무 꼭대기에서 북극성까지 이어지는 가는 축","천막(유르트)의 중심 기둥, 솟대, 돌무더기 오보: 마을마다 복제되는 작은 중심"],c:["A07","A06","A08"],a:[3,1,1],o:"샤먼"},
+{k:"altar",n:"천원지방",s:"하늘은 둥글고 땅은 네모나다 · 원구단",t:"건축",e:"고대 관념, 1530년 축조",r:"동아시아",d:"네모난 담 안에 둥근 담을 두르고, 그 안에 세 겹의 둥근 단을 쌓았다. 한가운데 천심석에 황제가 혼자 서서 하늘과 마주했다. 땅의 네모와 하늘의 원이 한 장소에 겹친다.",f:["네모난 바깥 담(땅)과 둥근 안쪽 담(하늘)","사방으로 계단이 난 세 겹의 흰 원형 제단","한 사람만 설 수 있는 천심석과 그 위로 이어지는 하늘의 원"],c:["A20","A05","A21"],a:[3,3,1],o:"황제"},
+{k:"borobudur",n:"산이 된 만다라",s:"보로부두르",t:"건축",e:"고전기(8세기 말–9세기 초)",r:"동남아시아(자바)",d:"위에서 보면 만다라, 옆에서 보면 산이다. 여섯 층의 네모난 회랑을 시계 방향으로 돌아 오르면 세 층의 둥근 단과 종 모양의 작은 탑들이 나오고, 꼭대기에 큰 탑 하나가 남는다.",f:["여섯 층의 방형 단: 사방 가운데로 난 계단과 난간의 작은 감실들","세 층의 원형 단 위에 둥글게 놓인 종 모양 탑들","꼭대기의 큰 탑: 순례가 끝나는 비어 있는 중심"],c:["A14","A15","A16"],a:[3,3,2],o:"샤일렌드라 왕조"},
+{k:"angkor",n:"다섯 봉우리의 신전",s:"앙코르 와트",t:"건축",e:"고전기(12세기 전반)",r:"동남아시아(크메르)",d:"넓은 해자는 우주를 둘러싼 바다, 겹겹의 회랑은 산맥, 가운데 다섯 탑은 메루의 다섯 봉우리다. 왕은 이 산을 지어 자신이 우주의 중심에 있음을 보였다.",f:["사각형 해자와 그 위를 건너는 긴 참배로","세 층으로 높아지는 기단과 회랑","가운데 높은 탑과 네 모서리 탑의 다섯 봉우리 배치(연꽃 봉오리 모양)"],c:["A12","A11","A13"],a:[3,3,1],o:"왕(수리야바르만 2세)"},
+{k:"capital",n:"축 위의 왕도",s:"한양 · 자금성",t:"도시·광장",e:"고전기(1394 / 1420)",r:"동아시아",d:"뒤로 산을 지고 앞으로 물을 둔 자리에 성을 쌓고, 남쪽 성문에서 궁궐 정전까지 한 줄의 축을 놓았다. 그 축이 곧 왕권의 길이다.",f:["북쪽의 주산과 좌우의 낮은 산줄기, 남쪽의 물길","남쪽 성문에서 궁궐로 곧게 뻗은 중심축","축 위에 줄지은 전각들과 그 양옆의 바둑판 시가지"],c:["A22","A21","A23"],a:[2,3,1],o:"국왕·황제"},
+{k:"monument",n:"국가의 기념탑",s:"모나스(자카르타)",t:"건축",e:"현대(1961–1975)",r:"동남아시아",d:"신이 떠난 자리에 국가가 탑을 세웠다. 수카르노는 132m 국가기념탑을 링가와 요니의 형태로 만들기를 원했고, 꼭대기의 불꽃을 금박으로 덮었다.",f:["넓게 벌어진 네모난 받침(요니)과 그 위로 솟은 탑(링가)","꼭대기의 금빛 불꽃","방사형 길이 난 광장과 그 둘레의 국가 기관"],c:["M03","M09","M01"],a:[3,2,1],o:"국가"},
+{k:"square",n:"빈 자리의 광장",s:"민주주의 광장",t:"도시·광장",e:"현대",r:"동아시아 · 동남아시아",d:"민주주의는 권력의 자리를 비워 둔다. 시민들은 그 빈 중심을 둘러싸고 모이고, 그 모임이 다시 정당성을 만드는 중심이 된다.",f:["가운데가 비어 있는 군중(사프란색 고리)","사람들 사이에 켜진 촛불","광장 끝의 의사당: 시위의 목표가 상징에서 제도로 옮겨 간다"],c:["M08","M07","M10"],a:[1,1,2],o:"시민"},
+{k:"network",n:"허브의 중심",s:"데이터센터 · 플랫폼",t:"네트워크",e:"현대",r:"동아시아 · 동남아시아",d:"분산형으로 설계된 인터넷은 실제로는 소수의 허브로 모였다. 2022년 판교 데이터센터 화재는 메신저·결제·지도가 한 건물에 기대고 있었음을 드러냈다.",f:["가운데 데이터센터로 모이는 연결선","연결이 많은 노드일수록 높고 크게: 척도 없는 네트워크","바다로 나가는 해저 케이블"],c:["M13","M14","M15"],a:[1,0,3],o:"플랫폼 기업"},
+{k:"songline",n:"경로의 그물",s:"송라인 · 울루루 (비교·반례)",t:"경로",e:"고대–현재",r:"오세아니아",d:"하나의 중심 대신 조상들이 걸으며 노래한 길이 대지를 덮는다. 의미 있는 장소는 길이 만나는 곳에서 생긴다. 이 진열대에서 유일한 비교 사례이자, 단일 중심 모델에 대한 가장 근본적인 반례다.",f:["여러 방향에서 들어와 서로 교차하는 점선의 길","길이 만나는 곳의 동심원(물웅덩이)","한쪽에 비켜 선 울루루: 바위는 중심이 아니라 길 위의 한 장소"],c:["C12"],a:[0,1,3],o:"공동체",cmp:1}];
+
+/* ---------- carousel ---------- */
+const N=IT.length,STEP=2*Math.PI/N,BASE=-.62;const models=IT.map(it=>{const m=[];B[it.k](m);return m});
+const cv=document.getElementById("f-cv"),ctx=cv.getContext("2d"),stage=document.getElementById("f-stage");
+const probe=document.createElement("i");probe.style.display="none";document.body.appendChild(probe);
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W=0,H=0,dpr=1,cache=[],soft=[],cacheSize=0,pos=0,target=0,yaw=BASE,cur=-1,rects=[],drag=null,last=performance.now(),filterOK=("filter" in ctx);
+function buildCache(){const S=Math.round(560*dpr);if(S===cacheSize&&cache.length)return;cacheSize=S;
+ cache=models.map(m=>{const c=document.createElement("canvas");c.width=c.height=S;render(c.getContext("2d"),m,BASE,S/6.4,S/2,S*.6);return c});
+ soft=cache.map(c=>{const b=document.createElement("canvas");b.width=b.height=S;const x=b.getContext("2d");if(filterOK)x.filter=`blur(${Math.round(S*.008)}px) saturate(.4)`;x.drawImage(c,0,0);return b})}
+function size(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;buildCache();}
+function geo(){const mob=W<600;return{D:Math.min(W*(mob?1.02:.64),H*.98),Rx:W*(mob?.66:.4),Ry:H*.16,yF:H*.63}}
+function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const g=geo(),cx=W/2,cyR=g.yF-g.Ry;
+ const grd=ctx.createRadialGradient(cx,g.yF-g.D*.15,10,cx,g.yF-g.D*.15,g.D*.75);grd.addColorStop(0,css("--spot"));grd.addColorStop(1,css("--stage"));ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle=css("--acc");ctx.globalAlpha=.45;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx,cyR,g.Rx,g.Ry,0,0,7);ctx.stroke();ctx.globalAlpha=1;
+ const items=IT.map((_,i)=>{let th=((i-pos)%N+N)%N*STEP;if(th>Math.PI)th-=2*Math.PI;const co=Math.cos(th),f=((1+co)/2)**6;return{i,th,co,f}}).sort((a,b)=>a.co-b.co);
+ rects=[];
+ for(const it of items){const sc=.3+.7*it.f,D=g.D*sc,x=cx+Math.sin(it.th)*g.Rx,y=cyR+it.co*g.Ry,al=.22+.78*it.f**1.4;
+  if(x+D/2<-20||x-D/2>W+20)continue;
+  const w=Math.max(0,Math.min(1,(it.f-.5)/.45));ctx.save();
+  if(it.i===cur&&it.f>.5){ctx.globalAlpha=al;render(ctx,models[it.i],yaw,D/6.4,x,y)}
+  else{if(w<1){ctx.globalAlpha=al*(1-w*.6);ctx.drawImage(soft[it.i],x-D/2,y-D*.6,D,D)}if(w>0){ctx.globalAlpha=al*w;ctx.drawImage(cache[it.i],x-D/2,y-D*.6,D,D)}}
+  ctx.restore();rects.push({i:it.i,x0:x-D*.42,x1:x+D*.42,y0:y-D*.5,y1:y+D*.3,co:it.co});}}
+function setCur(c){if(c===cur)return;cur=c;const it=IT[c];
+ document.getElementById("f-idx").textContent=`${String(c+1).padStart(2,"0")} / ${N}`;document.getElementById("f-nm").textContent=it.n;document.getElementById("f-sb").textContent=it.s;
+ document.getElementById("f-tg").innerHTML=[it.t,it.e,it.r].map(x=>`<span class="pill">${x}</span>`).join("")+(it.cmp?'<span class="pill c">비교 사례</span>':'<span class="pill">주축(아시아)</span>');
+ document.getElementById("f-ds").textContent=it.d;document.getElementById("f-ft").innerHTML=it.f.map((x,i)=>`<li><span>${i+1}</span><div>${x}</div></li>`).join("");
+ document.getElementById("f-cs").innerHTML=it.c.map(id=>`<button class="pill" data-case="${id}">${id} ${NM[id]}</button>`).join("");
+ const dots=n=>`<span class="dots" aria-label="${n}/3">${"●".repeat(n)}<i>${"●".repeat(3-n)}</i></span>`;
+ document.getElementById("f-ax").innerHTML=`<span>수직성</span>${dots(it.a[0])}<span>방위성</span>${dots(it.a[1])}<span>이동성</span>${dots(it.a[2])}<span>정치성</span><span>${it.o}</span>`;
+ for(const b of picks.children)b.setAttribute("aria-current",+b.dataset.i===c);const pb=picks.children[c];picks.scrollTo({left:pb.offsetLeft-picks.clientWidth/2+pb.offsetWidth/2,behavior:reduce?"auto":"smooth"});}
+document.getElementById("f-cs").addEventListener("click",e=>{const b=e.target.closest("[data-case]");if(b&&window.axisSelect)window.axisSelect(b.dataset.case)});
+const picks=document.getElementById("f-picks");picks.innerHTML=IT.map((it,i)=>`<button class="pick" data-i="${i}"><b>${String(i+1).padStart(2,"0")}</b>${it.n}</button>`).join("");
+const go=i=>{const c=((Math.round(target)%N)+N)%N;let d=i-c;if(d>N/2)d-=N;if(d<-N/2)d+=N;target=Math.round(target)+d;};
+picks.addEventListener("click",e=>{const b=e.target.closest(".pick");if(b)go(+b.dataset.i)});
+document.getElementById("f-pv").onclick=()=>{target=Math.round(target)-1};document.getElementById("f-nx").onclick=()=>{target=Math.round(target)+1};
+stage.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){target=Math.round(target)-1;e.preventDefault()}if(e.key==="ArrowRight"){target=Math.round(target)+1;e.preventDefault()}});
+stage.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;drag={x:e.clientX,y:e.clientY,p:pos,t:performance.now(),v:0,lx:e.clientX,lt:performance.now(),moved:false};stage.setPointerCapture(e.pointerId);stage.classList.add("drag")});
+stage.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6)drag.moved=true;const g=geo(),k=g.Rx*Math.sin(STEP);pos=drag.p-dx/k;target=pos;
+ const now=performance.now();if(now>drag.lt){drag.v=-(e.clientX-drag.lx)/k/((now-drag.lt)/1000);drag.lx=e.clientX;drag.lt=now}});
+const end=e=>{if(!drag)return;stage.classList.remove("drag");
+ if(!drag.moved){const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=rects.filter(q=>x>q.x0&&x<q.x1&&y>q.y0&&y<q.y1).sort((a,b)=>b.co-a.co)[0];if(hit)go(hit.i);}
+ else target=Math.round(pos+Math.max(-2,Math.min(2,drag.v*.12)));drag=null};
+stage.addEventListener("pointerup",end);stage.addEventListener("pointercancel",end);
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!drag){pos+=(target-pos)*Math.min(1,dt*(reduce?30:7));if(Math.abs(target-pos)<.001)pos=target;}
+ setCur(((Math.round(pos)%N)+N)%N);
+ const settled=!drag&&pos===target;if(settled&&!reduce)yaw+=dt*.3;else{let d=((BASE-yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;yaw+=d*Math.min(1,dt*6)}
+ draw();requestAnimationFrame(tick)}
+new ResizeObserver(()=>{size();draw()}).observe(stage);
+size();setCur(0);requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
