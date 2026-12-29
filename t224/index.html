@@ -2691,7 +2691,7 @@ const smPan=el('div');smPan.id='smP';smPan.hidden=true;smPan.innerHTML='<div cla
 #smP .sm-f{display:flex;flex-direction:column;gap:5px;background:#eef4fc;border-radius:10px;padding:9px}#smP .sm-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}#smP .sm-li{background:#fff;border:1px solid #ece8df;border-radius:8px;padding:6px 9px}
 @media (max-width:700px){#smP{padding:0;align-items:stretch}#smP .sm-in{border-radius:0;height:100%}}`;document.head.append(st);}
 const smCv=smPan.querySelector('canvas'),smTip=smPan.querySelector('.sm-tip'),smBar=smPan.querySelector('.sm-bar'),smBd=smPan.querySelector('.sm-bd');
-window.__smOpen=()=>SMP.open;
+window.__smOpen=()=>SMP.open;window.__sm={open:()=>openSeaMap(),S:SMAP,redraw:()=>smRedraw()};
 function smClose(){smPan.hidden=true;SMP.open=false;SMP.mode=null;SMP.tmp=null;SMP.sel=null;smTip.hidden=true;resumeWalk&&setTimeout(resumeWalk,50);}
 smPan.querySelector('.sm-x').onclick=smClose;smPan.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target===smPan)smClose();});smPan.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&SMP.open)smClose();});
