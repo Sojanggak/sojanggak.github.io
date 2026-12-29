@@ -2265,7 +2265,7 @@ function dogPick(it,far){const dm=dimsOf(it);let best=null;for(let k=0;k<25;k++)
 // 길찾기: 10cm 격자에서 막힌 칸을 피해 목적지까지 경로를 구함(가구 사이에서 헤매며 떨지 않도록)
 function dogPath(it,tx,tz){const G=.1,x0=.1,z0=BL+.1,nx=Math.floor((W-.2)/G)+1,nz=Math.floor((TL-BL-.2)/G)+1,ci=(x,z)=>[Math.max(0,Math.min(nx-1,Math.round((x-x0)/G))),Math.max(0,Math.min(nz-1,Math.round((z-z0)/G)))];
   const free=new Int8Array(nx*nz).fill(-1),ok=(i,j)=>{const k=j*nx+i;if(free[k]<0)free[k]=dogFree(it,x0+i*G,z0+j*G,null,true)?1:0;return free[k]===1;};
-  const[si,sj]=ci(it.x,it.z),[gi,gj]=ci(tx,tz);if(!ok(gi,gj))return null;const prev=new Int32Array(nx*nz).fill(-1),q=[sj*nx+si];prev[sj*nx+si]=sj*nx+si;let found=false,n=0;
+  let[si,sj]=ci(it.x,it.z);const[gi,gj]=ci(tx,tz);if(!ok(gi,gj))return null;if(!ok(si,sj)){let b=null;for(let r=1;r<=4&&!b;r++)for(let di=-r;di<=r;di++)for(let dj=-r;dj<=r;dj++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const a=si+di,c=sj+dj;if(a<0||c<0||a>=nx||c>=nz||!ok(a,c))continue;const d=Math.hypot(di,dj);if(!b||d<b[2])b=[a,c,d];}if(b){si=b[0];sj=b[1];}}const prev=new Int32Array(nx*nz).fill(-1),q=[sj*nx+si];prev[sj*nx+si]=sj*nx+si;let found=false,n=0;
   while(q.length&&n<9000){const k=q.shift();n++;if(k===gj*nx+gi){found=true;break;}const i=k%nx,j=(k-i)/nx;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=nx||b>=nz)continue;const kk=b*nx+a;if(prev[kk]>=0||!ok(a,b))continue;if(di&&dj&&(!ok(i+di,j)||!ok(i,j+dj)))continue;prev[kk]=k;q.push(kk);}}
   if(!found)return null;const pts=[];for(let k=gj*nx+gi;k!==prev[k];k=prev[k]){const i=k%nx;pts.push([x0+i*G,z0+((k-i)/nx)*G]);}pts.push([x0+si*G,z0+sj*G]);pts.reverse();
   const los=(ax,az,bx_,bz)=>{const L=Math.hypot(bx_-ax,bz-az),n2=Math.ceil(L/.05);for(let t=1;t<=n2;t++){const u=t/n2;if(!dogFree(it,ax+(bx_-ax)*u,az+(bz-az)*u,null,true))return false;}return true;};
@@ -2781,9 +2781,9 @@ const smR=el('div');smR.id='smR';smR.hidden=true;document.body.append(smR);smR.a
 @media (pointer:coarse),(max-width:700px){#smR{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:50vh}}`;document.head.append(st);}
 function smFocus(cb){const it=smItem(),g=it&&objs.get(it.id);let face=null;if(g)g.traverse(o=>{if(o.userData&&o.userData.smFace)face=o;});if(!face){if(cb)cb();return;}face.updateMatrixWorld();
   const C=new THREE.Vector3();face.getWorldPosition(C);const n=new THREE.Vector3(0,0,1).transformDirection(face.matrixWorld).normalize(),{w,h}=face.userData.smFace,vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
-  const port=innerHeight>innerWidth*1.05,wide=!port&&innerWidth>760;let dist=Math.max(w*(wide?1.55:1.08)/(2*Math.tan(hf/2)),h*(port?2.3:1.25)/(2*Math.tan(vf/2)),.45);dist=Math.min(dist,3.2);
+  const port=innerHeight>innerWidth*1.05,wide=!port&&innerWidth>760;let dist=Math.max(w*(wide?1.8:1.08)/(2*Math.tan(hf/2)),h*(port?2.3:1.25)/(2*Math.tan(vf/2)),.45);dist=Math.min(dist,3.2);
   const P=C.clone().addScaledVector(n,dist),T=C.clone(),right=new THREE.Vector3().crossVectors(n.clone().negate(),new THREE.Vector3(0,1,0)).normalize();
-  if(wide){const s=dist*Math.tan(hf/2)*.36;P.addScaledVector(right,s);T.addScaledVector(right,s);}
+  if(wide){const s=dist*Math.tan(hf/2)*.27;P.addScaledVector(right,s);T.addScaledVector(right,s);}
   if(port||MOBV){const s=dist*Math.tan(vf/2)*.42;P.y-=s;T.y-=s;}
   camTo(P.x,P.y,P.z,T.x,T.y,T.z,1,cb);}
 function smRecList(){const lst=smR.querySelector('.lst');if(!lst)return;lst.innerHTML='';const R=SMAP.recs.slice(0,15);if(!R.length)return;lst.append(el('b',null,L('방문객들이 추천한 도시','Cities visitors recommend')));
@@ -3878,7 +3878,7 @@ function exhBuild(){for(let i=doorMeshes.length-1;i>=0;i--)if(doorMeshes[i].user
   const bk=new THREE.Mesh(new THREE.PlaneGeometry(S_,S_),new THREE.MeshBasicMaterial({map:exhTex(EXH.o,1),transparent:true}));bk.rotation.y=outS>0?Math.PI:0;bk.position.z=-outS*.002;bk.userData.door='exh';sg.add(bk);doorMeshes.push(bk);EXHM.fr=fr;EXHM.bk=bk;
   const cupM=new THREE.MeshStandardMaterial({color:0xeaf4f7,transparent:true,opacity:.75,roughness:.2});const cup=new THREE.Mesh(new THREE.CylinderGeometry(.013,.021,.012,20),cupM);cup.rotation.x=Math.PI/2*outS;cup.position.set(0,S_/2+.1,-outS*.022);sg.add(cup);
   const kn=new THREE.Mesh(new THREE.SphereGeometry(.007,10,8),cupM);kn.position.set(0,S_/2+.1,-outS*.012);sg.add(kn);
-  const st=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-S_*.33,S_/2-.025,-outS*.001),new THREE.Vector3(0,S_/2+.1,-outS*.012),new THREE.Vector3(S_*.33,S_/2-.025,-outS*.001)]),new THREE.LineBasicMaterial({color:0x6b5a45}));sg.add(st);
+  const st=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-S_*.33,S_/2-.025,-outS*.001),new THREE.Vector3(0,S_/2+.1,-outS*.012),new THREE.Vector3(S_*.33,S_/2-.025,-outS*.001)]),new THREE.LineBasicMaterial({color:0x3e3226}));sg.add(st);
   sg.userData.top=S_/2+.1;}
 function exhTick(dt){const tg=EXH.o&&EXH.door?1:0;EXH.t=Math.max(0,Math.min(1,EXH.t+(tg?1:-1)*dt*1.2));if(EXHM.piv){const t=EXH.t,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;EXHM.piv.rotation.y=EXHM.outS*1.45*e;}
   if(EXHM.sg){EXH.w=Math.max(0,(EXH.w||0)-dt);const sw=Math.sin(performance.now()/110)*.16*EXH.w+Math.sin(performance.now()/900)*.012;EXHM.sg.rotation.z=sw;}}
@@ -3886,7 +3886,7 @@ function exhClick(){if(!EXH.o){EXH.w=1.4;toast(L('지금은 전시를 준비하�
 /* 걷기: 전시장 벽은 막고, 전시가 열려 문이 열렸을 때만 문 자리로 드나듦 */
 function exhBlock(x,z){if(!STAFF)return false;const R=staffPolys();if(!R.some(P=>inPolyS(P,x,z)||dPolyEdge(P,x,z)<.2))return false;
   if(!(EXH.o&&EXH.door&&EXH.t>.6&&EXD))return true;
-  for(const P of R)for(let i=0;i<P.length;i++){if(P===EXD.P&&i===EXD.e)continue;const[ax,az]=P[i],[bx_,bz]=P[(i+1)%P.length],vx=bx_-ax,vz=bz-az,L2=vx*vx+vz*vz||1e-9,t=Math.max(0,Math.min(1,((x-ax)*vx+(z-az)*vz)/L2));if(Math.hypot(x-ax-t*vx,z-az-t*vz)<.17)return true;}
+  for(const P of R)for(let i=0;i<P.length;i++){const[ax,az]=P[i],[bx_,bz]=P[(i+1)%P.length];if(Math.abs(ax-EXD.ax)<1e-6&&Math.abs(az-EXD.az)<1e-6&&Math.abs(bx_-EXD.bx)<1e-6&&Math.abs(bz-EXD.bz)<1e-6)continue;const vx=bx_-ax,vz=bz-az,L2=vx*vx+vz*vz||1e-9,t=Math.max(0,Math.min(1,((x-ax)*vx+(z-az)*vz)/L2));if(Math.hypot(x-ax-t*vx,z-az-t*vz)<.17)return true;}
   return false;}
 function exhWay(){if(!EXD)return null;const ux=(EXD.bx-EXD.ax)/EXD.L,uz=(EXD.bz-EXD.az)/EXD.L,nx=-uz,nz=ux,mx=(EXD.ax+EXD.bx)/2,mz=(EXD.az+EXD.bz)/2,s=staffPolys().some(P=>inPolyS(P,mx+nx*.15,mz+nz*.15))?-1:1;return{out:[mx+nx*s*.5,mz+nz*s*.5],inn:[mx-nx*s*.5,mz-nz*s*.5]};}
 
