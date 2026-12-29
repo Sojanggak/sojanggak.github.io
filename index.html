@@ -2333,7 +2333,7 @@ function panBy(dx,dy){camera.updateMatrixWorld();_pr.setFromMatrixColumn(camera.
   camera.getWorldDirection(_pu);_pu.y=0;if(_pu.lengthSq()<1e-3){_pu.setFromMatrixColumn(camera.matrixWorld,1);_pu.y=0;}_pu.normalize();
   const dist=walk?2:camera.position.distanceTo(controls.target),s=2*dist*Math.tan(camera.fov*Math.PI/360)/cv.clientHeight;
   // 높이는 그대로, 바닥과 수평으로만 이동: 바닥을 잡고 끄는 방식(오른쪽으로 끌면 장면이 오른쪽으로, 아래로 끌면 장면이 다가옴)
-  const v=_pr.multiplyScalar(-dx*s).add(_pu.multiplyScalar(-dy*s)); // v210: 좌우는 손 도구처럼, 앞뒤는 v209 방향v.y=0;
+  const v=_pr.multiplyScalar(dx*s).add(_pu.multiplyScalar(dy*s)); // v211: 스페이스 드래그 방향 (v210 반전)v.y=0;
   if(walk){const p=camera.position;walkTry(p.x+v.x,p.z+v.z)||walkTry(p.x+v.x,p.z)||walkTry(p.x,p.z+v.z);}else{camera.position.add(v);controls.target.add(v);}}
 cv.addEventListener('pointerdown',e=>{
   cv.focus();setRay(e);ptr={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,btn:e.button,mode:'orbit'};
@@ -2372,7 +2372,7 @@ cv.addEventListener('pointermove',e=>{
     }}
   else if(ptr.mode==='memo'){setRay(e);const p=floorHit();if(p){ptr.m1=[snapG(p.x),snapG(p.z)];drawTmp(ptr.m0,ptr.m1);}}
   else if(ptr.mode==='pan'){panBy(e.clientX-ptr.lx,e.clientY-ptr.ly);}
-  else if(ptr.mode==='look'){yaw-=(e.clientX-ptr.lx)*.004;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-ptr.ly)*.004));}
+  else if(ptr.mode==='look'){yaw+=(e.clientX-ptr.lx)*.004;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-ptr.ly)*.004));}
   ptr.lx=e.clientX;ptr.ly=e.clientY;
 });
 // 벽에 거는 가구(타공판·사진 보드·포스터·벽 선반 등)를 벽 가까이(8cm 이내) 놓으면 벽에 딱 붙임. 앞에 붙어 있던 타공판 선반도 같이 옮김
@@ -2400,7 +2400,7 @@ cv.addEventListener('wheel',e=>{if(!walk)return;e.preventDefault();const f=Math.
 
 
 controls=new THREE.OrbitControls(camera,cv);
-Object.assign(controls,{enableDamping:true,dampingFactor:.12,minDistance:.05,maxDistance:45,screenSpacePanning:true,panSpeed:-1,maxPolarAngle:Math.PI/2-.02,rotateSpeed:-.6});
+Object.assign(controls,{enableDamping:true,dampingFactor:.12,minDistance:.05,maxDistance:45,screenSpacePanning:true,panSpeed:-1,maxPolarAngle:Math.PI/2-.02,rotateSpeed:.6});
 controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
 // 터치: 두 손가락 벌리기/오므리기 = 보는 방향으로 앞·뒤로 걸어감(가까이 가도 느려지지 않음), 두 손가락 끌기 = 옆으로, 바닥 두 번 톡 = 그곳으로 이동
 if(THREE.TOUCH)controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.PAN};
