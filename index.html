@@ -4101,7 +4101,7 @@ const ART_URL='https://claude.ai/artifact/SrTz2ypVudAffsn14Jm62o';
 
 /* ---------- 매 프레임 ---------- */
 var DOOR_OUT=false;
-function v192Tick(dt){if(!LZ_OK&&(camera.position.z<TL-.05||mainT>.02))lzOpen();if(VISITOR){for(const it of items)if(it.open&&!it._v&&types[it.type]&&types[it.type].kind==='trashbin'){delete it.open;rebuild(it);}const cz=camera.position.z;if(cz>TL+.05)DOOR_OUT=true;else if(DOOR_OUT&&cz<TL-.8){DOOR_OUT=false;if(mainOpen)try{toggleMain();}catch(_){}}}try{attTick();}catch(e){}try{linkTick(dt);}catch(e){}try{pactTick(dt);}catch(e){}try{waveTick(dt);}catch(e){}try{calTick(dt);}catch(e){}if(STP.hop>0){STP.hop+=dt*2.2;if(STP.hop>1)STP.hop=0;}
+function v192Tick(dt){if(!LZ_OK&&(mainT>.02||(!VISITOR&&camera.position.z<TL-.05)))lzOpen();if(VISITOR){for(const it of items)if(it.open&&!it._v&&types[it.type]&&types[it.type].kind==='trashbin'){delete it.open;rebuild(it);}const cz=camera.position.z;if(cz>TL+.05)DOOR_OUT=true;else if(DOOR_OUT&&cz<TL-.8){DOOR_OUT=false;if(mainOpen)try{toggleMain();}catch(_){}}}try{attTick();}catch(e){}try{linkTick(dt);}catch(e){}try{pactTick(dt);}catch(e){}try{waveTick(dt);}catch(e){}try{calTick(dt);}catch(e){}if(STP.hop>0){STP.hop+=dt*2.2;if(STP.hop>1)STP.hop=0;}
   const ns=items.find(i=>i.type==='namestamp'&&!isStoreX(i.x)),SS=SIGNS.find(q=>q.id==='stamp');if(SS){if(ns){SS.uid=ns.uid;SS.lx=0;SS.lz=.1;SS.y=(ns.y||0)+.42;SS.r=0;}else{SS.uid=152;SS.lx=-.27;SS.lz=-.2;SS.y=1.22;SS.r=180;}}
   if(ns){const g=objs.get(ns.id);if(g)g.traverse(o=>{if(o.userData&&o.userData.stampHop)o.position.y=.01+(STP.hop>0?Math.sin(Math.min(1,STP.hop)*Math.PI)*.05:0);});}}
 
