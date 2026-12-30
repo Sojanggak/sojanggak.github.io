@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>소장각 홈페이지 반영</title>
+<style>body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f4f1e8;color:#1d1d1b;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
+.c{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:28px 30px;max-width:360px;text-align:center;line-height:1.6}
+h1{font-size:18px;margin:0 0 10px}a{color:#2f6fe4}</style></head>
+<body><div class="c"><h1>소장각 홈페이지 반영</h1><p id="s">보내는 중이에요…</p></div>
+<script>
+(async()=>{const s=document.getElementById('s');const API='https://script.google.com/macros/s/AKfycbzR0Eaiqc1vlqZGecuYH1x9dQs1dFkci5u_YgBY7NfT0tTqMXD6eNG_32NVGwSYZmEE/exec';
+try{const h=location.hash.slice(1);if(!h){s.textContent='반영할 내용이 없어요. 관리자 화면에서 「🌐 홈페이지에 반영」을 눌러 주세요.';return;}
+history.replaceState(null,'',location.pathname);
+const b=atob(h.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+const txt=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();const d=JSON.parse(txt);
+const r=await fetch(API,{method:'POST',body:JSON.stringify({a:'layout',k:d.k,snap:d.snap,set:d.set,t:d.t})});const j=await r.json();
+if(j&&j.ok){s.innerHTML='홈페이지에 반영했어요 ✓<br><small>'+new Date(d.t).toLocaleString('ko-KR')+' 게시본</small><br><br><a href="/">홈페이지 열어 보기</a> · 이 탭은 닫아도 돼요';}
+else s.textContent='반영하지 못했어요. 관리 열쇠를 확인해 주세요.';}
+catch(e){s.textContent='반영하지 못했어요: '+(e&&e.message||e);}})();
+</script></body></html>
