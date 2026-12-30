@@ -520,11 +520,11 @@ const PHOTO_T={};/* v221: 사진은 webp. 복도에서 문을 열기 전(또는 
 let GLOWT=null;function glowTex(){if(GLOWT)return GLOWT;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,226,170,1)');g.addColorStop(.22,'rgba(255,196,120,.5)');g.addColorStop(.55,'rgba(255,170,90,.14)');g.addColorStop(1,'rgba(255,160,80,0)');x.fillStyle=g;x.fillRect(0,0,128,128);GLOWT=new THREE.CanvasTexture(c);return GLOWT;}
 /* v231 플립 시계 숫자 (한국 시각, 1분마다) */
 const FLIPS=new Set(),FLIPT=[null,null];
-function flipDraw(i){const t=FLIPT[i];if(!t)return;const c=t.image,x=c.getContext('2d'),kd=new Date(Date.now()+9*3600e3),k={m:kd.getUTCHours()*60+kd.getUTCMinutes()},hh=Math.floor(k.m/60),mm=k.m%60,h12=hh%12===0?12:hh%12,s=i?String(mm).padStart(2,'0'):String(h12);
+function clockDraw(i){const t=FLIPT[i];if(!t)return;const c=t.image,x=c.getContext('2d'),kd=new Date(Date.now()+9*3600e3),k={m:kd.getUTCHours()*60+kd.getUTCMinutes()},hh=Math.floor(k.m/60),mm=k.m%60,h12=hh%12===0?12:hh%12,s=i?String(mm).padStart(2,'0'):String(h12);
   x.fillStyle='#f6f6f3';x.fillRect(0,0,c.width,c.height);x.fillStyle='#161616';x.textAlign='center';x.textBaseline='middle';x.font='600 190px "Helvetica Neue",Arial,sans-serif';x.fillText(s,c.width/2+(i?0:6),c.height/2+8);
   x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,c.height/2-2,c.width,4);if(!i){x.fillStyle='#222';x.font='700 26px Arial';x.textAlign='left';x.fillText(hh<12?'AM':'PM',10,c.height-24);}t.needsUpdate=true;}
-function flipTex(i){if(!FLIPT[i]){const c=document.createElement('canvas');c.width=256;c.height=256;FLIPT[i]=new THREE.CanvasTexture(c);if(THREE.sRGBEncoding)FLIPT[i].encoding=THREE.sRGBEncoding;flipDraw(i);}return FLIPT[i];}
-setInterval(()=>{flipDraw(0);flipDraw(1);},15000);
+function clockTex(i){if(!FLIPT[i]){const c=document.createElement('canvas');c.width=256;c.height=256;FLIPT[i]=new THREE.CanvasTexture(c);if(THREE.sRGBEncoding)FLIPT[i].encoding=THREE.sRGBEncoding;clockDraw(i);}return FLIPT[i];}
+setInterval(()=>{clockDraw(0);clockDraw(1);},15000);
 function mkGlow(s){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.85}));sp.scale.set(s,s,1);sp.userData.glow=1;sp.visible=false;sp.raycast=()=>{};return sp;}
 var LZ_OK=false,LZ_Q=[];function lzOpen(){if(LZ_OK)return;LZ_OK=true;for(const f of LZ_Q.splice(0))try{f();}catch(_){}}setTimeout(()=>lzOpen(),7000);
 function photoTex(k){if(!k)return null;if(PHOTO_T[k])return PHOTO_T[k];const url='photos/'+k+'.webp';let t;if(LZ_OK)t=new THREE.TextureLoader().load(url,()=>{});else{t=new THREE.Texture();LZ_Q.push(()=>new THREE.ImageLoader().load(url,img=>{t.image=img;t.needsUpdate=true;}));}if(THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;return PHOTO_T[k]=t;}
@@ -1104,7 +1104,7 @@ function build(T,dm,it){const M=MB;
   }else if(T.kind==='flipclock'){
     // v231 플립 시계: 흰 숫자 카드 두 장 + 크롬 기둥, 지금 한국 시각을 보여 줌
     const cr=M({color:0xd9dcdf,metalness:.85,roughness:.18}),bkm=M({color:0x1d1d1f,roughness:.4}),cw=.088,ch=.078,cd=.07,y0=.1;
-    const faces=[];for(const sx of[-1,1]){const fm=new THREE.MeshStandardMaterial({map:flipTex(sx<0?0:1),roughness:.45});const mats=[M({color:0xf4f4f2,roughness:.5}),M({color:0xf4f4f2,roughness:.5}),M({color:0xf4f4f2,roughness:.5}),M({color:0xe9e9e6,roughness:.5}),fm,M({color:0xf4f4f2,roughness:.5})];
+    const faces=[];for(const sx of[-1,1]){const fm=new THREE.MeshStandardMaterial({map:clockTex(sx<0?0:1),roughness:.45});const mats=[M({color:0xf4f4f2,roughness:.5}),M({color:0xf4f4f2,roughness:.5}),M({color:0xf4f4f2,roughness:.5}),M({color:0xe9e9e6,roughness:.5}),fm,M({color:0xf4f4f2,roughness:.5})];
       const card=new THREE.Mesh(new THREE.BoxGeometry(cw,ch,cd),mats);card.position.set(sx*(cw/2+.012),y0+ch/2,0);card.castShadow=true;g.add(card);faces.push(fm);
       const hub=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.012,20),bkm);hub.rotation.z=Math.PI/2;hub.position.set(sx*(cw+.018),y0+ch/2,0);g.add(hub);}
     g.userData.flip=faces;FLIPS.add(g);
