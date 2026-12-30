@@ -397,7 +397,7 @@ const pipeG=new THREE.Group();leftG.add(pipeG);var PIPEON=false,PIPEZ=SINK_Z,PIP
 function pipeBuild(){SINKIN=items.some(i=>types[i.type]&&types[i.type].kind==='sink'&&!isStoreX(i.x));const sk=items.find(i=>types[i.type]&&types[i.type].kind==='sink'&&i.pipe&&!isStoreX(i.x)),k=sk?[sk.x,sk.z,sk.rot].join(','):'';if(k===PIPEK&&pipeG.children.length===(sk?pipeG.children.length:0))return;PIPEK=k;for(const o of pipeG.children.slice()){pipeG.remove(o);if(o.geometry)o.geometry.dispose();}PIPEON=!!sk;if(!sk)return;
   const pm=M({color:0xf1f1ee,roughness:.5}),z1=Math.min(TL-.02,sk.z);PIPEZ=z1;const len=TL-z1;if(len>.02){const pc=new THREE.Mesh(new THREE.CylinderGeometry(PIPE/2,PIPE/2,len,12),pm);pc.rotation.x=Math.PI/2;pc.position.set(PIPE/2,.06,(TL+z1)/2);pipeG.add(pc);for(let z=z1+.4;z<TL;z+=.9)bx(.012,.03,.035,M({color:0xb9bcbf,metalness:.4}),PIPE+.004,.06,z,pipeG);}
   const xe=Math.max(PIPE+.02,sk.x),st=new THREE.Mesh(new THREE.CylinderGeometry(PIPE/2,PIPE/2,xe-PIPE/2,12),pm);st.rotation.z=Math.PI/2;st.position.set((PIPE/2+xe)/2,.06,z1);pipeG.add(st);const ri=new THREE.Mesh(new THREE.CylinderGeometry(PIPE/2,PIPE/2,.3,12),pm);ri.position.set(xe,.21,z1);pipeG.add(ri);}
-setInterval(()=>{try{pipeBuild();}catch(_){}},1500);
+setInterval(()=>{if(window.CGKFZ)return;try{pipeBuild();}catch(_){}},1500);
 for(const z of[3,6,9,12]){bx(.01,.09,.13,outletMat,.005,.3,z,leftG);if(Math.abs(z-PZ)>.6)bx(.01,.09,.13,outletMat,W-.005,.3,z,rightG);}
 // 기둥 + 분전반
 const pilM=bx(PD,H,PW,wallMat,W-PD/2,H/2,PZ,rightG),pilB=bx(PD+.012,.1,PW+.024,baseMat,W-PD/2-.006,.05,PZ,rightG);
@@ -526,7 +526,7 @@ function clockDraw(i){const t=FLIPT[i];if(!t)return;const c=t.image,x=c.getConte
   x.fillStyle='#f6f6f3';x.fillRect(0,0,c.width,c.height);x.fillStyle='#161616';x.textAlign='center';x.textBaseline='middle';x.font='600 190px "Helvetica Neue",Arial,sans-serif';x.fillText(s,c.width/2+(i?0:6),c.height/2+8);
   x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,c.height/2-2,c.width,4);if(!i){x.fillStyle='#222';x.font='700 26px Arial';x.textAlign='left';x.fillText(hh<12?'AM':'PM',10,c.height-24);}t.needsUpdate=true;}
 function clockTex(i){if(!FLIPT[i]){const c=document.createElement('canvas');c.width=256;c.height=256;FLIPT[i]=new THREE.CanvasTexture(c);if(THREE.sRGBEncoding)FLIPT[i].encoding=THREE.sRGBEncoding;clockDraw(i);}return FLIPT[i];}
-setInterval(()=>{clockDraw(0);clockDraw(1);},15000);
+setInterval(()=>{if(window.CGKFZ)return;clockDraw(0);clockDraw(1);},15000);
 function mkGlow(s){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.85}));sp.scale.set(s,s,1);sp.userData.glow=1;sp.visible=false;sp.raycast=()=>{};return sp;}
 var LZ_OK=false,LZ_Q=[];function lzOpen(){if(LZ_OK)return;LZ_OK=true;for(const f of LZ_Q.splice(0))try{f();}catch(_){}}setTimeout(()=>lzOpen(),7000);
 function photoTex(k){if(!k)return null;if(PHOTO_T[k])return PHOTO_T[k];const url='photos/'+k+'.webp';let t;if(LZ_OK)t=new THREE.TextureLoader().load(url,()=>{});else{t=new THREE.Texture();LZ_Q.push(()=>new THREE.ImageLoader().load(url,img=>{t.image=img;t.needsUpdate=true;}));}if(THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;return PHOTO_T[k]=t;}
@@ -2950,7 +2950,7 @@ function ceilUI(){const k=$('ceilK');if(!k)return;k.value=Math.round(CEILL.k*100
 {const k=$('ceilK');if(k){const ap=()=>{for(const q of['f','b','v'])if(LIGHTS[q])setLight(q,LIGHTS[q].on!==false);try{todApply(true);}catch(_){}};k.addEventListener('input',()=>{CEILL.k=+k.value/100;$('ceilV').textContent=k.value+'%';try{localStorage.setItem('sj-ceilk',k.value);}catch(_){}ap();});for(const ev of['pointerdown','mousedown','click','wheel'])k.addEventListener(ev,e=>e.stopPropagation());$('ceilT').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(!b)return;CEILL.ct=+b.dataset.ct;try{localStorage.setItem('sj-ceilt',String(CEILL.ct));}catch(_){}ceilUI();ap();});}}
 function todUI(){try{ceilUI();}catch(_){}const g=$('todG');if(!g)return;$('todH').textContent=L('시간','Time');const lb={day:L('☀ 낮','☀ Day'),night:L('🌙 밤','🌙 Night'),now:L('🕒 지금','🕒 Now')};for(const b of g.querySelectorAll('[data-tod]')){b.textContent=lb[b.dataset.tod];b.classList.toggle('pri',b.dataset.tod===TOD.m);b.title=b.dataset.tod==='now'?L('한국 시간에 맞춰 낮과 밤이 바뀌어요','Follows the time in Korea'):'';}}
 {const g=$('todG');if(g)g.addEventListener('click',e=>{const b=e.target.closest('[data-tod]');if(!b)return;TOD.m=b.dataset.tod;try{LS.set('sj-tod',TOD.m);}catch(_){}todUI();todApply(true);toast(TOD.m==='now'?L('지금 한국 시간에 맞췄어요','Following the time in Korea'):TOD.m==='night'?L('밤이 되었어요','Night has fallen'):L('낮이 되었어요','It’s daytime'));});}
-setInterval(()=>{try{todApply(false);todUI();}catch(_){}},1500);setTimeout(()=>{try{todUI();todApply(true);}catch(_){}},400);
+setInterval(()=>{if(window.CGKFZ)return;try{todApply(false);todUI();}catch(_){}},1500);setTimeout(()=>{try{todUI();todApply(true);}catch(_){}},400);
 /* v223: 방문자가 현관 앞에 있는 동안 가구를 몇 개씩 나눠 그려(셰이더 준비) 첫 화면을 빨리 띄움 */
 const WARM={on:false,q:[],tot:0,prev:[],after:[]};
 function warmStart(){if(!VISITOR||mainOpen||camera.position.z<TL)return;const g=[...furnRoot.children];if(!g.length)return;for(const k of g)k.traverse(o=>{if(o.isMesh||o.isLine||o.isPoints||o.isSprite)o.layers.set(1);});WARM.q=g;WARM.tot=g.length;WARM.on=true;warmUI();}
@@ -3441,7 +3441,7 @@ if(!LS.get('sj1315-v11')){
     rebuild(hs);}
   LS.set('sj1315-v11','1');autosave();}
 {const v=+(LS.get('sj1315-screen')??160);$('scr').value=isFinite(v)?v:160;setDrop(+$('scr').value);}
-window.addEventListener('resize',resize);resize();setView('corr'); // 방문자는 복도에서 현관문을 마주 보며 시작 (컴퓨터는 걷기 모드로)
+window.addEventListener('resize',resize);addEventListener('resize',()=>{try{tick.fz=0;}catch(_){}});resize();setView('corr'); // 방문자는 복도에서 현관문을 마주 보며 시작 (컴퓨터는 걷기 모드로)
 const FINE_PTR=!(matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches);function visitorStart(){setView('corr');if(FINE_PTR)setWalk(true,true);try{openStartCam();}catch(_){}}visitorStart();
 
 const ease=t=>t*t*(3-2*t);let last=performance.now();const tmp=new THREE.Vector3();
@@ -3466,7 +3466,7 @@ function tick0(now){
   try{warmStep();}catch(_){WARM.on=false;}renderer.render(scene,camera);
 }
 // 한 프레임에서 오류가 나도 화면이 멈추지 않게: 오류는 기록하고 다음 프레임을 계속 그림
-let tickErr=0;function tick(now){try{tick0(now);}catch(e){tickErr++;if(tickErr<4){console.error(e);const d=document.getElementById('errBox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'errBox'}));d.style.cssText='position:fixed;left:10px;bottom:46px;z-index:30;max-width:60vw;background:#b3261e;color:#fff;font:11px/1.4 monospace;padding:6px 9px;border-radius:8px;white-space:pre-wrap';d.textContent='화면 오류: '+(e&&e.message)+'\n'+String(e&&e.stack||'').split('\n').slice(1,4).join('\n');}try{renderer.render(scene,camera);}catch(_){}}requestAnimationFrame(tick);}
+let tickErr=0;function tick(now){/* v237: 콩깍 게임창이 열려 있는 동안에는 3D 공간을 멈춤(한 번만 그려 둠) — 게임이 끊기지 않게 */if(window.CGKFZ){last=now;if(!tick.fz){tick.fz=1;try{renderer.render(scene,camera);}catch(_){}}requestAnimationFrame(tick);return;}tick.fz=0;try{tick0(now);}catch(e){tickErr++;if(tickErr<4){console.error(e);const d=document.getElementById('errBox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'errBox'}));d.style.cssText='position:fixed;left:10px;bottom:46px;z-index:30;max-width:60vw;background:#b3261e;color:#fff;font:11px/1.4 monospace;padding:6px 9px;border-radius:8px;white-space:pre-wrap';d.textContent='화면 오류: '+(e&&e.message)+'\n'+String(e&&e.stack||'').split('\n').slice(1,4).join('\n');}try{renderer.render(scene,camera);}catch(_){}}requestAnimationFrame(tick);}
 if(!ok&&!PUBFAST){fixGeom();autosave();}
 // ---------------- 안내판 (방콕 거리 표지판 모양, 공간에 고정된 3D 판) ----------------
 // uid: 붙을 가구 번호, lx/lz: 가구 기준 위치(앞 = +z), y: 판 가운데 높이. 방향은 가구의 sgr(45° 단위)로 돌림
@@ -3928,9 +3928,9 @@ pip.addEventListener('pointerdown',e=>e.stopPropagation());pip.querySelector('.x
   hd.addEventListener('pointerup',()=>{dr=null;pip.classList.remove('drag');});}
 function embedUrl(u){const m=/^https?:\/\/(?:www\.)?instagram\.com\/([\w.]+)\/?$/i.exec(u||'');return m?`https://www.instagram.com/${m[1]}/embed/`:u;}
 function openPip(url,title){if(/instagram\.com\/thainy\.pharmacy\/?$/i.test(url||'')){openThGrid(title);return;}const f=pip.querySelector('iframe');pip.querySelector('.tt').textContent=(title||'')+(/^@/.test(title||'')?'':L(' · 소장각',' · Sojanggak'));pip.querySelector('.cp').textContent=L('주소 복사','Copy link');if(/reading-room\.html/.test(url))url=url.split('#')[0]+(LANG==='en'?'#en':'#ko');pip._u=url;const ft=pip.querySelector('.ft');ft.hidden=!/^https?:/i.test(url);ft.querySelector('span').textContent=url;const src=embedUrl(url);if(f.dataset.u!==src){f.src=src;f.dataset.u=src;}
-  {const cg=/congkak/.test(url||'');pip.classList.toggle('cgk',cg);pipBg.hidden=!cg;}
+  {const cg=/congkak/.test(url||'');pip.classList.toggle('cgk',cg);pipBg.hidden=!cg;window.CGKFZ=cg;tick.fz=0;}
   if(pip.hidden){const W=Math.min(innerWidth-24,1100),H=Math.min(innerHeight-90,760);pip.style.width=W+'px';pip.style.height=H+'px';pip.style.left=(innerWidth-W)/2+'px';pip.style.top=Math.max(50,(innerHeight-H)/2)+'px';}pip.hidden=false;}
-function closePip(){pip.hidden=true;pip.classList.remove('big');window.CGKON=false;pipBg.hidden=true;try{cgkEnd();}catch(_){}resumeWalk();}
+function closePip(){pip.hidden=true;pip.classList.remove('big');window.CGKON=false;window.CGKFZ=false;pipBg.hidden=true;try{cgkEnd();}catch(_){}resumeWalk();}
 window.closeRR=closePip; // 리딩룸 안의 '소장각 홈페이지' 링크를 누르면 이 창을 닫음
 /* ---------- Congkak 놀이판: 가운데에 붙어 있는 콰트로 데스크 두 개 위 (게임은 games/congkak.html, 판 모양은 games/congkak-model.js) ---------- */
 const CGK={m:null,key:'',side:1,c:null,sp:null,spKey:'',d0:null};
@@ -3953,7 +3953,7 @@ function cgkSprite(){const key=LANG;if(CGK.sp&&CGK.spKey===key)return CGK.sp;if(
   x.beginPath();x.moveTo(w/2-14,80);x.lineTo(w/2,104);x.lineTo(w/2+14,80);x.fillStyle='#fff';x.fill();x.stroke();x.fillStyle='#fff';x.fillRect(w/2-12,76,24,6);
   x.fillStyle='#222';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,44);
   const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.renderOrder=20;sp.userData.cgk=1;sp.userData.ar=w/110;sp.visible=false;scene.add(sp);CGK.sp=sp;return sp;}
-function cgkTick(){requestAnimationFrame(cgkTick);if(!CGK.c)return;const sp=cgkSprite(),P=CGK.c,d=Math.hypot(camera.position.x-P.x,camera.position.z-P.z);
+function cgkTick(){requestAnimationFrame(cgkTick);if(!CGK.c||window.CGKFZ)return;const sp=cgkSprite(),P=CGK.c,d=Math.hypot(camera.position.x-P.x,camera.position.z-P.z);
   const on=(VISITOR||walk)&&pip.hidden&&!camTw&&d<3.2&&!(VISITOR&&!mainOpen&&camera.position.z>TL+.05);sp.visible=false&&on;
   if(on){const s=.1;sp.scale.set(s*sp.userData.ar,s,1);sp.position.set(P.x,P.top+.32+Math.sin(performance.now()/500)*.01,P.z);}}
 function cgkOpen(){const P=CGK.c;if(!P)return;RESUME=RESUME||walk;const s=CGK.side,px=P.x+P.vx*s*.42,pz=P.z+P.vz*s*.42;
@@ -3964,7 +3964,7 @@ cv.addEventListener('pointerup',e=>{const d=CGK.d0;CGK.d0=null;if(!d||!CGK.c||Ma
   const f=sgRc.intersectObjects(furnRoot.children,true).filter(q=>{for(let o=q.object;o;o=o.parent)if(!o.visible)return false;return true;})[0];if(f&&f.distance<h.distance-.02&&!h.object.isSprite)return;
   e.stopImmediatePropagation();openCgkPanel();},true);
 addEventListener('message',e=>{const m=e.data;if(!m||m.sj!=='congkak')return;if(m.act==='close')closePip();else if(m.act==='book'){closePip();try{openInfo(16,innerWidth/2,innerHeight/2);}catch(_){}}});
-setInterval(cgkPlace,1000);setTimeout(cgkPlace,300);requestAnimationFrame(cgkTick);
+setInterval(()=>{if(!window.CGKFZ)cgkPlace();},1000);setTimeout(cgkPlace,300);requestAnimationFrame(cgkTick);
 /* v234: Congkak 게임 — 판 위 안내판 → 게임하기 → 내가 의자에 앉고, 소장각 소장이 걸어와 맞은편에 앉은 뒤 게임 시작 */
 const cgkp=mkPanel('cgkp',()=>{cgkp.hidden=true;resumeWalk();});cgkp.style.width='320px';
 function openCgkPanel(){RESUME=RESUME||walk;const bd=cgkp.querySelector('.bd');cgkp.querySelector('.tt').textContent=L('Congkak 게임','Congkak');bd.innerHTML='';bd.style.cssText='padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.6';
@@ -3999,7 +3999,7 @@ function cgkStart(){const P=CGK.c;if(!P||CGKR.on)return;window.CGKON=true;const 
 function cgkGo(){if(!CGKR.on||!CGKR.camOk||!CGKR.npcOk||CGKR.opened)return;CGKR.opened=true;setTimeout(()=>{if(CGKR.cheer)CGKR.cheer.visible=false;cgkOpenGame();},500);}
 function cgkOpenGame(){window.CGKON=true;openPip('games/congkak.html?embed=1&lang='+(LANG==='en'?'en':'ko'),'Congkak');}
 function cgkEnd(){if(!CGKR.on)return;CGKR.on=false;{const C=CGKR.ch;CGKR.ch=null;if(C&&items.includes(C.it)){C.it.x=C.x;C.it.z=C.z;rebuild(C.it);}}if(CGKR.cheer)CGKR.cheer.visible=false;const N=CGKR.npc,O=CGKR.orig;if(N&&O&&items.includes(N)){N.x=O.x;N.z=O.z;N.rot=O.rot;N.y=O.y;if(O.pose)N.pose=O.pose;else delete N.pose;if(O.sh!=null)N.sh=O.sh;rebuild(N);}CGKR.npc=null;CGKR.path=null;}
-(function cgkRun(){requestAnimationFrame(cgkRun);if(!CGKR.on)return;const dt=1/60;CGKR.t+=dt;const P=CGK.c;
+(function cgkRun(){requestAnimationFrame(cgkRun);if(!CGKR.on||window.CGKFZ)return;const dt=1/60;CGKR.t+=dt;const P=CGK.c;
   if(CGKR.cheer&&CGKR.cheer.visible&&P){const s=.09;CGKR.cheer.scale.set(s*1024/300,s,1);CGKR.cheer.position.set(P.x,P.top+.3+Math.sin(CGKR.t*4)*.012,P.z);CGKR.cheer.material.rotation=Math.sin(CGKR.t*3)*.04;}
   const N=CGKR.npc;if(!N||CGKR.npcOk)return;const g=objs.get(N.id);if(!g)return;
   if(CGKR.t<.6)return; /* 일어나는 잠깐의 틈 */
@@ -4019,7 +4019,7 @@ const AWS={it:null,n:0,cam:null,t0:0};
 awLb.addEventListener('pointerdown',e=>e.stopPropagation());
 awLb.onclick=()=>{const it=AWS.it;if(!it)return;if(it.url){let w=null;try{w=window.open(it.url,'_blank','noopener');}catch(_){}if(!w){const a=document.createElement('a');a.href=it.url;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();}}else{try{openInfo(AWS.n,innerWidth/2,innerHeight/2);}catch(_){}}};
 function awardGo(it,n){const c=it.cam||awCamDef(it);AWS.it=null;awLb.hidden=true;RESUME=RESUME||walk;camTo(c.p[0],c.p[1],c.p[2],c.t[0],c.t[1],c.t[2],1.1,()=>{AWS.it=it;AWS.n=n;AWS.cam=new THREE.Vector3(...c.p);AWS.t0=performance.now();awLb.textContent=awLbl(it);awLb.hidden=false;});}
-(function awTick(){requestAnimationFrame(awTick);const it=AWS.it;if(!it){return;}if(!items.includes(it)||camera.position.distanceTo(AWS.cam)>.6){AWS.it=null;awLb.hidden=true;return;}
+(function awTick(){requestAnimationFrame(awTick);if(window.CGKFZ)return;const it=AWS.it;if(!it){return;}if(!items.includes(it)||camera.position.distanceTo(AWS.cam)>.6){AWS.it=null;awLb.hidden=true;return;}
   const h=dimsOf(it).h,v=new THREE.Vector3(it.x,(it.y||0)+h+.04,it.z).project(camera);if(v.z>1){awLb.hidden=true;return;}awLb.hidden=false;awLb.style.left=((v.x+1)/2*innerWidth)+'px';awLb.style.top=((1-v.y)/2*innerHeight)+'px';})();
 addEventListener('pointerdown',e=>{if(AWS.it&&e.target===cv&&performance.now()-AWS.t0>400){/* 다른 곳을 누르면 닫힘 */setTimeout(()=>{if(performance.now()-AWS.t0>400){AWS.it=null;awLb.hidden=true;}},0);}},true);
 const awEd=el('div');awEd.id='awEd';awEd.hidden=true;document.body.append(awEd);awEd.addEventListener('pointerdown',e=>e.stopPropagation());awEd.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
@@ -4760,7 +4760,7 @@ function openShelf(){rdl.innerHTML='';const box=el('div');box.style.cssText='wid
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!rdl.hidden){rdl.hidden=true;e.stopImmediatePropagation();}},true);
 
 /* ---------- 방명록 메모: 구글 시트(또는 아티팩트 데이터베이스)에서 불러와 타공판에 붙임, 1분마다 새 글 확인 ---------- */
-(async()=>{await gbLoad();setInterval(()=>{if(!document.hidden)gbLoad().then(()=>{if(GB.render&&!gbp.hidden)GB.render();});},60000);})();
+(async()=>{await gbLoad();setInterval(()=>{if(!document.hidden&&!window.CGKFZ)gbLoad().then(()=>{if(GB.render&&!gbp.hidden)GB.render();});},60000);})();
 
 /* ---------- 매 프레임 ---------- */
 var DOOR_OUT=false;
@@ -5007,7 +5007,7 @@ addEventListener('pointerdown',()=>{if(VISITOR&&AUD.on&&mainOpen&&!AUD.started)a
 setInterval(()=>{try{audBtn();}catch(_){}},1500);
 /* v227: 밤에는 형광등을 뺀 조명(스탠드·클램프·라탄 등)을 더 밝게 */
 function lampBoost(){const n=!!TOD.night;furnRoot.traverse(o=>{if(o.userData&&o.userData.glow){o.visible=n;return;}if(o.isLight){if(o.userData.i0==null)o.userData.i0=o.intensity;o.intensity=o.userData.i0*(n?2.4:1);}else if(o.isMesh&&o.material&&!Array.isArray(o.material)&&o.material.emissive&&o.material.emissiveIntensity>0&&(o.material.emissive.r+o.material.emissive.g+o.material.emissive.b)>.3){const m=o.material;if(m.userData.e0==null)m.userData.e0=m.emissiveIntensity;m.emissiveIntensity=m.userData.e0*(n?1.9:1);}});}
-setInterval(()=>{try{lampBoost();}catch(_){}},1500);
+setInterval(()=>{if(window.CGKFZ)return;try{lampBoost();}catch(_){}},1500);
 /* v227: 안내판은 벽·책장·가방 벽에 가려지면 숨김(그 자리에 가야 보임) */
 var sgOcRc=new THREE.Raycaster();
 function sgOccl(S,P){const now=performance.now();if(S._oct&&now-S._oct<200)return S._oc;S._oct=now;const to=new THREE.Vector3(P.x,P.y,P.z),from=camera.position,d=to.distanceTo(from);if(d<.5)return S._oc=false;
