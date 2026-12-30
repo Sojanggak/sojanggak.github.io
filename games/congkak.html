@@ -372,6 +372,7 @@ function rec_(){try{return JSON.parse(LS.get('sj-congkak-rec')||'{}');}catch(_){
 function endCard(){const a=CK.score(st,0),b=CK.score(st,1),w=a===b?-1:(a>b?0:1);
   $('endT').textContent=w<0?T(`비겼어요 · ${a} 대 ${b}`,`Draw · ${a} to ${b}`):T(`${nm(w)} 승리! ${Math.max(a,b)} 대 ${Math.min(a,b)}`,`${nm(w)} win${w===0&&mode>0?'':'s'}! ${Math.max(a,b)} to ${Math.min(a,b)}`);
   let R=rec_();if(mode>0&&!st.counted){const k=st.rule;R[k]=R[k]||{w:0,l:0,d:0};R[k][w<0?'d':w===0?'w':'l']++;LS.set('sj-congkak-rec',JSON.stringify(R));st.counted=true;save();}
+  if(EMBED&&mode>0&&!st.posted){st.posted=true;try{save();}catch(_){}try{parent.postMessage({sj:'congkak',act:'end',w,a,b,rule:st.rule},'*');}catch(_){}}
   const r=R[st.rule]||{w:0,l:0,d:0},rows=[[T('규칙','Rule'),ruleName(st.rule)],[T(`${nm(0)} 최대 한 번에 잡은 씨앗`,`${nm(0)}: biggest capture`),stats.cap[0]],[T(`${nm(1)} 최대 한 번에 잡은 씨앗`,`${nm(1)}: biggest capture`),stats.cap[1]],[T('둔 수','Moves'),stats.moves]];
   if(mode>0)rows.push([T('이 브라우저의 전적','Record in this browser'),T(`${r.w}승 ${r.l}패 ${r.d}무`,`${r.w}W ${r.l}L ${r.d}D`)]);
   $('endS').innerHTML='';for(const[k,v]of rows){const s=document.createElement('span');s.textContent=k;const bb=document.createElement('b');bb.textContent=v;$('endS').append(s,bb);}
