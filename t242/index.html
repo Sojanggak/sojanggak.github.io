@@ -292,7 +292,7 @@ body.visitor #mus{left:12px;transform:none;top:60px}body.visitor #vbar{top:12px}
 <script>
 var LANG='ko';const L=(ko,en)=>LANG==='en'?en:ko; // 방문자가 OPEN에서 고른 언어
 var BUBSC={feed:1,mus:1}; // 밥주기·음악 말풍선 크기
-var OPENP=null;var CAMHOLD=false;var EXH={o:false,door:false,t:0,w:0},EXD=null; // 복도 OPEN 안내판 위치 {x,z,y,r} (null = 현관문 위 기본 자리)
+var WALKPREF=false; /* v242: 방문자가 걷기 모드를 켜 두었는지 (창을 닫으면 다시 걷기로) */var OPENP=null;var CAMHOLD=false;var EXH={o:false,door:false,t:0,w:0},EXD=null; // 복도 OPEN 안내판 위치 {x,z,y,r} (null = 현관문 위 기본 자리)
 var STAFF_DEF=[[[0,7.85],[1.8,7.85],[2.3,8.4],[2.25,11.45],[1.6,12.05],[1.6,12.45],[0.1,12.45]]];var STAFF=STAFF_DEF; // 방문자에게 안 보이는 곳: 다각형 여러 개 [[x,z],...](m). 방문자 화면에서는 이 안의 가구를 빼고 커튼·간판으로 가림
 
 {
@@ -2539,12 +2539,12 @@ function setView(v){if(walk)setWalk(false);const t=Math.tan(10*Math.PI/180);corr
     if(v==='top')camera.position.set(cx,hgt,cz+.001*hgt);else camera.position.set(cx-.001*hgt,hgt,cz);controls.target.set(cx,0,cz);}
   else if(v==='back'){camera.position.set(W/2,1.8,-2);controls.target.set(W/2,1.8-t*8,6);}
   controls.update();}
-function setWalk(on,quiet){if(!on&&pov){const g=objs.get(pov.id);if(g)g.visible=true;pov=null;}walk=on;controls.enabled=!on;$('bWalk').textContent=on?'걷기 끝내기':'걷기 모드';$('bWalk').classList.toggle('on',on);
+function setWalk(on,quiet){if(on)WALKPREF=true;if(!on&&pov){const g=objs.get(pov.id);if(g)g.visible=true;pov=null;}walk=on;controls.enabled=!on;$('bWalk').textContent=on?'걷기 끝내기':'걷기 모드';$('bWalk').classList.toggle('on',on);
   const d=new THREE.Vector3();camera.getWorldDirection(d);
   if(on){yaw=Math.atan2(-d.x,-d.z);pitch=CAMHOLD?Math.max(-.6,Math.min(.5,Math.asin(Math.max(-1,Math.min(1,d.y))))):0;camera.rotation.order='YXZ';if(CAMHOLD){}else if(camera.position.z>TL+.05)camera.position.set(Math.min(CX1-.5,Math.max(CX0+.5,camera.position.x)),1.6,Math.min(CZ1-.3,Math.max(CZ0+.3,camera.position.z)));else camera.position.set(Math.min(W-.3,Math.max(.3,camera.position.x)),1.6,Math.min(TL-.3,Math.max(.3,camera.position.z)));if(!quiet)toast(L('걷기 모드: W A S D로 걷기 · Shift 달리기 · ←→ 돌기 · 드래그로 둘러보기 · Esc 끝내기','Walk mode: W A S D to walk · Shift to run · ←→ to turn · drag to look · Esc to stop'));}
   else{controls.target.copy(camera.position).addScaledVector(d,2);controls.update();}}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
-$('bWalk').onclick=()=>setWalk(!walk);
+$('bWalk').onclick=()=>{setWalk(!walk);WALKPREF=walk;};
 function setDrop(cm){scrDrop=cm;for(const it of items)if(types[it.type].kind==='screen')rebuild(it);
   const sc=items.find(i=>types[i.type].kind==='screen');$('scrV').textContent=cm<=0?'올림':`${cm} cm`+(sc?` · 아래 끝 바닥에서 ${Math.round(((sc.y||0)-cm/100-.035)*100)} cm`:'');}
 // ---------------- 시간대별 햇빛: 해 위치(그림자 방향)·빛 색 온도·하늘색 ----------------
@@ -2708,7 +2708,7 @@ window.addEventListener('keydown',e=>{
   if(selId!=null&&(k==='Delete'||k==='Backspace')){e.preventDefault();selMore.size?delMulti():delSel();return;}
   if(k==='Alt'){e.preventDefault();return;}
   if(k==='Escape'&&!$('cmp').hidden){$('cmp').hidden=true;return;}
-  if(k==='Escape'){if(preview)endPreview(false);else if(memoMode)setMemoMode(false);else if(walk)setWalk(false);else select(null);return;}
+  if(k==='Escape'){if(preview)endPreview(false);else if(memoMode)setMemoMode(false);else if(walk){setWalk(false);WALKPREF=false;}else select(null);return;}
   keys[k.toLowerCase()]=true;if(walk&&k.startsWith('Arrow'))e.preventDefault();
 });
 window.addEventListener('keyup',e=>{const WK={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright',ShiftLeft:'shift',ShiftRight:'shift'};if(WK[e.code])keys[WK[e.code]]=false;if(e.key===' '){spaceDown=false;if(!ptr)cv.style.cursor='';}if(e.key==='Alt')e.preventDefault();keys[e.key.toLowerCase()]=false;});
@@ -3543,7 +3543,7 @@ function camTwTick(dt){if(!camTw)return;camTw.t+=dt;const u=Math.min(1,camTw.t/c
 const okCam=c=>c&&Array.isArray(c.p)&&Array.isArray(c.t)&&c.p.length===3&&c.t.length===3&&c.p.concat(c.t).every(v=>isFinite(v));
 function curCam(){const p=camera.position,d=new THREE.Vector3();camera.getWorldDirection(d);const t=walk?p.clone().add(d.multiplyScalar(2)):controls.target;const R=v=>Math.round(v*1000)/1000;return{p:[R(p.x),R(p.y),R(p.z)],t:[R(t.x),R(t.y),R(t.z)]};}
 let RESUME=false; // 안내판 동작 전에 걷고 있었으면, 창을 닫은 뒤 다시 걷기로
-function resumeWalk(){try{window.focus();cv.focus({preventScroll:true});}catch(_){}if(RESUME&&!walk&&!BKV.on&&pip.hidden){RESUME=false;setWalk(true,true);}else if(!BKV.on&&pip.hidden)RESUME=false;}
+function resumeWalk(){try{const a=document.activeElement;if(a&&a!==document.body&&a!==cv&&a.blur&&a.closest&&!a.closest('.fp:not([hidden])'))a.blur();window.focus();cv.focus({preventScroll:true});}catch(_){}let busy=BKV.on||!pip.hidden;try{busy=busy||SEAT.on||SCR.on||(typeof flp!=='undefined'&&!flp.hidden);}catch(_){}if((RESUME||WALKPREF)&&!walk&&!busy&&!camTw){RESUME=false;setWalk(true,true);}else if(!busy)RESUME=false;}
 function signGo(S0){const S=sgCfg(S0);RESUME=RESUME||walk;if(okCam(S.cam)&&S.act!=='books'&&!(S.act==='map'&&VISITOR)&&!(S0.fixed===1&&Math.hypot(camera.position.x-S.cam.p[0],camera.position.z-S.cam.p[2])<.7)){const c=S.cam;camTo(c.p[0],c.p[1],c.p[2],c.t[0],c.t[1],c.t[2],1,()=>signAct(S0,S));return;}signAct(S0,S);}
 function bkQuiet(){if(!BKV.on)return;bkUnlock();BKV.on=false;bkv.hidden=true;closeInfo();}
 {let d0=null;addEventListener('pointerdown',e=>{d0=(BKV.on&&e.target===cv)?{x:e.clientX,y:e.clientY}:null;},true);addEventListener('pointerup',e=>{if(!d0||!BKV.on||camTw)return;const m=Math.hypot(e.clientX-d0.x,e.clientY-d0.y);d0=null;if(m>8||e.target!==cv)return;let b=null;try{b=pickBook(e);}catch(_){}if(!b)setTimeout(()=>{if(BKV.on&&!camTw)bkQuiet();},0);},true);}
@@ -4479,7 +4479,7 @@ function closeFlip(){flp.hidden=true;liftEnd();if(BKV.on)bkv.hidden=false;flp.st
 flp.addEventListener('pointerdown',e=>e.stopPropagation());flp.addEventListener('wheel',e=>{e.stopPropagation();},{passive:true});
 addEventListener('keydown',e=>{if(flp.hidden)return;if(e.key==='Escape')closeFlip();else if(e.key==='ArrowRight')flipGo(1);else if(e.key==='ArrowLeft')flipGo(-1);else return;e.stopImmediatePropagation();e.preventDefault();},true);
 {let sx0=null;flp.addEventListener('touchstart',e=>{sx0=e.touches[0].clientX;},{passive:true});flp.addEventListener('touchend',e=>{if(sx0==null)return;const dx=e.changedTouches[0].clientX-sx0;sx0=null;if(Math.abs(dx)>40)flipGo(dx<0?1:-1);},{passive:true});}
-function closeInfo(){bki.hidden=true;try{cv.focus({preventScroll:true});}catch(_){}if(bke.hidden)hiBook(null);}
+function closeInfo(){bki.hidden=true;try{cv.focus({preventScroll:true});}catch(_){}if(!BKV.on)setTimeout(()=>{try{resumeWalk();}catch(_){}},50);if(bke.hidden)hiBook(null);}
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;const p=[pip,bki,bke,sge].find(x=>!x.hidden);if(p){if(p===pip)closePip();else if(p===bki)closeInfo();else{p.hidden=true;if(p===bke)hiBook(null);}e.stopImmediatePropagation();e.preventDefault();}},true);
 // 소장각 책 보기: 디스플레이 선반 전체 + 아래 캐비닛이 한 화면에 들어오는 시점 + 책 하나씩 넘겨 보기
 const BKV={on:false,i:0,list:[],S:null,back:null};
@@ -4818,7 +4818,7 @@ const THPH='Cgdt-cALaW0 Cgdt8uQrMlr Cgdt7zwLIEV CgY297vLyx3 CgY29E8LzFv CgY27ier
 @keyframes thIn{0%{transform:translate(-50%,-40%) scale(.7) rotate(-4deg);opacity:0}100%{transform:translate(-50%,-50%);opacity:1}}#thp .fr{width:320px;height:320px;max-width:80vw;max-height:80vw;overflow:hidden;border-radius:10px;background:#eee;position:relative}#thp iframe{position:absolute;left:0;top:-54px;width:320px;height:720px;border:0;pointer-events:none}
 #thp .tt{font-size:12.5px;font-weight:700;color:#3a3530;margin:0 0 8px}#thp .rw{display:flex;gap:6px;justify-content:center;margin-top:9px}#thp button,#thp a{font-size:12px;border:0;border-radius:8px;padding:6px 10px;background:#ffd54a;color:#222;text-decoration:none;cursor:pointer}#thp .cl{position:absolute;top:-12px;right:-12px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25);padding:0}`;document.head.append(st);}
 const thp=el('div');thp.id='thp';thp.hidden=true;document.body.append(thp);
-let THCTX=null;function thpClose(){thp.hidden=true;thp.classList.remove('bag');const C=THCTX;THCTX=null;if(C&&C.it&&items.includes(C.it)){const op=(C.it.dOpen||[]).filter(v=>v!==C.i);if(op.length)C.it.dOpen=op;else delete C.it.dOpen;rebuild(C.it);}}
+let THCTX=null;function thpClose(){setTimeout(()=>{try{resumeWalk();}catch(_){}},50);thp.hidden=true;thp.classList.remove('bag');const C=THCTX;THCTX=null;if(C&&C.it&&items.includes(C.it)){const op=(C.it.dOpen||[]).filter(v=>v!==C.i);if(op.length)C.it.dOpen=op;else delete C.it.dOpen;rebuild(C.it);}}
 function drwSay(i,it){if(it&&!(it.dOpen||[]).includes(i))return;if(THCTX&&(THCTX.it!==it||THCTX.i!==i)&&!thp.hidden)thpClose();if(it)THCTX={it,i};if(!THQ.length)THQ=THPH.slice().sort(()=>Math.random()-.5);const c=THQ.pop();thp.classList.remove('bag');thp.innerHTML='';const tt=el('div','tt',L('💊 태국 약 패키지 아카이브','💊 Thai pharmacy package archive'));const fr=el('div','fr'),ifr=document.createElement('iframe');ifr.src='https://www.instagram.com/p/'+c+'/embed/';ifr.loading='eager';ifr.title='Instagram';fr.append(ifr);
   const a=document.createElement('a');a.href='https://www.instagram.com/p/'+c+'/';a.target='_blank';a.rel='noopener';a.textContent=L('인스타그램에서 보기','View on Instagram');const nx=el('button',null,L('🎲 하나 더','🎲 Another'));nx.onclick=()=>drwSay(i,THCTX&&THCTX.it);const cl=el('button','cl','✕');cl.onclick=()=>thpClose();
   const rw=el('div','rw');rw.append(nx,a);thp.append(cl,tt,fr,rw);thp.hidden=false;}
@@ -4883,7 +4883,7 @@ const thg=el('div');thg.id='thg';thg.hidden=true;document.body.append(thg);thg.a
 #thg .hd{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1f2a36;color:#fff}#thg .hd b{flex:1;font-size:14px}#thg .hd a{color:#ffd1e6;font-size:12px;text-decoration:none}#thg .hd button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
 #thg .gr{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:max-content;align-content:start;gap:4px;padding:4px;-webkit-overflow-scrolling:touch}#thg .c{position:relative;aspect-ratio:1;overflow:hidden;background:#eee;border-radius:4px;cursor:pointer}#thg .c .w{position:absolute;left:0;top:0;width:320px;height:320px;transform-origin:0 0;overflow:hidden}#thg .c iframe{position:absolute;left:0;top:-54px;width:320px;height:720px;border:0;pointer-events:none}
 #thg .ft{font-size:11.5px;color:#666;text-align:center;padding:6px}#thg .more{grid-column:1/-1;text-align:center;color:#888;font-size:12px;padding:16px}`;document.head.append(st);}
-window.__thg=t=>openThGrid(t);function openThGrid(title){thg.innerHTML='';const hd=el('div','hd'),x=el('button',null,'✕'),a=document.createElement('a');a.href='https://www.instagram.com/thainy.pharmacy/';a.target='_blank';a.rel='noopener';a.textContent=L('인스타그램에서 보기 ↗','Open Instagram ↗');x.onclick=()=>{thg.hidden=true;thg.innerHTML='';};hd.append(el('b',null,title||L('태국 약 패키지 아카이브','Thai Pharmacy Archive')),a,x);
+window.__thg=t=>openThGrid(t);function openThGrid(title){thg.innerHTML='';const hd=el('div','hd'),x=el('button',null,'✕'),a=document.createElement('a');a.href='https://www.instagram.com/thainy.pharmacy/';a.target='_blank';a.rel='noopener';a.textContent=L('인스타그램에서 보기 ↗','Open Instagram ↗');x.onclick=()=>{thg.hidden=true;thg.innerHTML='';setTimeout(()=>{try{resumeWalk();}catch(_){}},50);};hd.append(el('b',null,title||L('태국 약 패키지 아카이브','Thai Pharmacy Archive')),a,x);
   /* v231: 인스타그램 격자처럼 게시물 크기(정사각) 3열 — 처음엔 몇 줄만, 아래로 내리면 이어서 불러옴 */
   const gr=el('div','gr'),codes=THPH.slice(),sent=el('div','more',L('불러오는 중…','Loading…'));let idx=0;thg.append(hd,gr,el('div','ft',L(`게시물 ${codes.length}개 · 누르면 인스타그램에서 크게 봐요`,`${codes.length} posts · tap to open on Instagram`)));thg.hidden=false;
   const io=new IntersectionObserver(es=>{for(const en of es){if(!en.isIntersecting)continue;const c=en.target;io.unobserve(c);const f=document.createElement('iframe');f.src='https://www.instagram.com/p/'+c.dataset.k+'/embed/';f.setAttribute('scrolling','no');c.querySelector('.w').append(f);}},{root:gr,rootMargin:'120px'});
@@ -4891,7 +4891,7 @@ window.__thg=t=>openThGrid(t);function openThGrid(title){thg.innerHTML='';const 
   const more=()=>{const n=idx===0?9:6;for(let q=0;q<n&&idx<codes.length;q++,idx++){const k=codes[idx],c=el('div','c'),w=el('div','w');c.dataset.k=k;c.append(w);c.onclick=()=>openUrl('https://www.instagram.com/p/'+k+'/');gr.insertBefore(c,sent);io.observe(c);}requestAnimationFrame(fit);if(idx>=codes.length)sent.remove();else requestAnimationFrame(()=>{if(sent.isConnected&&sent.getBoundingClientRect().top<gr.getBoundingClientRect().bottom+40)more();});};
   gr.append(sent);more();const so=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&idx<codes.length)setTimeout(more,60);},{root:gr,rootMargin:'40px'});so.observe(sent);addEventListener('resize',fit);}
 
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!thg.hidden){thg.hidden=true;thg.innerHTML='';e.stopImmediatePropagation();}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!thg.hidden){thg.hidden=true;thg.innerHTML='';e.stopImmediatePropagation();setTimeout(()=>{try{resumeWalk();}catch(_){}},50);}},true);
 
 /* v229: 링크창 — 관리자 화면에서 오른쪽 클릭하면 글자·링크·크기를 고치는 창, 휠로 크기 조절 */
 const lnEd=el('div');lnEd.id='lnEd';lnEd.hidden=true;document.body.append(lnEd);lnEd.addEventListener('pointerdown',e=>e.stopPropagation());lnEd.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
