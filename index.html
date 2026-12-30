@@ -613,7 +613,7 @@ const BEAM={g:new THREE.Group(),dust:null,k:0,col:new THREE.Color(0xfff1d6)};sce
 BEAM.tex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');const im=x.createImageData(64,128);for(let v=0;v<128;v++)for(let u=0;u<64;u++){const a=Math.pow(1-v/127,1.6)*Math.pow(Math.sin(Math.PI*u/63),.7)*Math.min(1,v/6+.2);const q=(v*64+u)*4;im.data[q]=im.data[q+1]=im.data[q+2]=255;im.data[q+3]=Math.round(255*a);}x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);return t;})();
 BEAM.mat=new THREE.MeshBasicMaterial({map:BEAM.tex,color:0xfff1d6,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false});
 function beamUpdate(){const G=BEAM.g;G.children.forEach(m=>m.geometry.dispose());G.clear();
-  const d=new THREE.Vector3().subVectors(sun.target.position,sun.position).normalize(),on=sun.intensity>.02&&d.z>.05&&d.y<-.03;BEAM.k=on?Math.min(1,sun.intensity/.62):0;BEAM.mat.opacity=.09*BEAM.k;BEAM.mat.color.copy(sun.color).lerp(new THREE.Color(0xffffff),.35);BEAM.dir=d;BEAM.cells=[];
+  let tn=false;try{tn=!!TOD.night;}catch(_){}const d=new THREE.Vector3().subVectors(sun.target.position,sun.position).normalize(),on=!tn&&sun.intensity>.1&&d.z>.05&&d.y<-.03;BEAM.k=on?Math.min(1,sun.intensity/.62):0;BEAM.mat.opacity=.09*BEAM.k;BEAM.mat.color.copy(sun.color).lerp(new THREE.Color(0xffffff),.35);BEAM.dir=d;BEAM.cells=[];
   if(!on){if(BEAM.dust)BEAM.dust.visible=false;return;}
   const bTop=HB-.005-.05,bBot=bTop-Math.min(bTop-.12,(blDrop||0)/100),z0=.09;
   for(let r=0;r<3;r++)for(let c=0;c<3;c++){const x0=OCOL[c]+.03,x1=OCOL[c+1]-.03,y0=OROW[r]+.03;let y1=OROW[r+1]-.03;if(blDrop>0)y1=Math.min(y1,bBot);if(y1-y0<.08)continue;
@@ -800,9 +800,10 @@ function placedBooks(){const u=new Set();for(const it of items){for(const k in(i
 function secShelves(T,P,s,j,it){const out=ndr(it,s,j)?[]:[{k:0,y:P.S[0],t:'drawer'}],cf=it&&it.cfg&&it.cfg[secKey(s,j)];
   if(cf&&Array.isArray(cf.L))cf.L.forEach((e,i)=>out.push({k:i+1,y:e[0]/100,t:e[1]==='d'?'mag':'flat',bk:e[2]||[],rows:e[1]==='d'?null:(e[3]||null),cust:1}));
   else P.S.slice(1).forEach((sy,i)=>out.push({k:i+1,y:sy,t:slotKind(T,s,j,i+1,it)}));return out;}
+/* v251: 표지 마감 — 거친 종이(무코팅) / 무광 코팅 / 그 밖은 유광 코팅 */const BK_RAW=new Set([5,13]),BK_MATTE=new Set([3,7,8,10,15,16,18,19,23,27,28,30]);function bkRough(n){n=+n;return BK_RAW.has(n)?.96:BK_MATTE.has(n)?.72:.3;}
 const BKMAT={};function bookMesh(n,th,face,it){const b=BKM[n];if(!b)return null;const ek='e'+b.c;
   if(!BKMAT[ek])BKMAT[ek]=new THREE.MeshStandardMaterial({color:new THREE.Color(b.c),roughness:.82});
-  if(!BKMAT[n])BKMAT[n]=new THREE.MeshStandardMaterial({map:photoTex('bk/'+n),roughness:.5});
+  if(!BKMAT[n])BKMAT[n]=new THREE.MeshStandardMaterial({map:photoTex('bk/'+n),roughness:bkRough(n)});
   const m=Array(6).fill(BKMAT[ek]);m[face]=BKMAT[n];const me=new THREE.Mesh(new THREE.BoxGeometry(bkD(it,n).w,bkD(it,n).h,th),m);me.castShadow=true;me.userData.bk=n;return me;}
 const bkTh=(it,n)=>((it.bth&&+it.bth[n])||10)/1000;
 const bkD=(it,n)=>{const o=it&&it.bsz&&it.bsz[n],b=BKM[n];return{w:(o?o[0]:b.w)/1000,h:(o?o[1]:b.h)/1000};};
@@ -1541,7 +1542,7 @@ function build(T,dm,it){const M=MB;
       :fem?[[-.07,0],[-.06,.05],[-.042,.084],[-.015,.098],[.02,.097],[.07,.082],[.11,.08],[.16,.09],[.2,.089],[.235,.082],[.26,.062],[.28,.036],[.29,.026]]
       :[[-.07,0],[-.06,.05],[-.04,.08],[0,.085],[.08,.075],[.16,.085],[.23,.085],[.26,.065],[.285,.035],[.29,.025]];
     const rAt=u=>{for(let i=1;i<PR.length;i++)if(u<=PR[i][0]){const t=(u-PR[i-1][0])/(PR[i][0]-PR[i-1][0]),e=t*t*(3-2*t);return PR[i-1][1]+(PR[i][1]-PR[i-1][1])*e;}return PR[PR.length-1][1];};
-    const lathe=(u0,u1,m,grow)=>{const pts=[],n=26;for(let i=0;i<=n;i++){const u=u0+(u1-u0)*i/n;pts.push(new THREE.Vector2(Math.max(.0005,rAt(u)*Hh*(grow||1)),u*Hh));}const lg=new THREE.LatheGeometry(pts,48);lg.computeVertexNormals();const mm=new THREE.Mesh(lg,m);mm.position.set(0,hipY,(hz+shZ)/2);mm.scale.z=big?.8:fem?.7:.66;mm.castShadow=true;g.add(mm);return mm;};
+    const lathe=(u0,u1,m,grow)=>{const pts=[],n=26;for(let i=0;i<=n;i++){const u=u0+(u1-u0)*i/n;pts.push(new THREE.Vector2(Math.max(.0005,rAt(u)*Hh*(grow||1)),u*Hh));}const lg=new THREE.LatheGeometry(pts,48);lg.computeVertexNormals();const mm=new THREE.Mesh(lg,m);mm.position.set(0,hipY,(hz+shZ)/2-(big&&P.sit?.009*Hh:0));mm.scale.z=big?(P.sit?.66:.8):fem?.7:.66;/* v251: 앉은 남자 — 배가 책상 모서리에 걸리지 않게 앞뒤 두께를 줄이고 살짝 뒤로 */mm.castShadow=true;g.add(mm);return mm;};
     const uB=big?.03:.035;lathe(PR[0][0],uB,mBot);lathe(uB-.025,PR[PR.length-1][0],mTop,1.025);
     const look=(pose==='read'||pose==='sitread')?.022*Hh:pose==='sittype'?.008*Hh:0,hr=.062*Hh;/* v220: 목이 머리 아래쪽 안까지 곧게 이어지게(끊겨 보이지 않게), 거북목 완화 */
     seg(V(0,shY-.03*Hh,shZ-.004*Hh),V(0,shY+.1*Hh-hr*.45,shZ+look*.85),(big?.036:.028)*Hh,(big?.033:.026)*Hh,mSk);
@@ -1743,7 +1744,16 @@ function build(T,dm,it){const M=MB;
 let items=[],nextId=1,selId=null;const objs=new Map();
 const furnRoot=new THREE.Group();scene.add(furnRoot);
 function defaultItems(){const a=[];for(let i=0;i<8;i++)a.push({type:'cab800',x:.2,z:BL+.45+.8*i,rot:90,y:0});a.push({type:'cab1200',x:W-.2,z:4.0,rot:-90,y:0});a.push({type:'sys000',x:W/2,z:8.95,rot:90,y:0},{type:'sys000',x:W/2,z:10.85,rot:90,y:0});a.push({type:'box3',x:W-.3,z:11.0,rot:0,y:0},{type:'box4',x:W-.3,z:11.5,rot:0,y:0},{type:'box5',x:W-.3,z:12.1,rot:0,y:0});return a;}
-function addObj(it){if(!it.uid)it.uid=Math.max(0,...items.map(q=>q.uid||0))+1;const g=build(types[it.type],dimsOf(it),it);if(!INST_SKIP.has(it.type))instify(g);g.userData.fid=it.id;g.traverse(o=>{if(o.isMesh)o.userData.fid=it.id;else if(o.isLine||o.isPoints)o.raycast=()=>{};});if(it.lum&&it.lum!==1)g.traverse(o=>{if(o.isLight)o.intensity*=it.lum;else if(o.userData&&o.userData.glow&&o.material)o.material.opacity=Math.min(1,o.material.opacity*it.lum);});furnRoot.add(g);objs.set(it.id,g);sync(it);} /* v233: 가구 속 선(악기 줄 등)은 클릭에 걸리지 않게 — 선은 1m 둘레까지 잡혀서 #280 위 물건과 막대 조명을 가로막았음 */
+function addObj(it){seatClearSoon();if(!it.uid)it.uid=Math.max(0,...items.map(q=>q.uid||0))+1;const g=build(types[it.type],dimsOf(it),it);if(!INST_SKIP.has(it.type))instify(g);g.userData.fid=it.id;g.traverse(o=>{if(o.isMesh)o.userData.fid=it.id;else if(o.isLine||o.isPoints)o.raycast=()=>{};});if(it.lum&&it.lum!==1)g.traverse(o=>{if(o.isLight)o.intensity*=it.lum;else if(o.userData&&o.userData.glow&&o.material)o.material.opacity=Math.min(1,o.material.opacity*it.lum);});furnRoot.add(g);objs.set(it.id,g);sync(it);} /* v233: 가구 속 선(악기 줄 등)은 클릭에 걸리지 않게 — 선은 1m 둘레까지 잡혀서 #280 위 물건과 막대 조명을 가로막았음 */
+/* v251: 앉은 사람의 몸통이 책상·테이블 상판에 걸리면 그만큼 뒤로 물러 앉힘 (데이터는 그대로, 화면에서만) */
+let _scT=0;function seatClearSoon(){clearTimeout(_scT);_scT=setTimeout(seatClear,60);}
+function seatClear(){try{const bb=new THREE.Box3(),tmp=new THREE.Box3();for(const p of items){const T=types[p.type];if(!T||T.kind!=='person'||!SITP.has(p.pose))continue;const g=objs.get(p.id);if(!g)continue;
+  if(g.userData.sc){g.position.x+=g.userData.sc[0];g.position.z+=g.userData.sc[1];g.userData.sc=null;}g.updateMatrixWorld(true);const tor=new THREE.Box3();g.traverse(o=>{if(o.isMesh&&o.geometry.type==='LatheGeometry'){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();tor.union(tmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));}});if(tor.isEmpty())continue;
+  const a=g.rotation.y,fx=Math.sin(a),fz=Math.cos(a),ax=Math.abs(fx)>Math.abs(fz);let pen=0;
+  for(const q of items){if(q===p)continue;const K=types[q.type]&&types[q.type].kind;if(!K||K==='person'||K==='dog'||/chair|stool|sofa|bench/.test(K))continue;if(Math.hypot(q.x-p.x,q.z-p.z)>2)continue;const og=objs.get(q.id);if(!og)continue;og.updateMatrixWorld(true);
+    og.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);if(bb.max.y-bb.min.y>.12||bb.min.y<tor.min.y+.15||bb.min.y>tor.max.y-.1)return;if(!bb.intersectsBox(tor))return;
+      const d=ax?(fx>0?tor.max.x-bb.min.x:bb.max.x-tor.min.x):(fz>0?tor.max.z-bb.min.z:bb.max.z-tor.min.z);const side=ax?Math.min(tor.max.z,bb.max.z)-Math.max(tor.min.z,bb.min.z):Math.min(tor.max.x,bb.max.x)-Math.max(tor.min.x,bb.min.x);if(side>.04&&d>0&&d<.25)pen=Math.max(pen,d);});}
+  if(pen>0){const k=Math.min(.16,pen+.02),sx=fx*k,sz=fz*k;g.position.x-=sx;g.position.z-=sz;g.userData.sc=[sx,sz];}}}catch(e){console.warn('seatClear',e);}}
 function rebuild(it){const o=objs.get(it.id);if(o)furnRoot.remove(o);objs.delete(it.id);addObj(it);if(types[it.type]&&types[it.type].kind==='screen')projRefresh();}
 function sync(it){const g=objs.get(it.id);if(!g)return;g.position.set(it.x,it.y||0,it.z);g.rotation.y=it.rot*Math.PI/180;if(it.id===selId)updateSel();if(types[it.type]&&types[it.type].kind==='screen')projRefresh();}
 let PRJ_T=0;function projRefresh(){clearTimeout(PRJ_T);PRJ_T=setTimeout(()=>{for(const p of items)if(p.on&&types[p.type].kind==='projector')rebuild(p);},30);}
@@ -3023,7 +3033,7 @@ function todApply(force){const n=todNight();const mp=sky.material.map;if(mp&&mp!
   CEILL.night=n;hemi.intensity=n?.17*Math.max(.7,.5+.5*CEILL.k):.3;try{winL.intensity=n?0:1.25;}catch(_){}hemi.color.setHex(n?0x9aa8d0:0xffffff);hemi.groundColor.setHex(n?0x3a3a44:0xb8b2a6);sun.intensity=n?.05:.55;sun.color.setHex(n?0x9fb0dd:0xfff6ea);
   if(!TOD.nightMap||!n)sky.material.color.setHex(n?0x55607e:0xffffff);else sky.material.color.setHex(0xffffff);
   TODPL=n?1.9:1;for(const k of['f','b','v'])if(LIGHTS[k])setLight(k,LIGHTS[k].on!==false);
-  try{document.body.classList.toggle('tod-night',n);}catch(_){}}
+  try{document.body.classList.toggle('tod-night',n);}catch(_){}try{beamUpdate();envLevel(n?.35:1);}catch(_){}}
 {const st=document.createElement('style');st.textContent='#ceilC{display:block}#ceilC .cr{display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0 6px}#ceilC .cr input{flex:1}#ceilC .cr b{min-width:40px;text-align:right}';document.head.append(st);}
 function ceilUI(){const k=$('ceilK');if(!k)return;k.value=Math.round(CEILL.k*100);$('ceilV').textContent=k.value+'%';$('ceilH').textContent=L('천장 조명','Ceiling lights');$('ceilL').textContent=L('밝기','Brightness');const lb=[L('흰색','Cool'),L('중간','Neutral'),L('노란색','Warm')];for(const b of $('ceilT').querySelectorAll('[data-ct]')){b.textContent=lb[+b.dataset.ct];b.classList.toggle('pri',+b.dataset.ct===CEILL.ct);}}
 {const k=$('ceilK');if(k){const ap=()=>{for(const q of['f','b','v'])if(LIGHTS[q])setLight(q,LIGHTS[q].on!==false);try{todApply(true);}catch(_){}};k.addEventListener('input',()=>{CEILL.k=+k.value/100;$('ceilV').textContent=k.value+'%';try{localStorage.setItem('sj-ceilk',k.value);}catch(_){}ap();});for(const ev of['pointerdown','mousedown','click','wheel'])k.addEventListener(ev,e=>e.stopPropagation());$('ceilT').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(!b)return;CEILL.ct=+b.dataset.ct;try{localStorage.setItem('sj-ceilt',String(CEILL.ct));}catch(_){}ceilUI();ap();});}}
@@ -4332,7 +4342,7 @@ function exhBuild(){for(let i=doorMeshes.length-1;i>=0;i--)if(doorMeshes[i].user
           const h={key,hp,can,lens,sl,to,r,i,stem,t,Lr,cx,cz,alZ,lpm};EXHM.heads[key]=h;exAim(h,tg);}}
       const pl=new THREE.PointLight(0xfff6ea,MOBV?.6:.35,2.8,1.4);pl.position.set((x0+x1)/2,H-.45,(z0+z1)/2);staffG.add(pl);}}}
 
-function exhTick(dt){const tg=(EXH.o||!VISITOR)&&EXH.door?1:0;EXH.t=Math.max(0,Math.min(1,EXH.t+(tg?1:-1)*dt*1.2));if(EXHM.piv){const t=EXH.t,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;EXHM.piv.rotation.y=EXHM.outS*1.45*e;}
+function exhTick(dt){const tg=(EXH.o||!VISITOR)&&EXH.door?1:0;EXH.t=Math.max(0,Math.min(1,EXH.t+(tg?1:-1)*dt*1.2));if(EXHM.piv){const t=EXH.t,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;EXHM.piv.rotation.y=-EXHM.outS*1.45*e;/* v251: 전시장 문은 바깥(사무실 쪽)으로 열림 */}
   if(EXHM.sg){EXH.w=Math.max(0,(EXH.w||0)-dt);const sw=Math.sin(performance.now()/120)*.2*EXH.w+Math.sin(performance.now()/900)*.012;EXHM.sg.rotation.z=sw;}}
 function exhClick(){if(!EXH.o&&VISITOR){EXH.w=1.4;toast(L('지금은 전시를 준비하고 있어요 · 곧 열릴 거예요','An exhibition is being prepared — coming soon'));return;}EXH.door=!EXH.door;if(EXH.door)toast(EXH.o?L('전시장 문을 열었어요 · 들어가 보세요','The exhibition door is open — step inside'):'관리자 미리보기 · 전시장 문을 열었어요 (방문자는 전시를 열어야 들어갈 수 있어요)');}
 /* 걷기: 전시장 벽은 막고, 전시가 열려 문이 열렸을 때만 문 자리로 드나듦 */
