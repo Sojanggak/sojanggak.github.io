@@ -2491,7 +2491,7 @@ $('cAdd').onclick=()=>{const key='c'+Date.now().toString(36);
 
 // ---------------- 문 ----------------
 let mainOpen=false,partOpen=false,mainT=0,partT=0;
-function toggleMain(){if(!mainOpen&&WARM.on){if(!WARM.after.length)WARM.after.push(()=>{if(!mainOpen)toggleMain();});warmUI();return;}mainOpen=!mainOpen;if(mainOpen&&performance.now()>3000)try{lzOpen();}catch(_){}if(mainOpen&&VISITOR&&!guideSeen)setTimeout(()=>showGuide(),700);if(mainOpen&&VISITOR&&AUD.on&&!AUD.started)try{audStart();}catch(_){}$('bMain').textContent=mainOpen?'현관문 닫기':'현관문 열기';$('bMain').classList.toggle('on',mainOpen);}
+function toggleMain(){try{(window.__TM=window.__TM||[]).push([Math.round(performance.now()),String(new Error().stack).split('\n').slice(1,5).join(' | ')]);}catch(_){}if(!mainOpen&&WARM.on){if(!WARM.after.length)WARM.after.push(()=>{if(!mainOpen)toggleMain();});warmUI();return;}mainOpen=!mainOpen;if(mainOpen&&performance.now()>3000)try{lzOpen();}catch(_){}if(mainOpen&&VISITOR&&!guideSeen)setTimeout(()=>showGuide(),700);if(mainOpen&&VISITOR&&AUD.on&&!AUD.started)try{audStart();}catch(_){}$('bMain').textContent=mainOpen?'현관문 닫기':'현관문 열기';$('bMain').classList.toggle('on',mainOpen);}
 function togglePart(){partOpen=!partOpen;$('bPart').textContent=partOpen?'칸막이 문 닫기':'칸막이 문 열기';$('bPart').classList.toggle('on',partOpen);}
 $('bMain').onclick=toggleMain;$('bPart').onclick=togglePart;
 const doorMeshes=[];scene.traverse(o=>{if(o.isMesh&&o.userData.door)doorMeshes.push(o);});
