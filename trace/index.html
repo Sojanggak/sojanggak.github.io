@@ -1,8 +1,1 @@
-<!doctype html><html><body style="margin:0"><iframe id="f" style="width:1200px;height:800px;border:0"></iframe><pre id="o" style="position:fixed;right:0;top:0;width:300px;height:100%;overflow:auto;font-size:10px;background:#fff"></pre>
-<script>
-document.getElementById('f').src=(new URLSearchParams(location.search).get('p')||'/')+location.search;window.LOG=[];const t0=performance.now();let last='';
-function snap(){const w=document.getElementById('f').contentWindow;let s='';try{const A=w.__app;if(A){const c=A.camera.position,d=new w.THREE.Vector3();A.camera.getWorldDirection(d);s+='cam '+[c.x,c.y,c.z,d.x,d.y,d.z].map(v=>v.toFixed(2)).join(',')+' fov'+A.camera.fov.toFixed(0);}else s+='noapp';
- const D=w.document;const vis=[];for(const el of D.body.querySelectorAll('body > *')){if(!el.id)continue;const cs=w.getComputedStyle(el);if(cs.display!=='none'&&cs.visibility!=='hidden'&&!el.hidden&&el.offsetWidth>0&&+cs.opacity>0.05)vis.push(el.id+(+cs.opacity<1?'@'+(+cs.opacity).toFixed(1):''));}s+=' | '+vis.join(',');}catch(e){s+='err '+e.message;}
- if(s!==last){LOG.push(((performance.now()-t0)|0)+'ms '+s);last=s;document.getElementById('o').textContent=LOG.join('\n');}}
-setInterval(snap,15);
-</script></body></html>
+<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><script>location.replace('/')</script>
