@@ -1120,7 +1120,7 @@ function build(T,dm,it){const M=MB;
     for(const sx of[-1,1]){const ft=new THREE.Mesh(new THREE.SphereGeometry(.028,20,14,0,Math.PI*2,0,Math.PI*.62),cr);ft.position.set(sx*.055,.0104,0);ft.castShadow=true;g.add(ft);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.04,8),cr);sp.position.set(sx*.055,.05,0);g.add(sp);}
   }else if(T.kind==='awardbk'){
     // v231 '한국에서 가장 아름다운 책 2022' 상장 폴더: 벽에 비스듬히 기대 세움 (누르면 『미얀마 8요일력』 소개)
-    const tg=new THREE.Group();tg.position.set(0,0,d/2-.012);tg.rotation.x=-.2;g.add(tg);const tx=photoTex('deco/cert');if(tx&&THREE.sRGBEncoding)tx.encoding=THREE.sRGBEncoding;
+    const tg=new THREE.Group();tg.position.set(0,0,d/2-.012);tg.rotation.x=-.2;g.add(tg);const tx=photoTex('deco/cert2');if(tx&&THREE.sRGBEncoding)tx.encoding=THREE.sRGBEncoding;
     const gm=M({color:0x8e918c,roughness:.85}),mats=[gm,gm,gm,gm,new THREE.MeshStandardMaterial({map:tx,roughness:.75}),M({color:0xb9bdb8,roughness:.8})];const pf=new THREE.Mesh(new THREE.BoxGeometry(w,h,.006),mats);pf.position.set(0,h/2,-.003-Math.sin(.2)*h/2*0);pf.castShadow=true;tg.add(pf);
   }else if(T.kind==='awardins'){
     // v231 인스퍼어워드 골든페이퍼 상패: 아코디언처럼 접힌 흰 종이 + 금색 글씨 원목 블록 (누르면 『크메르 문자 기행』 소개)
@@ -3993,11 +3993,12 @@ function cgkStart(){const P=CGK.c;if(!P||CGKR.on)return;window.CGKON=true;const 
   {const a=S.me.rot*Math.PI/180,fx=Math.sin(a),fz=Math.cos(a),ex=S.me.x+fx*.06,ez=S.me.z+fz*.06,ey=1.12;camTo(ex,ey,ez,P.x+(S.op.x-S.me.x)*.25,P.top+.08,P.z+(S.op.z-S.me.z)*.25,1.6,()=>{CGKR.camOk=true;cgkGo();});}
   /* v235: 소장각 소장은 걸어오지 않고 바로 맞은편 의자에 앉아 있음 */
   const N=cgkNpc();CGKR.npc=N;CGKR.path=null;if(N){CGKR.orig={x:N.x,z:N.z,rot:N.rot,y:N.y||0,pose:N.pose,sh:N.sh};const o=S.op,oa=o.rot*Math.PI/180,ofx=Math.sin(oa),ofz=Math.cos(oa),hz=personGeo(N).hz;
+    /* v236: 몸이 테이블에 끼지 않게 의자를 뒤로 22cm 뺀 뒤 그 위에 앉음 (게임이 끝나면 의자 제자리) */CGKR.ch={it:o,x:o.x,z:o.z};o.x-=ofx*.22;o.z-=ofz*.22;rebuild(o);
     N.x=o.x+ofx*.03-ofx*hz;N.z=o.z+ofz*.03-ofz*hz;N.rot=o.rot;N.pose='sit';N.sh=SEATH[types[o.type].kind](o);N.y=0;rebuild(N);}CGKR.npcOk=true;
   cgkCheer().visible=true;}
 function cgkGo(){if(!CGKR.on||!CGKR.camOk||!CGKR.npcOk||CGKR.opened)return;CGKR.opened=true;setTimeout(()=>{if(CGKR.cheer)CGKR.cheer.visible=false;cgkOpenGame();},500);}
 function cgkOpenGame(){window.CGKON=true;openPip('games/congkak.html?embed=1&lang='+(LANG==='en'?'en':'ko'),'Congkak');}
-function cgkEnd(){if(!CGKR.on)return;CGKR.on=false;if(CGKR.cheer)CGKR.cheer.visible=false;const N=CGKR.npc,O=CGKR.orig;if(N&&O&&items.includes(N)){N.x=O.x;N.z=O.z;N.rot=O.rot;N.y=O.y;if(O.pose)N.pose=O.pose;else delete N.pose;if(O.sh!=null)N.sh=O.sh;rebuild(N);}CGKR.npc=null;CGKR.path=null;}
+function cgkEnd(){if(!CGKR.on)return;CGKR.on=false;{const C=CGKR.ch;CGKR.ch=null;if(C&&items.includes(C.it)){C.it.x=C.x;C.it.z=C.z;rebuild(C.it);}}if(CGKR.cheer)CGKR.cheer.visible=false;const N=CGKR.npc,O=CGKR.orig;if(N&&O&&items.includes(N)){N.x=O.x;N.z=O.z;N.rot=O.rot;N.y=O.y;if(O.pose)N.pose=O.pose;else delete N.pose;if(O.sh!=null)N.sh=O.sh;rebuild(N);}CGKR.npc=null;CGKR.path=null;}
 (function cgkRun(){requestAnimationFrame(cgkRun);if(!CGKR.on)return;const dt=1/60;CGKR.t+=dt;const P=CGK.c;
   if(CGKR.cheer&&CGKR.cheer.visible&&P){const s=.09;CGKR.cheer.scale.set(s*1024/300,s,1);CGKR.cheer.position.set(P.x,P.top+.3+Math.sin(CGKR.t*4)*.012,P.z);CGKR.cheer.material.rotation=Math.sin(CGKR.t*3)*.04;}
   const N=CGKR.npc;if(!N||CGKR.npcOk)return;const g=objs.get(N.id);if(!g)return;
