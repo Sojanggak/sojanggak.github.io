@@ -523,7 +523,7 @@ const FLIPS=new Set(),FLIPT=[null,null];
 function flipDraw(i){const t=FLIPT[i];if(!t)return;const c=t.image,x=c.getContext('2d'),k=kstNow(),hh=Math.floor(k.m/60),mm=k.m%60,h12=hh%12===0?12:hh%12,s=i?String(mm).padStart(2,'0'):String(h12);
   x.fillStyle='#f6f6f3';x.fillRect(0,0,c.width,c.height);x.fillStyle='#161616';x.textAlign='center';x.textBaseline='middle';x.font='600 190px "Helvetica Neue",Arial,sans-serif';x.fillText(s,c.width/2+(i?0:6),c.height/2+8);
   x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,c.height/2-2,c.width,4);if(!i){x.fillStyle='#222';x.font='700 26px Arial';x.textAlign='left';x.fillText(hh<12?'AM':'PM',10,c.height-24);}t.needsUpdate=true;}
-function flipTex(i){if(!FLIPT[i]){const c=document.createElement('canvas');c.width=256;c.height=228;FLIPT[i]=new THREE.CanvasTexture(c);if(THREE.sRGBEncoding)FLIPT[i].encoding=THREE.sRGBEncoding;flipDraw(i);}return FLIPT[i];}
+function flipTex(i){if(!FLIPT[i]){const c=document.createElement('canvas');c.width=256;c.height=256;FLIPT[i]=new THREE.CanvasTexture(c);if(THREE.sRGBEncoding)FLIPT[i].encoding=THREE.sRGBEncoding;flipDraw(i);}return FLIPT[i];}
 setInterval(()=>{flipDraw(0);flipDraw(1);},15000);
 function mkGlow(s){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.85}));sp.scale.set(s,s,1);sp.userData.glow=1;sp.visible=false;sp.raycast=()=>{};return sp;}
 var LZ_OK=false,LZ_Q=[];function lzOpen(){if(LZ_OK)return;LZ_OK=true;for(const f of LZ_Q.splice(0))try{f();}catch(_){}}setTimeout(()=>lzOpen(),7000);
@@ -3442,7 +3442,7 @@ function tick0(now){
   leftG.visible=p.x>-.02;rightG.visible=p.x<W+.02;backG.visible=corrMode||p.z<TL+.02;corrHide.visible=corrMode||(p.z<TL+.02&&p.y<H+.01)||(p.z>CZ0&&p.z<CZ1&&p.y<CH&&p.x>CX0&&p.x<CX1&&corrMode);
   if(hiList.length){const k=.5+.25*Math.sin(now/260);for(const hg of hiList)hg.traverse(o=>{if(o.isMesh&&o.userData.m0)o.material.emissiveIntensity=k;});selHelper.material.opacity=.6+.4*Math.sin(now/260);}
   const above=p.y>H-.01;ceilMat.opacity=1;ceilMat.visible=!above;ceilFix.visible=!above;storeG.visible=!VISITOR;if(SINKLN)SINKLN.visible=!VISITOR;
-  if(CORRSH.length&&(mainT>.02||!VISITOR)){for(const m of CORRSH){m.receiveShadow=true;if(m.material)m.material.needsUpdate=true;}CORRSH.length=0;}
+  if(CORRSH.length&&(mainT>.3||p.z<TL-.05)){for(const m of CORRSH){m.receiveShadow=true;if(m.material)m.material.needsUpdate=true;}CORRSH.length=0;}
   const dl=$('dist');if(distMid&&distLine.visible){tmp.copy(distMid).project(camera);if(tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1){dl.hidden=false;dl.style.left=((tmp.x+1)/2*innerWidth)+'px';dl.style.top=((1-tmp.y)/2*innerHeight)+'px';}else dl.hidden=true;}else dl.hidden=true;
   try{exhTick(dt);}catch(_){}dogTick(dt,now);spkTick();signTick();camTwTick(dt);
   if(!$('uidL').hidden)drawUids();
@@ -4669,7 +4669,7 @@ function openThGrid(title){thg.innerHTML='';const hd=el('div','hd'),x=el('button
   const gr=el('div','gr'),codes=THPH.slice(),sent=el('div','more',L('불러오는 중…','Loading…'));let idx=0;thg.append(hd,gr,el('div','ft',L(`게시물 ${codes.length}개 · 누르면 인스타그램에서 크게 봐요`,`${codes.length} posts · tap to open on Instagram`)));thg.hidden=false;
   const io=new IntersectionObserver(es=>{for(const en of es){if(!en.isIntersecting)continue;const c=en.target;io.unobserve(c);const f=document.createElement('iframe');f.loading='lazy';f.src='https://www.instagram.com/p/'+c.dataset.k+'/embed/';c.querySelector('.w').append(f);}},{root:gr,rootMargin:'120px'});
   const fit=()=>{const c=gr.querySelector('.c');if(!c)return;const k=c.clientWidth/320;gr.querySelectorAll('.w').forEach(w=>w.style.transform=`scale(${k})`);};
-  const more=()=>{const n=idx===0?9:6;for(let q=0;q<n&&idx<codes.length;q++,idx++){const k=codes[idx],c=el('div','c'),w=el('div','w');c.dataset.k=k;c.append(w);c.onclick=()=>openUrl('https://www.instagram.com/p/'+k+'/');gr.insertBefore(c,sent);io.observe(c);}requestAnimationFrame(fit);if(idx>=codes.length)sent.remove();};
+  const more=()=>{const n=idx===0?9:6;for(let q=0;q<n&&idx<codes.length;q++,idx++){const k=codes[idx],c=el('div','c'),w=el('div','w');c.dataset.k=k;c.append(w);c.onclick=()=>openUrl('https://www.instagram.com/p/'+k+'/');gr.insertBefore(c,sent);io.observe(c);}requestAnimationFrame(fit);if(idx>=codes.length)sent.remove();else requestAnimationFrame(()=>{if(sent.isConnected&&sent.getBoundingClientRect().top<gr.getBoundingClientRect().bottom+40)more();});};
   gr.append(sent);more();const so=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&idx<codes.length)setTimeout(more,60);},{root:gr,rootMargin:'40px'});so.observe(sent);addEventListener('resize',fit);}
 
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!thg.hidden){thg.hidden=true;thg.innerHTML='';e.stopImmediatePropagation();}},true);
