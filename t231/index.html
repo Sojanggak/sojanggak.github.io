@@ -2491,7 +2491,7 @@ $('cAdd').onclick=()=>{const key='c'+Date.now().toString(36);
 
 // ---------------- 문 ----------------
 let mainOpen=false,partOpen=false,mainT=0,partT=0;
-function toggleMain(){try{(window.__TM=window.__TM||[]).push([Math.round(performance.now()),String(new Error().stack).split('\n').slice(1,5).join(' | ')]);}catch(_){}if(!mainOpen&&WARM.on){if(!WARM.after.length)WARM.after.push(()=>{if(!mainOpen)toggleMain();});warmUI();return;}mainOpen=!mainOpen;if(mainOpen&&performance.now()>3000)try{lzOpen();}catch(_){}if(mainOpen&&VISITOR&&!guideSeen)setTimeout(()=>showGuide(),700);if(mainOpen&&VISITOR&&AUD.on&&!AUD.started)try{audStart();}catch(_){}$('bMain').textContent=mainOpen?'현관문 닫기':'현관문 열기';$('bMain').classList.toggle('on',mainOpen);}
+function toggleMain(){if(!mainOpen&&WARM.on){if(!WARM.after.length)WARM.after.push(()=>{if(!mainOpen)toggleMain();});warmUI();return;}mainOpen=!mainOpen;if(mainOpen&&performance.now()>3000)try{lzOpen();}catch(_){}if(mainOpen&&VISITOR&&!guideSeen)setTimeout(()=>showGuide(),700);if(mainOpen&&VISITOR&&AUD.on&&!AUD.started)try{audStart();}catch(_){}$('bMain').textContent=mainOpen?'현관문 닫기':'현관문 열기';$('bMain').classList.toggle('on',mainOpen);}
 function togglePart(){partOpen=!partOpen;$('bPart').textContent=partOpen?'칸막이 문 닫기':'칸막이 문 열기';$('bPart').classList.toggle('on',partOpen);}
 $('bMain').onclick=toggleMain;$('bPart').onclick=togglePart;
 const doorMeshes=[];scene.traverse(o=>{if(o.isMesh&&o.userData.door)doorMeshes.push(o);});
@@ -3430,7 +3430,7 @@ const FINE_PTR=!(matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:f
 
 const ease=t=>t*t*(3-2*t);let last=performance.now();const tmp=new THREE.Vector3();
 function tick0(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;try{mobIdle(dt);}catch(_){}
+  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now; /* v231: 첫 프레임 시각이 스크립트 시각보다 이르면 dt가 음수가 되어 현관문이 저절로 열렸다 닫히던 것 */try{mobIdle(dt);}catch(_){}
   mainT=Math.min(1,Math.max(0,mainT+(mainOpen?1:-1)*dt*1.4));partT=Math.min(1,Math.max(0,partT+(partOpen?1:-1)*dt*1.4));
   leafL.rotation.y=0;leafR.rotation.y=ease(mainT)*1.55;partLeaf.rotation.y=-ease(partT)*1.5;
   if(walk){try{mobWalkTick(dt);}catch(_){}const sp=pov?0:(keys.shift?3.6:2)*dt,f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),r=(keys.d?1:0)-(keys.a?1:0)+((keys.arrowright?1:0)-(keys.arrowleft?1:0))*0;
