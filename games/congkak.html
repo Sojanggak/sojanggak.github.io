@@ -51,6 +51,22 @@ select{min-height:44px;border:1px solid var(--line);background:var(--panel);bord
  .btn,select{min-height:40px;font-size:13px;padding:6px 9px}#score{top:118px;left:10px;right:10px;transform:none;justify-content:center}.pl span{font-size:12px}.pl b{font-size:19px}
  #bot{flex-direction:column;align-items:stretch;gap:6px}#msg{order:-1;max-width:none;width:100%;font-size:14px;margin:0}.opts,.acts{justify-content:center}}
 </style>
+
+<style>
+/* v252: 온라인 소장각 안(embed)에서는 화면을 최대한 넓게 — 글자·버튼을 작게, 위쪽 줄은 한 줄로 */
+body.embed{font-size:12.5px}
+body.embed .brand{padding:4px 10px;border-radius:9px}body.embed .brand b{display:inline;font-size:14px}body.embed .brand span{display:none}
+body.embed #top{top:6px;left:6px;right:6px;gap:6px;flex-direction:row;align-items:center}
+body.embed .tb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;justify-content:flex-start;flex:0 1 auto;margin-left:auto}body.embed .tb::-webkit-scrollbar{display:none}
+body.embed .btn,body.embed select{min-height:30px;font-size:11.5px;padding:3px 8px;border-radius:8px;white-space:nowrap;flex:none}
+body.embed #score{top:42px;gap:6px}body.embed .pl{padding:2px 10px 2px 6px;gap:5px;border-width:2px}body.embed .pl i{width:11px;height:11px}body.embed .pl span{font-size:11px}body.embed .pl b{font-size:15px}
+body.embed #bot{left:6px;right:6px;bottom:6px;gap:5px}body.embed #msg{padding:5px 10px;min-height:0;font-size:12px}body.embed #msg small{font-size:11px}
+body.embed .cnt{font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px}body.embed .cnt.st{font-size:12px;height:22px;line-height:22px;padding:0 7px}body.embed .cnt.st em{font-size:10px;margin-right:4px}
+body.embed #hand{font-size:11.5px;padding:2px 8px}
+body.embed #tut,body.embed #rp{padding:9px 12px 8px;bottom:6px}body.embed #tut h3,body.embed #rp h3{font-size:15px}body.embed #tut p,body.embed #rp p{min-height:0;margin-bottom:6px;font-size:12.5px}
+body.embed #setp{top:42px}
+@media (max-width:640px){body.embed #top{flex-direction:row}body.embed #score{top:42px;left:6px;right:6px}body.embed #bot{flex-direction:column}body.embed #msg{font-size:12px}}
+</style>
 <canvas id="c" tabindex="0" aria-label="Congkak"></canvas>
 <div id="lbl"><div id="hand" hidden></div></div>
 <div id="top" class="hud">
@@ -171,7 +187,7 @@ if(typeof module!=='undefined')module.exports={CK,aiPick};
 
 if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id);
-const Q=new URLSearchParams(location.search),EMBED=Q.get('embed')==='1';
+const Q=new URLSearchParams(location.search),EMBED=Q.get('embed')==='1';if(EMBED)document.body.classList.add('embed');
 let LANG=Q.get('lang')==='en'?'en':(Q.get('lang')==='ko'?'ko':((()=>{try{return localStorage.getItem('sj-cgk-lang')}catch(_){return null}})()||'ko'));
 const T=(ko,en)=>LANG==='en'?en:ko;
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
@@ -281,7 +297,7 @@ let baseDist=1,portrait=false;
 function fit(reset){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   const was=portrait;portrait=w/h<.8;boardG.rotation.y=portrait?Math.PI/2:0;if(was!==portrait){for(const x of cards)x.visible=!portrait;reset=true;}
   const tv=Math.tan(camera.fov*Math.PI/360),hf=2*Math.atan(tv*camera.aspect);
-  if(portrait){const fr=Math.max(.45,(h-310)/h);baseDist=Math.max(.6/(tv*fr),.25/Math.tan(hf/2));}else baseDist=Math.max(1,.62/Math.tan(hf/2));
+  if(portrait){const fr=Math.max(.45,(h-(EMBED?175:310))/h);baseDist=Math.max(.6/(tv*fr),.25/Math.tan(hf/2))*(EMBED?.9:1);}else baseDist=Math.max(1,.62/Math.tan(hf/2))*(EMBED?.9:1);/* v252: embed에서는 판을 조금 더 가까이 */
   controls.minDistance=baseDist*.5;controls.maxDistance=baseDist*1.5;if(reset)viewReset();}
 function viewReset(){const a=portrait?.3:.84;camera.position.set(0,controls.target.y+Math.cos(a)*baseDist,controls.target.z+Math.sin(a)*baseDist);controls.update();}
 addEventListener('resize',()=>fit(false));fit(true);
