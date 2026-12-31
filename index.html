@@ -953,12 +953,25 @@ function build(T,dm,it){const M=MB;
       const tip=bx(.02,.04,.04,pl,0,-.075,0,hg);
       // 외투 3벌(켜면): 2번 옷걸이 트렌치코트, 5번 짧은 아이보리 재킷, 7번 검정 패딩
       const CS=it?(Array.isArray(it.coats)?it.coats:(it.open?[1,4,6]:[])):[],LMAX=Math.max(.3,yt-.075-.26),CO0=CS.includes(i)?{1:{L:1.05,c:0xc6ae84,k:'trench'},4:{L:.66,c:0xe8e1cf,k:'jacket'},6:{L:.78,c:0x24272c,k:'pad'}}[i]:null,CO=CO0?{...CO0,L:Math.min(CO0.L,LMAX)}:null;
-      if(CO){const cg=new THREE.Group();cg.scale.z=.63;hg.add(cg);const hg0=hg;{const hg=cg;const cm=M({color:CO.c,roughness:.85}),y0=-.075,L=CO.L,th=.05;
-        const tor=bx(th,L,.42,cm,0,y0-L/2,0,hg,true);
-        for(const sz of[-1,1]){const sl=bx(th*.8,L*(CO.k==='trench'?.58:.8),.1,cm,0,y0-.02-L*(CO.k==='trench'?.58:.8)/2,sz*.25,hg,true);sl.rotation.x=sz*.06;bx(th*.98,.04,.12,cm,0,y0-.01,sz*.2,hg,true);}
-        if(CO.k==='trench'){const dk=M({color:0x9c8562,roughness:.8});bx(th+.006,.04,.43,dk,0,y0-.36,0,hg);for(const sz of[-1,1]){const lp=bx(th+.01,.22,.07,cm,0,y0-.1,sz*.07,hg);lp.rotation.x=sz*.25;}for(let b=0;b<3;b++)for(const sz of[-1,1])bx(th+.008,.018,.018,dk,0,y0-.16-b*.11,sz*.06,hg);}
-        else if(CO.k==='jacket'){const fl=M({color:0xb3a483,roughness:1});bx(th+.02,.09,.3,fl,0,y0-.03,0,hg,true);for(const sz of[-1,1])bx(th+.006,.12,.13,cm,0,y0-L+.16,sz*.12,hg);}
-        else{const rb=M({color:0x16181b,roughness:.9});for(let q=1;q<6;q++)bx(th+.008,.008,.43,rb,0,y0-q*L/6,0,hg);bx(th+.03,.07,.26,cm,0,y0-.01,0,hg,true);bx(th+.006,.6*L,.008,rb,0,y0-L/2,0,hg);}}}
+      if(CO){const cg=new THREE.Group();cg.scale.z=.63;hg.add(cg);{const hg=cg;const cm=M({color:CO.c,roughness:.88}),y0=-.075,L=CO.L,K=CO.k;
+        /* v255: 각진 상자 대신 부드러운 옷 — 어깨가 둥글고 아래로 갈수록 자연스럽게 퍼지며, 밑단에 천 주름이 잡힘 */
+        const hem=K==='trench'?.235:K==='jacket'?.2:.215,wst=K==='trench'?.18:K==='jacket'?.19:.205,SX=K==='pad'?.34:.27;
+        const rAt=t=>t<.08?.04+.165*Math.sin(t/.08*Math.PI/2):t<.45?.205+(wst-.205)*((t-.08)/.37):wst+(hem-wst)*Math.pow((t-.45)/.55,1.2);
+        const prof=[new THREE.Vector2(.001,0)];for(let q=1;q<=26;q++){const t=q/26;prof.push(new THREE.Vector2(rAt(t),-t*L));}prof.push(new THREE.Vector2(hem*.92,-L-.004),new THREE.Vector2(.001,-L-.006));
+        const soft=(geo,fold,puff,seed)=>{const P=geo.attributes.position,v=new THREE.Vector3();for(let q=0;q<P.count;q++){v.fromBufferAttribute(P,q);const t=Math.min(1,Math.max(0,-v.y/L)),th_=Math.atan2(v.x,v.z),rr=Math.hypot(v.x,v.z);if(rr<.002)continue;let k=1+fold*Math.pow(t,1.6)*Math.sin(9*th_+seed)+.012*Math.sin(23*th_+seed*2.3)*t;if(puff)k*=1+.045*Math.pow(Math.abs(Math.sin(Math.PI*t*6)),.6);P.setX(q,v.x*k);P.setZ(q,v.z*k);}geo.computeVertexNormals();return geo;};
+        const body=new THREE.Mesh(soft(new THREE.LatheGeometry(prof,40),K==='pad'?.025:.06,K==='pad',i),cm);body.scale.x=SX;body.position.y=y0;body.castShadow=true;hg.add(body);
+        const fx=t=>rAt(t)*SX*(K==='pad'?1.05:1)+.003;
+        /* 소매: 어깨에서 늘어진 부드러운 원통 */
+        const SL=L*(K==='trench'?.62:.78);for(const sz of[-1,1]){const sg=soft(new THREE.CylinderGeometry(.044,.054,SL,16,8,false),.0,K==='pad',i+sz);sg.translate(0,-SL/2,0);const sl=new THREE.Mesh(sg,cm);sl.scale.x=K==='pad'?.95:.8;sl.position.set(0,y0-.045,sz*.205);sl.rotation.x=sz*.07;sl.castShadow=true;hg.add(sl);
+          const sh=new THREE.Mesh(new THREE.SphereGeometry(.058,16,10),cm);sh.scale.set(K==='pad'?.95:.8,.8,1);sh.position.set(0,y0-.05,sz*.195);hg.add(sh);
+          }
+        /* 깃: 목 둘레를 감싼 둥근 칼라 */
+        const col=new THREE.Mesh(new THREE.TorusGeometry(.06,K==='jacket'?.022:.014,8,22,Math.PI*1.15),K==='jacket'?M({color:0xb3a483,roughness:1}):cm);col.rotation.set(Math.PI/2,0,-Math.PI*.075);col.scale.set(SX*1.7,1,.9);col.position.y=y0-.012;hg.add(col);
+        for(const sd of[-1,1]){
+          if(K==='trench'){const dk=M({color:0x9c8562,roughness:.8});const bt=new THREE.Mesh(new THREE.CylinderGeometry(rAt(.42)*1.02,rAt(.42)*1.02,.036,40,1,true),dk);bt.scale.x=SX*1.04;bt.position.y=y0-.42*L;if(sd>0)hg.add(bt);
+            for(let b=0;b<3;b++)for(const sz of[-1,1]){const t=.16+b*.11;const bn=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.004,10),dk);bn.rotation.z=Math.PI/2;bn.position.set(sd*fx(t),y0-t*L,sz*.06);hg.add(bn);}}
+          else if(K==='jacket'){const pk=M({color:0xd9d1bc,roughness:.9});for(const sz of[-1,1]){const t=.78;const pc=new THREE.Mesh(new THREE.BoxGeometry(.004,.1,.11),pk);pc.position.set(sd*fx(t),y0-t*L,sz*.11);hg.add(pc);}}
+          else{const rb=M({color:0x16181b,roughness:.9});const zp=new THREE.Mesh(new THREE.CylinderGeometry(.0035,.0035,L*.95,6),rb);zp.position.set(sd*fx(.5),y0-L*.5,0);hg.add(zp);}}}}
       }
   }else if(T.kind==='imac'){
     // 아이맥 27인치(2017) 디자인: 얇은 본체(가장자리 5mm) + 뒷면 볼록, 앞면 검은 유리 테두리 안 화면, 아래 알루미늄 턱, 한 장을 구부린 L자 받침
