@@ -207,6 +207,9 @@ body.visitor #mus{left:12px;transform:none;top:60px}body.visitor #vbar{top:12px}
     </div>
     <h4 class="vh">조명</h4>
     <div class="grid lgt vh"><label class="mshow"><input type="checkbox" id="lgF" checked> 내실 앞 (창 쪽)</label><label class="mshow"><input type="checkbox" id="lgB" checked> 내실 뒤 (현관 쪽)</label><label class="mshow"><input type="checkbox" id="lgV" checked> 베란다</label></div>
+    <h4 class="vh">필름 톤 밝기 <span id="grV"></span></h4>
+    <input class="vh" type="range" id="grEx" min="55" max="120" step="1" value="85" aria-label="필름 톤 밝기">
+    <div class="grid vh"><label class="mshow"><input type="checkbox" id="grDef" checked> 방문객 기본으로 필름 톤 켜기</label></div>
     <h4>스크린 내림 <span id="scrV"></span></h4>
     <input type="range" id="scr" min="0" max="220" step="5" value="160" aria-label="스크린 내림 길이">
     <h4>블라인드 내림 <span id="blV"></span></h4>
@@ -4469,8 +4472,16 @@ function tipsStart(){guideSeen=true;const T=isTouch();if(!window.DEEPL&&!walk&&!
 function liteApply(on,save){LITE=!!on;if(save)try{localStorage.setItem('sj-lite',on?'1':'0');}catch(_){}renderer.setPixelRatio(Math.min(devicePixelRatio,LITE?1.25:(MOBV?1.5:2)));/* v256: 가볍게 보기에서도 너무 흐리지 않게 1→1.25 */renderer.shadowMap.enabled=!LITE&&!MOBV;try{if(BEAM.dust){BEAM.dust.visible=!LITE&&BEAM.k>0;}else dustInit();}catch(_){}scene.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>{x.needsUpdate=true;});});resize();try{staffBuild();}catch(_){}perfUI();}
 function perfUI(){const h=$('perfH'),b=$('bLite'),s_=$('bShare');if(h)h.textContent=L('화면','Display');if(b){b.textContent=LITE?L('⚡ 가볍게 보기 켜짐','⚡ Light mode on'):L('⚡ 가볍게 보기','⚡ Light mode');b.classList.toggle('pri',!!LITE);}if(s_)s_.textContent=L('🔗 이 시점 링크','🔗 Link to this view');}
 /* v257: 컬러 그레이딩 비교 — 필름 톤(ACES: 밝은 곳을 부드럽게 눌러 줌) + 아주 약한 따뜻함·대비. 기기에 저장, 기본은 꺼짐 */
-let GRADE=false;function gradeApply(on,save){GRADE=!!on;if(save)try{localStorage.setItem('sj-grade',on?'1':'0');}catch(_){}renderer.toneMapping=on?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;renderer.toneMappingExposure=on?1.1:1;renderer.domElement.style.filter=on?'saturate(1.1) contrast(1.06) sepia(.05)':'';scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)m.needsUpdate=true;});const b=$('bGrade');if(b){b.textContent=on?L('🎞 필름 톤 켜짐','🎞 Film tone on'):L('🎞 필름 톤 (비교)','🎞 Film tone (compare)');b.classList.toggle('pri',on);}}
-{const b=$('bGrade');if(b)b.onclick=()=>{gradeApply(!GRADE,true);toast(GRADE?L('필름 톤을 켰어요 · 다시 누르면 원래 색으로','Film tone on — tap again for original'):L('원래 색으로 돌아왔어요','Back to original colors'));};let g0=null;try{g0=localStorage.getItem('sj-grade');}catch(_){}if(g0==='1')setTimeout(()=>gradeApply(true,false),50);}
+let GRADE=false;const GRD={ex:.85,def:true};
+function gradeLoad(){try{const v=JSON.parse(LS.get('sj1315-grade')||'null');if(v&&typeof v==='object'){if(isFinite(+v.ex))GRD.ex=Math.max(.5,Math.min(1.3,+v.ex));GRD.def=v.def!==false;}}catch(_){}const r=$('grEx'),c=$('grDef'),t=$('grV');if(r)r.value=Math.round(GRD.ex*100);if(c)c.checked=GRD.def;if(t)t.textContent=Math.round(GRD.ex*100)+'%';}
+function gradeSave(){LS.set('sj1315-grade',JSON.stringify({ex:GRD.ex,def:GRD.def}));try{window.__cloudDirty&&window.__cloudDirty();}catch(_){}}
+function gradePref(){let g0=null;try{g0=localStorage.getItem('sj-grade');}catch(_){}return g0==null?GRD.def:g0==='1';}
+/* v258: 필름 톤은 자기 밝기(GRD.ex)를 따로 가짐 — 조명은 원래 색 기준 그대로, 밝은 곳이 날아가지 않게 대비 보정은 뺌 */
+function gradeApply(on,save){GRADE=!!on;if(save)try{localStorage.setItem('sj-grade',on?'1':'0');}catch(_){}renderer.toneMapping=on?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;renderer.toneMappingExposure=on?GRD.ex:1;renderer.domElement.style.filter=on?'saturate(1.06) sepia(.04)':'';scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)m.needsUpdate=true;});const b=$('bGrade');if(b){b.textContent=on?L('🎞 필름 톤 켜짐','🎞 Film tone on'):L('🎞 필름 톤 (비교)','🎞 Film tone (compare)');b.classList.toggle('pri',on);}}
+{const b=$('bGrade');if(b)b.onclick=()=>{gradeApply(!GRADE,true);toast(GRADE?L('필름 톤을 켰어요 · 다시 누르면 원래 색으로','Film tone on — tap again for original'):L('원래 색으로 돌아왔어요','Back to original colors'));};
+  gradeLoad();setTimeout(()=>gradeApply(gradePref(),false),50);
+  const r=$('grEx'),c=$('grDef');if(r)r.oninput=()=>{GRD.ex=+r.value/100;$('grV').textContent=r.value+'%';if(!GRADE)gradeApply(true,false);else renderer.toneMappingExposure=GRD.ex;};if(r)r.onchange=gradeSave;
+  if(c)c.onchange=()=>{GRD.def=c.checked;gradeSave();toast(c.checked?'방문객은 필름 톤으로 시작해요 · 게시해야 반영돼요':'방문객은 원래 색으로 시작해요 · 게시해야 반영돼요');};}
 {const b=$('bLite');if(b)b.onclick=()=>{liteApply(!LITE,true);toast(LITE?L('가볍게 보기를 켰어요 · 그림자와 일부 조명을 줄였어요','Light mode on — fewer shadows and lights'):L('가볍게 보기를 껐어요','Light mode off'));};const s_=$('bShare');if(s_)s_.onclick=()=>shareView();perfUI();}
 (function fpsWatch(){const acc=[];let t0=0,skip=120,slow=0;/* v256: 처음 120프레임(셰이더·텍스처 준비)은 버리고, 150프레임 묶음 두 번 연속 느릴 때만 전환 */const f=now=>{if(LITE||window.CGKFZ||document.hidden||!mainOpen||(typeof WARM!=='undefined'&&WARM.on)){t0=0;requestAnimationFrame(f);return;}if(skip>0){skip--;t0=now;requestAnimationFrame(f);return;}if(t0)acc.push(now-t0);t0=now;
   if(acc.length>=150){const s_=acc.slice().sort((a,b)=>a-b),med=s_[75];let pref=null;try{pref=localStorage.getItem('sj-lite');}catch(_){}if(med>40&&pref==null&&++slow<2){acc.length=0;requestAnimationFrame(f);return;}if(med>40&&pref==null){liteApply(true,false);toast(L('화면이 느려서 가볍게 보기로 바꿨어요 · 보기 옵션에서 되돌릴 수 있어요','Switched to light mode for smoother viewing — change it in View options'));}return;}requestAnimationFrame(f);};setTimeout(()=>requestAnimationFrame(f),5000);})();
@@ -4644,12 +4655,13 @@ addEventListener('keydown',e=>{if(!BKV.on)return;if(e.key==='Escape')closeBooks(
   let DEV=LS.get('sj1315-dev');if(!DEV){DEV=Math.random().toString(36).slice(2,10);LS.set('sj1315-dev',DEV);}
   const lt=k=>+(LS.get(k)||0);
   let ref=null,vref=null,busy=false,dirty=false,vdirty=false,timer=0,applying=false,lastSnap='',lastV='';
-  const setting=()=>({sun:LS.get('sj1315-sun'),blind:LS.get('sj1315-blind'),screen:LS.get('sj1315-screen'),light:LS.get('sj1315-light')});
+  const setting=()=>({sun:LS.get('sj1315-sun'),blind:LS.get('sj1315-blind'),screen:LS.get('sj1315-screen'),light:LS.get('sj1315-light'),grade:LS.get('sj1315-grade')});
   function applySet(s){if(!s)return;
     try{const v=JSON.parse(s.sun||'null');if(Array.isArray(v)){$('sunT').value=v[0];$('sunS').value=v[1]||'now';$('sunD').value=String(v[2]??180);applySun();}}catch(e){}
     try{const v=JSON.parse(s.blind||'null');if(Array.isArray(v)){$('bl').value=+v[0]||0;$('ba').value=+v[1]||0;setBlind(+v[0]||0,+v[1]||0);LS.set('sj1315-blind',s.blind);}}catch(e){}
     if(s.screen!=null&&isFinite(+s.screen)){$('scr').value=+s.screen;setDrop(+s.screen);LS.set('sj1315-screen',String(s.screen));}
-    if(s.light){try{applyLights(JSON.parse(s.light));LS.set('sj1315-light',s.light);}catch(e){}}}
+    if(s.light){try{applyLights(JSON.parse(s.light));LS.set('sj1315-light',s.light);}catch(e){}}
+    if(s.grade){try{LS.set('sj1315-grade',s.grade);gradeLoad();gradeApply(gradePref(),false);}catch(e){}}}
   function loadPub(d){if(!d||typeof d.snap!=='string')return;applying=true;try{load(d.snap);applySet(d.set);}catch(e){}applying=false;try{staffBuild();}catch(e){}try{if(VISITOR&&!mainOpen)warmStart();}catch(e){}}
   function loadStatic(){(window.__PUBP||fetch('layout.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null)).then(d=>{if(d&&VISITOR)loadPub(d);else if(PUBFAST&&!items.length){LAYOK=true;setItems(defaultItems());warmStart();}}).catch(()=>{if(PUBFAST&&!items.length){setItems(defaultItems());warmStart();}});}
   function applyRemote(d,quiet){const s=d.snap;if(typeof s!=='string'||s===snap())return;applying=true;
