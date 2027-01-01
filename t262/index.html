@@ -839,19 +839,19 @@ function tagMat(t){if(TAGMAT[t])return TAGMAT[t];const S=512,cv=document.createE
   const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;const pap=M({color:0xf2c200,roughness:.8});const m=new THREE.MeshStandardMaterial({map:tx,roughness:.75});return TAGMAT[t]=[pap,pap,pap,pap,m,m];}
 /* v261: 관절 있는 손 — 손바닥·엄지·네 손가락(두 마디). 손목이 원점, 손가락은 +y, 손바닥 면은 +z */
 const HGEO={s:new THREE.SphereGeometry(1,18,12),c:new THREE.CylinderGeometry(1,1,1,14,1)};
-function mkHand(m,A,o){o=o||{};const side=o.side||1,curl=o.curl!=null?o.curl:.35,tc=o.thumb!=null?o.thumb:.35,L1=2.15*A,W=1.95*A,T=.72*A,L2=1.9*A,Lt=1.35*A;
-  /* v262: 단순하게 — 팔 끝에 손바닥 하나, 네 손가락 한 덩어리(마디 하나), 손바닥 옆에 붙은 엄지 */
-  const H=new THREE.Group(),E=(par,rx,ry,rz,x,y,z)=>{const me=new THREE.Mesh(HGEO.s,m);me.scale.set(rx,ry,rz);me.position.set(x,y,z);me.castShadow=true;me.userData.hd=1;par.add(me);return me;};
-  E(H,W*.5,L1*.55,T*.5,0,L1*.45,0);
-  const F=new THREE.Group();F.position.set(0,L1*.88,0);F.rotation.x=curl;H.add(F);E(F,W*.47,L2*.52,T*.42,0,L2*.42,0);
-  const Tb=new THREE.Group();Tb.position.set(side*W*.4,L1*.3,T*.15);Tb.rotation.set(tc*.6,0,-side*.28);H.add(Tb);E(Tb,T*.36,Lt*.5,T*.34,0,Lt*.42,0);
-  H.userData.hand={F,F2:null,Tb,T2:null,curl,tc,L1,W,T};return H;}
-function handCurl(H,c,t){const h=H.userData.hand;if(!h)return;h.F.rotation.x=c;if(h.F2)h.F2.rotation.x=c*1.15;if(t!=null)h.Tb.rotation.x=t*.6;}
+function mkHand(m,A,o){o=o||{};const side=o.side||1,curl=o.curl!=null?o.curl:.3,L1=2.1*A,W=1.9*A,T=.7*A,L2=1.75*A,Lt=1.3*A;
+  /* v262: 손바닥·엄지·네 손가락을 한 덩어리(벙어리장갑처럼)로 — 엄지는 손바닥과 같은 면에 붙어 있고, 손가락은 마디 하나만 굽음 */
+  const H=new THREE.Group(),E=(par,rx,ry,rz,x,y,z,rzr)=>{const me=new THREE.Mesh(HGEO.s,m);me.scale.set(rx,ry,rz);me.position.set(x,y,z);if(rzr)me.rotation.z=rzr;me.castShadow=true;me.userData.hd=1;par.add(me);return me;};
+  E(H,A*.74,A*.5,A*.62,0,A*.12,0);/* 손목(팔 끝을 덮음) */E(H,W*.5,L1*.56,T*.5,0,L1*.46,0);/* 손바닥 */
+  E(H,T*.42,Lt*.55,T*.44,side*W*.42,L1*.36,0,-side*.42);/* 엄지: 손바닥 옆면에 같은 높이로 붙음 */
+  const F=new THREE.Group();F.position.set(0,L1*.86,0);F.rotation.x=curl;H.add(F);E(F,W*.48,L2*.56,T*.46,0,L2*.4,0);
+  H.userData.hand={F,F2:null,Tb:null,T2:null,curl,L1,W,T};return H;}
+function handCurl(H,c){const h=H.userData.hand;if(!h)return;h.F.rotation.x=c;}
 /* 팔 끝(el→wr)에 손 붙이기. mode: hang(손바닥 안쪽) up(손바닥 위) down(아래) hold(쥐기) wave(앞) */
 function handAt(par,el,wr,A,m,sx,mode){const V=(a,b,c)=>new THREE.Vector3(a,b,c),y=wr.clone().sub(el).normalize();
   const N0={hang:V(-sx,0,0),up:V(0,1,0),down:V(0,-1,0),hold:V(-sx,.6,.2),wave:V(0,0,1)}[mode]||V(-sx,0,0),T0={hang:V(0,0,1),up:V(sx,0,0),down:V(-sx,0,0),hold:V(0,1,.4),wave:V(-sx,0,0)}[mode]||V(0,0,1);
   let z=N0.clone().addScaledVector(y,-N0.dot(y));if(z.lengthSq()<1e-4)z=V(0,0,1).addScaledVector(y,-y.z);z.normalize();const x=new THREE.Vector3().crossVectors(y,z),side=x.dot(T0)>=0?1:-1;
-  const curl={hang:.42,up:.75,down:.3,hold:1.05,wave:.06}[mode]??.4,tc={hang:.3,up:.55,down:.25,hold:.85,wave:.1}[mode]??.3;
+  const curl={hang:.28,up:.3,down:.22,hold:.7,wave:.04}[mode]??.3,tc={hang:.3,up:.55,down:.25,hold:.85,wave:.1}[mode]??.3;
   const H=mkHand(m,A,{side,curl,thumb:tc});H.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));H.position.copy(wr).addScaledVector(y,-A*.15);par.add(H);return H;}
 function handMode(pose){return pose==='read'||pose==='sitread'?'up':pose==='sittype'?'down':'hang';}
 function bkRow(ns,avail,it){const ws=ns.map(n=>bkD(it,n).w),g=.008,W=ws.reduce((a,b)=>a+b,0)+g*(ns.length-1);
