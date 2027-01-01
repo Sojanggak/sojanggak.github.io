@@ -1,5 +1,16 @@
 
 var LANG='ko';const L=(ko,en)=>LANG==='en'?en:ko; // 방문자가 OPEN에서 고른 언어
+/* v271: 관리자가 한글로 적은 글(링크창·게시판·웹툰·상 이름 등)을 영어 화면에서 영어로 — '한글 | English'로 적으면 그대로 쓰고, 아니면 아래 사전·규칙으로 옮김 */
+const TR_EN={'투어 신청 바로가기':'Apply for the tour','신청 바로가기':'Apply now','신청하기':'Apply','소장각 인스타그램':'Sojanggak Instagram','Studio2b 인스타그램':'Studio2b Instagram','구매하기':'Buy','예약하기':'Book now','링크':'Link','새 링크':'New link','자세히':'More',
+ '미얀마 8요일력 · 2022 한국에서 가장 아름다운 책':'Myanmar 8 Days · Most Beautiful Books in Korea 2022','크메르 문자 기행 · 한국타이포그라피학회 최우수작품상':'A Journey through Khmer Script · Korean Society of Typography Best Work Award','크메르 문자 기행 · 제3회 인스퍼어워드 골든페이퍼상':'A Journey through Khmer Script · 3rd Insper Awards Golden Paper',
+ '소장각 가상 사무실을 열었어요':'The Sojanggak virtual office is open','온라인 소장각 오픈!':'Online Sojanggak is open!','공간을 둘러보고 방명록에 흔적을 남겨 주세요.':'Look around and leave a note in the guestbook.','공간을 둘러보고 입구 옆 방명록에 흔적을 남겨 주세요.':'Look around and leave a note in the guestbook by the entrance.',
+ '다음 책 소식':'Next book','아이맥 화면의 Coming Soon에서 미리 볼 수 있어요.':'Preview it under “Coming Soon” on the iMac screen.','아이맥 화면의 "Coming Soon"에서 미리 볼 수 있어요.':'Preview it under “Coming Soon” on the iMac screen.',
+ '북페어 · 강연 · 워크숍':'Book fairs · Talks · Workshops','새 소식이 생기면 이 게시판에 붙여 둘게요.':'New updates will be pinned on this board.','비플랫폼 <북디자인 AtoZ> 워크숍':'B-Platform <Book Design A to Z> Workshop','북디자인을 6주 동안 집중적으로 배워봐요!':'Six weeks of intensive book design!',
+ '별을 품은 소드마스터':'The Swordmaster Who Holds the Stars','상남자':'Real Man','애늙은이':'Old Soul','잔불의 기사':'Knight of the Embers',
+ '가슴 벅찬 문장과 성장하는 주인공의 정통 왕도 판타지':'Classic heroic fantasy — stirring lines and a hero who keeps growing','제목 말고는 깔 게 없는 최고의 드라마':'The best drama — nothing to knock but the title','외쳐 환댕!':'Shout it, Hwandaeng!','다시 외쳐, 환댕!!':'Shout it again, Hwandaeng!!',
+ '판타지':'Fantasy','로맨스':'Romance','로맨스판타지':'Romance fantasy','액션':'Action','학원':'School','일상':'Slice of life','드라마':'Drama','스릴러':'Thriller','개그':'Comedy','무협':'Martial arts','스포츠':'Sports','감성':'Emotional','공포':'Horror','작품':'Artwork','상':'Award'};
+const TR_RX=[[/인스타그램/g,'Instagram'],[/스마트스토어/g,'Smart Store'],[/유튜브/g,'YouTube'],[/구매하기|구매/g,'Buy'],[/예약하기|예약/g,'Book'],[/신청 바로가기|신청하기/g,'Apply'],[/바로가기/g,'Go'],[/보러 가기|보기/g,'View'],[/온라인 소장각/g,'Online Sojanggak'],[/소장각/g,'Sojanggak'],[/투어/g,'Tour'],[/워크숍/g,'Workshop'],[/강연/g,'Talk'],[/전시/g,'Exhibition'],[/북페어/g,'Book fair']];
+function tr(s){s=String(s==null?'':s);const i=s.indexOf(' | ');if(i>=0)return LANG==='en'?s.slice(i+3):s.slice(0,i);if(LANG!=='en'||!/[가-힣]/.test(s))return s;const k=s.trim();if(TR_EN[k])return TR_EN[k];let r=k;for(const[a,b]of TR_RX)r=r.replace(a,b);return r;}
 var BUBSC={feed:1,mus:1}; // 밥주기·음악 말풍선 크기
 var WALKPREF=false; /* v242: 방문자가 걷기 모드를 켜 두었는지 (창을 닫으면 다시 걷기로) */var OPENP=null;var CAMHOLD=false;var EXH={o:false,door:false,t:0,w:0},EXD=null; // 복도 OPEN 안내판 위치 {x,z,y,r} (null = 현관문 위 기본 자리)
 var STAFF_DEF=[[[0,7.85],[1.8,7.85],[2.3,8.4],[2.25,11.45],[1.6,12.05],[1.6,12.45],[0.1,12.45]]];var STAFF=STAFF_DEF; // 방문자에게 안 보이는 곳: 다각형 여러 개 [[x,z],...](m). 방문자 화면에서는 이 안의 가구를 빼고 커튼·간판으로 가림

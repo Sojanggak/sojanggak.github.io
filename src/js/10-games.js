@@ -116,7 +116,7 @@ function cgkEnd(){if(!CGKR.on)return;CGKR.on=false;{const C=CGKR.ch;CGKR.ch=null
 /* v234: 상장·상패 — 우클릭으로 시점 저장·상 이름·링크, 누르면 저장한 시점으로 옮겨 가 흰 둥근 상자(링크창)로 이름을 띄움 */
 const AWK=new Set(['awardbk','awardins','awardkst']);
 const AWDEF={awardbk:['2022 한국에서 가장 아름다운 책 · 미얀마 8요일력','Most Beautiful Books in Korea 2022 · Myanmar 8 Days'],awardins:['제3회 인스퍼어워드 골든페이퍼상 · 크메르 문자 기행','3rd Insper Awards Golden Paper · Khmer Character Travels'],awardkst:['한국타이포그라피학회 정기회원전 최우수작품상','Korean Society of Typography · Best Work Award']};
-const biL=s=>{s=String(s||'');const i=s.indexOf(' | ');return i<0?s:(LANG==='en'?s.slice(i+3):s.slice(0,i));};
+const biL=s=>tr(s||'');
 const awLbl=it=>{const k=types[it.type].kind;if(k==='exframe')return biL(it.ttl)||L('작품','Artwork');return it.lbl?biL(it.lbl):L(...(AWDEF[k]||['상','Award']));};
 function itY(it){const g=objs.get(it.id);return g?g.position.y:(it.y||0);}
 function frSrc(it){const s=String(it.src||'').trim();if(!s)return'';return /^https?:\/\//.test(s)||/^photos\//.test(s)?s:'photos/'+s;}

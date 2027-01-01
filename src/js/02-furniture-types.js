@@ -159,10 +159,10 @@ function placedBooks(){const u=new Set();for(const it of items){for(const k in(i
 function secShelves(T,P,s,j,it){const out=ndr(it,s,j)?[]:[{k:0,y:P.S[0],t:'drawer'}],cf=it&&it.cfg&&it.cfg[secKey(s,j)];
   if(cf&&Array.isArray(cf.L))cf.L.forEach((e,i)=>out.push({k:i+1,y:e[0]/100,t:e[1]==='d'?'mag':'flat',bk:e[2]||[],rows:e[1]==='d'?null:(e[3]||null),cust:1}));
   else P.S.slice(1).forEach((sy,i)=>out.push({k:i+1,y:sy,t:slotKind(T,s,j,i+1,it)}));return out;}
-/* v251: 표지 마감 — 거친 종이(무코팅) / 무광 코팅 / 그 밖은 유광 코팅 */const BK_RAW=new Set([5,13]),BK_MATTE=new Set([3,7,8,10,15,16,18,19,23,27,28,30]);function bkRough(n){n=+n;return BK_RAW.has(n)?.96:BK_MATTE.has(n)?.72:.3;}
+/* v271: 표지 코팅 없앰 — 모든 책 표지를 반사 없는 종이로, 그늘에서도 선명하게 */function bkRough(){return 1;}const BK_EM=0x333333;
 const BKMAT={};function bookMesh(n,th,face,it){const b=BKM[n];if(!b)return null;const ek='e'+b.c;
   if(!BKMAT[ek])BKMAT[ek]=new THREE.MeshStandardMaterial({color:new THREE.Color(b.c),roughness:.82});
-  if(!BKMAT[n])BKMAT[n]=new THREE.MeshStandardMaterial({map:photoTex('bk/'+n),roughness:bkRough(n)});
+  if(!BKMAT[n]){const t=photoTex('bk/'+n);if(t)t.anisotropy=renderer.capabilities.getMaxAnisotropy();BKMAT[n]=new THREE.MeshStandardMaterial({map:t,roughness:1,metalness:0,emissive:BK_EM,emissiveMap:t});}
   const m=Array(6).fill(BKMAT[ek]);m[face]=BKMAT[n];const me=new THREE.Mesh(new THREE.BoxGeometry(bkD(it,n).w,bkD(it,n).h,th),m);me.castShadow=true;me.userData.bk=n;return me;}
 const bkTh=(it,n)=>((it.bth&&+it.bth[n])||10)/1000;
 const bkD=(it,n)=>{const o=it&&it.bsz&&it.bsz[n],b=BKM[n];return{w:(o?o[0]:b.w)/1000,h:(o?o[1]:b.h)/1000};};

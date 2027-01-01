@@ -7,7 +7,7 @@ function linkTex(txt){const F='800 62px sans-serif',mc=document.createElement('c
     x.fillStyle='#fff';x.textAlign='left';x.textBaseline='alphabetic';x.font=F;x.fillText(txt,P,P+asc);});return{t,ar:W_/H_,hs:H_/184};}
 function linkTick(dt){LNT+=dt;for(let i=LINKW.length;i<LMESH.length;i++)LMESH[i].visible=false;
   LINKW.forEach((l,i)=>{let m=LMESH[i];if(!m){m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}));m.renderOrder=5;scene.add(m);LMESH[i]=m;}
-    const it=linkAnchor(l);if(!it){m.visible=false;return;}const k=l.t+'|'+l.s;if(m.userData.k!==k){m.userData.k=k;if(m.material.map)m.material.map.dispose();const T_=linkTex(l.t||'링크');m.material.map=T_.t;m.material.needsUpdate=true;m.userData.ar=T_.ar;m.userData.hs=T_.hs;}
+    const it=linkAnchor(l);if(!it){m.visible=false;return;}const k=l.t+'|'+l.s+'|'+LANG;if(m.userData.k!==k){m.userData.k=k;if(m.material.map)m.material.map.dispose();const T_=linkTex(tr(l.t||'링크'));m.material.map=T_.t;m.material.needsUpdate=true;m.userData.ar=T_.ar;m.userData.hs=T_.hs;}
     const hh=.092*(l.s||1)*(m.userData.hs||1);m.scale.set(hh*m.userData.ar,hh,1);
     const d=dimsOf(it),a=(it.rot||0)*Math.PI/180,c=Math.cos(a),s_=Math.sin(a),lz=d.d/2+.07,lx=l.x||0,bob=lnDrag&&lnDrag.i===i?0:Math.sin(LNT*2.2+i*1.7)*.012;
     m.position.set(it.x+lx*c+lz*s_,(it.y||0)+d.h+(l.y!=null?l.y:.06)+bob,it.z-lx*s_+lz*c);m.rotation.set(0,a,Math.sin(LNT*1.3+i)*.02);m.visible=true;m.userData.i=i;});}
@@ -43,7 +43,7 @@ function lnEdit(i,x,y){const l=LINKW[i];if(!l)return;lnEdU=false;lnEd.innerHTML=
   const mk=(k,ph,max)=>{const t=el('input');t.type='text';t.placeholder=ph;t.maxLength=max;t.value=l[k]||'';t.oninput=()=>{lnTouch();LINKW[i]={...LINKW[i],[k]:t.value};clearTimeout(t._tm);t._tm=setTimeout(()=>changed(),500);};t.onchange=()=>{clearTimeout(t._tm);changed();};return t;};
   const r=el('div','r'),rg=el('input'),lb=el('span');rg.type='range';rg.min=40;rg.max=250;rg.step=5;rg.value=Math.round((l.s||1)*100);lb.textContent=rg.value+'%';rg.oninput=()=>{lnTouch();lb.textContent=rg.value+'%';LINKW[i]={...LINKW[i],s:+rg.value/100};};rg.onchange=()=>changed();r.append(el('span',null,'크기'),rg,lb);
   const bt=el('div','bt'),del=el('button','b','삭제'),ok=el('button','b pri','닫기');del.onclick=()=>{pushUndo();LINKW.splice(i,1);changed();lnEd.hidden=true;};ok.onclick=()=>{lnEd.hidden=true;};bt.append(del,ok);
-  lnEd.append(el('div',null,'버튼 글자'),mk('t','예: 구매하기',60),el('div',null,'링크 (https://…)'),mk('u','https://',500),r,el('div','nt','링크창 위에서 마우스 휠을 굴려도 크기가 바뀌어요. 📢 게시해야 방문자에게 보여요.'),bt);
+  lnEd.append(el('div',null,'버튼 글자'),mk('t','예: 구매하기 | Buy',60),el('div',null,'링크 (https://…)'),mk('u','https://',500),r,el('div','nt','링크창 위에서 마우스 휠을 굴려도 크기가 바뀌어요. 📢 게시해야 방문자에게 보여요.'),bt);
   lnEd.hidden=false;const w=280,h=lnEd.offsetHeight;lnEd.style.left=Math.max(8,Math.min(innerWidth-w-8,x+10))+'px';lnEd.style.top=Math.max(8,Math.min(innerHeight-h-8,y+10))+'px';setTimeout(()=>{const f=lnEd.querySelector('input');if(f)f.focus();},30);}
 addEventListener('contextmenu',e=>{if(VISITOR||e.target!==cv)return;const h=linkHit(e);if(!h)return;e.preventDefault();e.stopPropagation();lnEdit(h.i,e.clientX,e.clientY);},true);
 addEventListener('pointerdown',e=>{if(!lnEd.hidden&&!lnEd.contains(e.target))lnEd.hidden=true;},true);
@@ -142,7 +142,7 @@ function wtPlat(w){if(w.p==='nv'||w.p==='kk'||w.p==='etc')return w.p;const u=Str
 function stars(r){r=+r||0;return '★'+(Number.isInteger(r)?r:r.toFixed(1));}
 function wtShow(A){if(A&&A.phm)A.phm.visible=false;wtv.innerHTML='';const x=el('button','x','✕');x.title=L('닫기','Close');x.onclick=()=>phoneBack();const ph=el('div','ph'),sc=el('div','sc');ph.append(el('div','isl'),sc);sc.append(el('div','av'),el('h2',null,L('소장각 소장의 추천 웹툰','Sojanggak · webtoon picks')),el('div','sub',L('잠깐 쉬어볼까?','Time for a little break?')));
   if(!WEBTOON.length)sc.append(el('div','em',L('곧 추천 웹툰이 올라와요 📚','Picks coming soon 📚')));
-  for(const w of WEBTOON){const a=el('a','lk'),pf=wtPlat(w);a.classList.add(pf);if(/^https?:\/\//.test(w.u)){a.href=w.u;a.target='_blank';a.rel='noopener';}a.title=pf==='nv'?'NAVER WEBTOON':pf==='kk'?'KAKAO WEBTOON':'';a.append(el('div','t',w.t));const m=el('div','m');if(w.r)m.append(el('span','st',stars(w.r)));if(w.g)m.append(el('span','gn',w.g));if(m.children.length)a.append(m);if(w.c)a.append(el('div','cm','“'+w.c+'”'));sc.append(a);}
+  for(const w of WEBTOON){const a=el('a','lk'),pf=wtPlat(w);a.classList.add(pf);if(/^https?:\/\//.test(w.u)){a.href=w.u;a.target='_blank';a.rel='noopener';}a.title=pf==='nv'?'NAVER WEBTOON':pf==='kk'?'KAKAO WEBTOON':'';a.append(el('div','t',tr(w.t)));const m=el('div','m');if(w.r)m.append(el('span','st',stars(w.r)));if(w.g)m.append(el('span','gn',tr(w.g)));if(m.children.length)a.append(m);if(w.c)a.append(el('div','cm','“'+tr(w.c)+'”'));sc.append(a);}
   wtv.append(ph,x);wtv.hidden=false;wtv.onclick=e=>{if(e.target===wtv)phoneBack();};}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!wtv.hidden)phoneBack();});
 
