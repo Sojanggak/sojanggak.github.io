@@ -156,7 +156,7 @@ body.sdraw #lib,body.sdraw #sel{display:none!important}
 body.visitor #ur{left:12px;right:auto;top:12px;transform:none;padding:4px;gap:4px}body.visitor #ur .b{flex:0 0 auto}
 body.visitor #mus{left:12px;transform:none;top:60px}body.visitor #vbar{top:12px}
 @media (max-width:760px){body.visitor #ur{left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));right:auto}body.visitor #mus{left:8px;right:8px;width:auto;top:calc(52px + env(safe-area-inset-top))}body.visitor #vbar{top:calc(54px + env(safe-area-inset-top));font-size:11px;max-width:calc(100vw - 16px)}}
-</style>
+body:not(.visitor) #ctl{max-height:calc(48% - 12px)}#ctl2,#ctl3{right:12px;top:60px;width:224px;max-height:calc(40% - 18px)}@media (min-width:900px){body:not(.visitor) #ctl2,body:not(.visitor) #ctl3,body:not(.visitor) #lib{width:320px}}@media (max-width:760px){#ctl2,#ctl3{right:6px;width:calc(50% - 9px)}}.owcw{display:flex;gap:6px;align-items:center}.owcw input{width:36px;height:28px;border:0;padding:0;background:none;cursor:pointer}#owcSw{flex:1;display:flex;flex-wrap:wrap;gap:4px}#owcSw button{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.22);cursor:pointer;padding:0}#owcSw button.on{outline:2px solid #2f6fe4;outline-offset:1px}</style>
 <style>#vbar .vt2{display:none}
 @media (max-width:760px){#vbar,body.visitor #vbar{top:calc(8px + env(safe-area-inset-top))!important;left:auto!important;right:calc(8px + env(safe-area-inset-right))!important;transform:none!important;max-width:calc(100vw - 118px)!important;white-space:nowrap;padding:5px 6px 5px 11px!important;font-size:11.5px!important}
 #vbar .vt1{display:none}#vbar .vt2{display:inline}#vbar .b{white-space:nowrap;padding:4px 8px!important}}</style><style>#guide .gi{max-height:100%;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}#guide .gt{flex:none}#guide .gb{overflow:auto;min-height:0;-webkit-overflow-scrolling:touch}#guide .gf{flex:none}
@@ -189,7 +189,7 @@ setTimeout(function(){if(!window.__v192ok&&W&&X.style.display!=='block')W.style.
 <aside id="exP" class="panel adm shut"><button class="ph" data-p="exP">온라인 전시장 <i>펼치기</i></button><div class="pb"><div id="staffP"></div></div></aside>
 
 <section id="ctl" class="panel">
-  <button class="ph" data-p="ctl"><span class="adm-t">보기 · 문 · 배치</span><span class="vis-t">보기 옵션</span> <i>접기</i></button>
+  <button class="ph" data-p="ctl"><span class="adm-t">화면 · 조명 · 시점</span><span class="vis-t">보기 옵션</span> <i>접기</i></button>
   <div class="pb">
     <h4 id="todH">시간</h4>
     <div class="grid" id="todG" style="grid-template-columns:1fr 1fr 1fr"><button class="b" data-tod="day">☀ 낮</button><button class="b" data-tod="night">🌙 밤</button><button class="b" data-tod="now">🕒 지금</button></div>
@@ -203,17 +203,26 @@ setTimeout(function(){if(!window.__v192ok&&W&&X.style.display!=='block')W.style.
       <button class="b" data-view="back">창→현관</button>
       <button class="b" data-view="corr">복도에서 보기</button>
       <button class="b" id="bWalk">걷기 모드</button>
-    </div>
-    <h4 class="vh">문</h4>
-    <div class="grid vh">
-      <button class="b" id="bMain">현관문 열기</button>
-      <button class="b" id="bPart">칸막이 문 열기</button>
+      <button class="b adm" id="bAdmView" title="관리자 화면을 열 때 처음 보이는 시점으로 지금 시점을 저장해요">📌 지금 시점을 시작 시점으로</button><button class="b adm" id="bAdmViewGo" title="저장한 시작 시점으로 이동">📌 시작 시점 보기</button>
     </div>
     <h4 class="vh">조명</h4>
     <div class="grid lgt vh"><label class="mshow"><input type="checkbox" id="lgF" checked> 내실 앞 (창 쪽)</label><label class="mshow"><input type="checkbox" id="lgB" checked> 내실 뒤 (현관 쪽)</label><label class="mshow"><input type="checkbox" id="lgV" checked> 베란다</label></div>
     <h4 class="vh">필름 톤 밝기 <span id="grV"></span></h4>
     <input class="vh" type="range" id="grEx" min="55" max="120" step="1" value="85" aria-label="필름 톤 밝기">
     <div class="grid vh"><label class="mshow"><input type="checkbox" id="grDef" checked> 방문객 기본으로 필름 톤 켜기</label></div>
+    <h4 class="adm">배경 밝기 <span id="bgV">5 / 10</span></h4>
+    <input class="adm" type="range" id="bg" min="0" max="10" step="1" value="5" aria-label="배경 밝기">
+    <div class="adm" id="owcC"><h4>사무실 벽 색</h4><div class="owcw"><input type="color" id="owc" value="#f3f3f0" aria-label="사무실 벽 색"><span id="owcSw"></span><button class="b" id="owcR">기본</button></div><p style="margin:4px 0 0;font-size:11px;color:var(--sub)">전시장 벽과 따로예요 · 배치와 함께 저장돼요</p></div>
+  </div>
+</section>
+<section id="ctl2" class="panel rpan">
+  <button class="ph" data-p="ctl2">문 · 창 · 햇빛 <i>접기</i></button>
+  <div class="pb">
+    <h4 class="vh">문</h4>
+    <div class="grid vh">
+      <button class="b" id="bMain">현관문 열기</button>
+      <button class="b" id="bPart">칸막이 문 열기</button>
+    </div>
     <h4>스크린 내림 <span id="scrV"></span></h4>
     <input type="range" id="scr" min="0" max="220" step="5" value="160" aria-label="스크린 내림 길이">
     <h4>블라인드 내림 <span id="blV"></span></h4>
@@ -224,8 +233,11 @@ setTimeout(function(){if(!window.__v192ok&&W&&X.style.display!=='block')W.style.
     <input type="range" id="sunT" min="5" max="21" step="0.25" value="13" aria-label="햇빛 시간">
     <div class="grid" style="margin-top:5px"><select class="t" id="sunS" aria-label="계절"><option value="now">지금(11월 말)</option><option value="winter">겨울(동지)</option><option value="eq">봄·가을</option><option value="summer">여름(하지)</option></select>
     <select class="t" id="sunD" aria-label="창 방향"><option value="180">창: 남향</option><option value="135">창: 남동향</option><option value="225">창: 남서향</option><option value="90">창: 동향</option><option value="270">창: 서향</option><option value="0">창: 북향</option></select></div>
-    <h4 class="adm">배경 밝기 <span id="bgV">5 / 10</span></h4>
-    <input class="adm" type="range" id="bg" min="0" max="10" step="1" value="5" aria-label="배경 밝기">
+  </div>
+</section>
+<section id="ctl3" class="panel rpan adm">
+  <button class="ph" data-p="ctl3">배치 · 저장 · 게시 <i>접기</i></button>
+  <div class="pb">
     <div class="adm"><h4>시트 관리 · 방문 통계</h4><div class="grid" style="margin-bottom:6px"><button class="b" id="bReview">📍 추천·방명록 검토</button><button class="b" id="bStats">📊 방문 통계</button></div></div><div class="adm"><h4>게시 (방문자 화면)</h4><div id="pubSt" style="font-size:11.5px;color:var(--sub);margin-bottom:5px">게시 상태를 확인하는 중…</div><div class="grid"><button class="b pri" id="bPub2">📢 지금 배치 게시</button><button class="b" id="bVis2">👁 방문자 화면 보기</button><button class="b" id="bPubBack">이전 게시본으로</button><button class="b" id="bPubLoad" title="방문자에게 보이는 게시본을 편집 화면으로 가져와요">게시본 불러오기</button><button class="b" id="bPubHist" title="게시할 때 남긴 기록을 보고 골라 불러오거나 다시 게시해요">🗂 게시 기록</button><button class="b" id="bPubSync" title="지금 게시본을 홈페이지(sojanggak.github.io)에도 보내요">🌐 홈페이지에 반영</button><button class="b" id="bStaffFix" title="가림 구역(렉·싱크대·냉장고·상자 등) 집기를 11월 27일 저장본에서 다시 넣어요">빠진 집기 복구</button><button class="b" id="bPubJson">홈페이지용 layout.json</button></div><h4>중간 기둥 (#153 옆) 치수</h4><div id="pilP"></div>
 <h4>배치</h4>
     <div class="grid">
@@ -254,7 +266,8 @@ setTimeout(function(){if(!window.__v192ok&&W&&X.style.display!=='block')W.style.
       <button class="b" data-ser="rack">렉·선반</button>
     </div>
     <p style="margin:5px 0 0;font-size:11px;color:var(--sub)">프로젝터·스크린·냉장고·싱크대는 그대로 둬요.</p>
-  </div></div>
+    </div>
+  </div>
 </section>
 
 <section id="sel" class="panel" style="display:none">
@@ -1557,8 +1570,11 @@ function build(T,dm,it){const M=MB;
   }else if(T.kind==='dog'){
     // 웨스티: 흰 몸통, 짧은 다리(걸을 때 흔들림), 쫑긋한 귀, 검은 코·눈, 위로 선 꼬리
     const wf=M({color:c,roughness:.95}),bk=M({color:0x1b1b1b,roughness:.4}),sc_=d/.56,legs=[],rig=new THREE.Group(),bd=new THREE.Group();rig.position.set(0,.14*sc_,-.15*sc_);bd.position.set(0,-.14*sc_,.15*sc_);rig.add(bd);g.add(rig);
-    const body=new THREE.Mesh(new THREE.CylinderGeometry(.09*sc_,.095*sc_,.3*sc_,14),wf);body.rotation.x=Math.PI/2;body.position.set(0,.2*sc_,-.02*sc_);body.castShadow=true;bd.add(body);
-    for(const zz of[.13,-.17]){const e=new THREE.Mesh(new THREE.SphereGeometry(.095*sc_,14,10),wf);e.position.set(0,.2*sc_,zz*sc_);e.castShadow=true;bd.add(e);}
+    /* v268: 허리 관절 — 몸통을 앞·뒤 반으로 나누고 뒤쪽(엉덩이·뒷다리·꼬리)을 허리에서 살짝 흔들리게. 모양은 그대로 */
+    const hip=new THREE.Group();hip.position.set(0,.2*sc_,-.02*sc_);bd.add(hip);
+    {const b1=new THREE.Mesh(new THREE.CylinderGeometry(.0925*sc_,.095*sc_,.15*sc_,14),wf);b1.rotation.x=Math.PI/2;b1.position.set(0,.2*sc_,.055*sc_);b1.castShadow=true;bd.add(b1);
+     const b2=new THREE.Mesh(new THREE.CylinderGeometry(.09*sc_,.0925*sc_,.15*sc_,14),wf);b2.rotation.x=Math.PI/2;b2.position.set(0,0,-.075*sc_);b2.castShadow=true;hip.add(b2);}
+    {const e=new THREE.Mesh(new THREE.SphereGeometry(.095*sc_,14,10),wf);e.position.set(0,.2*sc_,.13*sc_);e.castShadow=true;bd.add(e);const e2=new THREE.Mesh(new THREE.SphereGeometry(.095*sc_,14,10),wf);e2.position.set(0,0,-.15*sc_);e2.castShadow=true;hip.add(e2);}
     const hd=new THREE.Group();hd.position.set(0,.3*sc_,.2*sc_);bd.add(hd);
     const sk=new THREE.Mesh(new THREE.SphereGeometry(.085*sc_,16,12),wf);sk.scale.set(1.05,1,1);hd.add(sk);
     const mz=new THREE.Mesh(new THREE.SphereGeometry(.05*sc_,12,10),wf);mz.scale.set(1,.85,1.2);mz.position.set(0,-.025*sc_,.075*sc_);hd.add(mz);
@@ -1566,10 +1582,12 @@ function build(T,dm,it){const M=MB;
     for(const sx of[-1,1]){const ey=new THREE.Mesh(new THREE.SphereGeometry(.011*sc_,8,6),bk);ey.position.set(sx*.034*sc_,.018*sc_,.07*sc_);hd.add(ey);
       const ear=new THREE.Mesh(new THREE.ConeGeometry(.026*sc_,.07*sc_,8),wf);ear.position.set(sx*.045*sc_,.085*sc_,-.005*sc_);ear.rotation.z=-sx*.25;hd.add(ear);}
     for(let i=0;i<8;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.03*sc_,8,6),wf);const a=i/8*Math.PI*2;f.position.set(Math.cos(a)*.075*sc_,Math.sin(a)*.06*sc_-.01*sc_,.01*sc_);hd.add(f);}
-    for(const[lx,lz]of[[-.055,.13],[.055,.13],[-.055,-.15],[.055,-.15]]){const lg=new THREE.Group();lg.position.set(lx*sc_,.14*sc_,lz*sc_);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.025*sc_,.022*sc_,.13*sc_,10),wf);leg.position.y=-.065*sc_;leg.castShadow=true;lg.add(leg);
-      const pw=new THREE.Mesh(new THREE.SphereGeometry(.027*sc_,8,6),wf);pw.scale.set(1,.6,1.3);pw.position.set(0,-.13*sc_,.01*sc_);lg.add(pw);bd.add(lg);legs.push(lg);}
-    const tl=new THREE.Group();tl.position.set(0,.25*sc_,-.25*sc_);const tc=new THREE.Mesh(new THREE.ConeGeometry(.022*sc_,.11*sc_,8),wf);tc.position.y=.05*sc_;tc.rotation.x=-.35;tl.add(tc);bd.add(tl);
-    g.userData.dog={legs,tail:tl,head:hd,rig,sc:sc_};
+    const knees=[];for(const[lx,lz]of[[-.055,.13],[.055,.13],[-.055,-.15],[.055,-.15]]){const rear=lz<0,lg=new THREE.Group();lg.position.set(lx*sc_,rear?-.06*sc_:.14*sc_,rear?(lz+.02)*sc_:lz*sc_);
+      /* v268: 다리 관절 — 윗다리와 아랫다리로 나누고 무릎(앞다리 손목·뒷다리 발목)에서 접힘 */const up=new THREE.Mesh(new THREE.CylinderGeometry(.025*sc_,.0235*sc_,.066*sc_,10),wf);up.position.y=-.033*sc_;up.castShadow=true;lg.add(up);
+      const kn=new THREE.Group();kn.position.y=-.065*sc_;lg.add(kn);const lo=new THREE.Mesh(new THREE.CylinderGeometry(.0235*sc_,.022*sc_,.066*sc_,10),wf);lo.position.y=-.032*sc_;lo.castShadow=true;kn.add(lo);
+      const pw=new THREE.Mesh(new THREE.SphereGeometry(.027*sc_,8,6),wf);pw.scale.set(1,.6,1.3);pw.position.set(0,-.065*sc_,.01*sc_);kn.add(pw);(rear?hip:bd).add(lg);legs.push(lg);knees.push(kn);}
+    const tl=new THREE.Group();tl.position.set(0,.05*sc_,-.23*sc_);const tc=new THREE.Mesh(new THREE.ConeGeometry(.022*sc_,.11*sc_,8),wf);tc.position.y=.05*sc_;tc.rotation.x=-.35;tl.add(tc);hip.add(tl);
+    g.userData.dog={legs,knees,hip,tail:tl,head:hd,rig,sc:sc_};
   }else if(T.kind==='person'){
     /* 사람 모형: 관절 위치는 자세별 계산 그대로, 몸 윤곽·옷·피부·머리카락을 단순하게 (앞 = +z) */
     const P=personGeo(it||{type:Object.keys(types).find(k=>types[k]===T)}),Hh=P.H,s_=P.s,pose=(it&&it.pose)||'stand',tyK=it?it.type:Object.keys(types).find(k=>types[k]===T);
@@ -1950,7 +1968,7 @@ function freeSpot(dm,rot,nearX,nearZ,kind){let best=null,bd=1e9;const ex=new Set
 // 되돌리기 / 저장
 const undo=[];const r3=v=>+(+v).toFixed(3);
 let memos=[],memoSeq=1,memoShow=false,memoMode=false,memoFlash=null,preview=null,sampleFn=null,tmpRect=null,bubbles=[];const memoG=new THREE.Group();memoG.visible=false;scene.add(memoG);
-const snap=()=>JSON.stringify({v:2,geo:GEO,types,items:items.map(it=>{const o={type:it.type,x:r3(it.x),z:r3(it.z),rot:it.rot,y:r3(it.y||0)};for(const k of['w','d','h'])if(it[k])o[k]=r3(it[k]);if(it.perf)o.perf=1;if(it.open)o.open=1;if(it.n>1)o.n=it.n;if(it.noL)o.noL=1;if(it.pipe)o.pipe=1;if(it.fillL)o.fillL=1;if(it.fillR)o.fillR=1;if(it.lum&&it.lum!==1)o.lum=it.lum;if(it.lbl)o.lbl=it.lbl;if(it.url)o.url=it.url;if(it.cam)o.cam=it.cam;if(it.src)o.src=it.src;if(it.ttl)o.ttl=it.ttl;if(it.cap)o.cap=it.cap;if(it.fc)o.fc=it.fc;if(it.pd!=null)o.pd=it.pd;if(it.folded)o.folded=1;if(it.lv!=null)o.lv=it.lv;if(it.sgr)o.sgr=it.sgr;if(it.sg)o.sg=Object.assign({},it.sg);if(it.sgs)o.sgs=JSON.parse(JSON.stringify(it.sgs));if(it.bl)o.bl=Object.assign({},it.bl);if(it.bz)o.bz=Object.assign({},it.bz);if(it.bsz)o.bsz=JSON.parse(JSON.stringify(it.bsz));if(it.cfg)o.cfg=JSON.parse(JSON.stringify(it.cfg));if(it.cb)o.cb=JSON.parse(JSON.stringify(it.cb));if(it.bth)o.bth=Object.assign({},it.bth);if(it.sc)o.sc=it.sc;if(it.ct!=null)o.ct=it.ct;if(it.mh!=null)o.mh=r3(it.mh);if(it.grp)o.grp=it.grp;if(it.full)o.full=1;if(it.uid)o.uid=it.uid;if(it.col)o.col=it.col;if(it.pose)o.pose=it.pose;if(it.roam===false)o.roam=0;if(it.sh!=null)o.sh=r3(it.sh);if(it.noR)o.noR=1;if(it.fs)o.fs=it.fs;if(it.stand)o.stand=1;if(it.fold)o.fold=it.fold;if(it.noDr)o.noDr=1;if(it.noDrJ&&it.noDrJ.length)o.noDrJ=it.noDrJ.slice();if(it.drDoor&&it.drDoor.length)o.drDoor=it.drDoor.slice();if(it.noDrK&&it.noDrK.length)o.noDrK=it.noDrK.slice();if(Array.isArray(it.coats))o.coats=it.coats.slice();if(it.cbTilt&&it.cbTilt.length)o.cbTilt=it.cbTilt.slice();if(it.spread&&it.spread!==1)o.spread=it.spread;if(it.rowAl&&Object.keys(it.rowAl).length)o.rowAl={...it.rowAl};if(it.drDoorK&&it.drDoorK.length)o.drDoorK=it.drDoorK.slice();if(it.shD)o.shD=it.shD;if(Array.isArray(it.stat)&&it.stat.length)o.stat=it.stat.slice();if(Array.isArray(it.cities))o.cities=it.cities.map(c=>({n:c.n,...(c.e?{e:c.e}:{}),...(c.w?{w:c.w}:{}),...(c.we?{we:c.we}:{}),lo:Math.round(c.lo*100)/100,la:Math.round(c.la*100)/100}));if(it.bkc&&typeof it.bkc==='object')o.bkc={...it.bkc};return o;}),memos:memos.map(m=>({x0:r3(m.x0),z0:r3(m.z0),x1:r3(m.x1),z1:r3(m.z1),text:m.text,src:m.src,...(m.last?{last:m.last}:{})})),...(Math.abs(PZ-PILLAR0.z)+Math.abs(PW-PILLAR0.w)+Math.abs(PD-PILLAR0.d)>1e-4?{pillar:{z:r3(PZ),w:r3(PW),d:r3(PD)}}:{}),bubSc:BUBSC,staff:STAFF&&STAFF.length?STAFF.map(P=>P.map(p=>[r3(p[0]),r3(p[1])])):null,...(PDF_URL!==PDF_DEF?{pdf:PDF_URL}:{}),...(NEXTB.t||NEXTB.ko||NEXTB.en||NEXTB.img||(NEXTB.f&&NEXTB.f.length)?{next:{...NEXTB}}:{}),...exSnap(),...(OPENP?{openSign:{x:r3(OPENP.x),z:r3(OPENP.z),y:r3(OPENP.y),r:OPENP.r||0,...(OPENP.sc?{sc:OPENP.sc}:{}),...(OPENP.cam?{cam:OPENP.cam}:{})}}:{}),...(YTL.length?{yt:YTL.map(x=>({...x}))}:{}),exh:exhSnapO()});
+const snap=()=>JSON.stringify({v:2,geo:GEO,types,items:items.map(it=>{const o={type:it.type,x:r3(it.x),z:r3(it.z),rot:it.rot,y:r3(it.y||0)};for(const k of['w','d','h'])if(it[k])o[k]=r3(it[k]);if(it.perf)o.perf=1;if(it.open)o.open=1;if(it.n>1)o.n=it.n;if(it.noL)o.noL=1;if(it.pipe)o.pipe=1;if(it.fillL)o.fillL=1;if(it.fillR)o.fillR=1;if(it.lum&&it.lum!==1)o.lum=it.lum;if(it.lbl)o.lbl=it.lbl;if(it.url)o.url=it.url;if(it.cam)o.cam=it.cam;if(it.src)o.src=it.src;if(it.ttl)o.ttl=it.ttl;if(it.cap)o.cap=it.cap;if(it.fc)o.fc=it.fc;if(it.pd!=null)o.pd=it.pd;if(it.folded)o.folded=1;if(it.lv!=null)o.lv=it.lv;if(it.sgr)o.sgr=it.sgr;if(it.sg)o.sg=Object.assign({},it.sg);if(it.sgs)o.sgs=JSON.parse(JSON.stringify(it.sgs));if(it.bl)o.bl=Object.assign({},it.bl);if(it.bz)o.bz=Object.assign({},it.bz);if(it.bsz)o.bsz=JSON.parse(JSON.stringify(it.bsz));if(it.cfg)o.cfg=JSON.parse(JSON.stringify(it.cfg));if(it.cb)o.cb=JSON.parse(JSON.stringify(it.cb));if(it.bth)o.bth=Object.assign({},it.bth);if(it.sc)o.sc=it.sc;if(it.ct!=null)o.ct=it.ct;if(it.mh!=null)o.mh=r3(it.mh);if(it.grp)o.grp=it.grp;if(it.full)o.full=1;if(it.uid)o.uid=it.uid;if(it.col)o.col=it.col;if(it.pose)o.pose=it.pose;if(it.roam===false)o.roam=0;if(it.sh!=null)o.sh=r3(it.sh);if(it.noR)o.noR=1;if(it.fs)o.fs=it.fs;if(it.stand)o.stand=1;if(it.fold)o.fold=it.fold;if(it.noDr)o.noDr=1;if(it.noDrJ&&it.noDrJ.length)o.noDrJ=it.noDrJ.slice();if(it.drDoor&&it.drDoor.length)o.drDoor=it.drDoor.slice();if(it.noDrK&&it.noDrK.length)o.noDrK=it.noDrK.slice();if(Array.isArray(it.coats))o.coats=it.coats.slice();if(it.cbTilt&&it.cbTilt.length)o.cbTilt=it.cbTilt.slice();if(it.spread&&it.spread!==1)o.spread=it.spread;if(it.rowAl&&Object.keys(it.rowAl).length)o.rowAl={...it.rowAl};if(it.drDoorK&&it.drDoorK.length)o.drDoorK=it.drDoorK.slice();if(it.shD)o.shD=it.shD;if(Array.isArray(it.stat)&&it.stat.length)o.stat=it.stat.slice();if(Array.isArray(it.cities))o.cities=it.cities.map(c=>({n:c.n,...(c.e?{e:c.e}:{}),...(c.w?{w:c.w}:{}),...(c.we?{we:c.we}:{}),lo:Math.round(c.lo*100)/100,la:Math.round(c.la*100)/100}));if(it.bkc&&typeof it.bkc==='object')o.bkc={...it.bkc};return o;}),memos:memos.map(m=>({x0:r3(m.x0),z0:r3(m.z0),x1:r3(m.x1),z1:r3(m.z1),text:m.text,src:m.src,...(m.last?{last:m.last}:{})})),...(Math.abs(PZ-PILLAR0.z)+Math.abs(PW-PILLAR0.w)+Math.abs(PD-PILLAR0.d)>1e-4?{pillar:{z:r3(PZ),w:r3(PW),d:r3(PD)}}:{}),bubSc:BUBSC,staff:STAFF&&STAFF.length?STAFF.map(P=>P.map(p=>[r3(p[0]),r3(p[1])])):null,...(PDF_URL!==PDF_DEF?{pdf:PDF_URL}:{}),...(NEXTB.t||NEXTB.ko||NEXTB.en||NEXTB.img||(NEXTB.f&&NEXTB.f.length)?{next:{...NEXTB}}:{}),...exSnap(),...(OPENP?{openSign:{x:r3(OPENP.x),z:r3(OPENP.z),y:r3(OPENP.y),r:OPENP.r||0,...(OPENP.sc?{sc:OPENP.sc}:{}),...(OPENP.cam?{cam:OPENP.cam}:{})}}:{}),...(YTL.length?{yt:YTL.map(x=>({...x}))}:{}),...(OWC?{owc:OWC}:{}),exh:exhSnapO()});
 const redo=[];
 function pushUndo(s){undo.push(s||snap());if(undo.length>60)undo.shift();redo.length=0;updUR();}
 function updUR(){$('bUndo').disabled=!undo.length;$('bRedo').disabled=!redo.length;}
@@ -1962,7 +1980,7 @@ function load(json){const o=typeof json==='string'?JSON.parse(json):json;if(!o||
   PDF_URL=typeof o.pdf==='string'&&o.pdf.length<600?o.pdf:PDF_DEF;{const n=o.next&&typeof o.next==='object'?o.next:{},f=(v,m)=>typeof v==='string'?v.slice(0,m):'';NEXTB={t:f(n.t,80),ko:f(n.ko,1200),en:f(n.en,1200),img:f(n.img,500),f:Array.isArray(n.f)?n.f.slice(0,24).map(x=>{const o={n:f(x&&x.n,60),d:f(x&&x.d,1200)};const a_=f(x&&x.a,80);if(a_)o.a=a_;if(x&&['new','soon','wip'].includes(x.s))o.s=x.s;if(x&&x.k==='memo')o.k='memo';if(x&&(x.bz==='book'||x.bz==='zine'))o.bz=x.bz;return o;}).filter(x=>x.n):[]};}YTL=Array.isArray(o.yt)?o.yt.slice(0,40).map(x=>({u:String(x&&x.u||'').slice(0,300),t:String(x&&x.t||'').slice(0,120),c:String(x&&x.c||'').slice(0,300),...(x&&x.te?{te:String(x.te).slice(0,120)}:{}),...(x&&x.ce?{ce:String(x.ce).slice(0,300)}:{})})).filter(x=>ytId(x.u)):[];exParse(o);OPENP=o.openSign&&isFinite(o.openSign.x)&&isFinite(o.openSign.z)?{x:+o.openSign.x,z:+o.openSign.z,y:isFinite(o.openSign.y)?+o.openSign.y:2.32,r:+o.openSign.r||0,...((v=>isFinite(v)&&v>=.1&&v<1)(+o.openSign.sc)?{sc:Math.round(+o.openSign.sc*10)/10}:{}),...(o.openSign.cam&&Array.isArray(o.openSign.cam.p)&&Array.isArray(o.openSign.cam.t)?{cam:o.openSign.cam}:{})}:null;
   if(o.bubSc&&typeof o.bubSc==='object')BUBSC={feed:(v=>isFinite(v)&&v>=.1&&v<1)(+o.bubSc.feed)?+o.bubSc.feed:1,mus:(v=>isFinite(v)&&v>=.1&&v<1)(+o.bubSc.mus)?+o.bubSc.mus:1};
   {const pl=o.pillar;if(pl&&isFinite(pl.z)&&isFinite(pl.w)&&isFinite(pl.d))setPillar(+pl.z,+pl.w,+pl.d);else setPillar(PILLAR0.z,PILLAR0.w,PILLAR0.d);}
-  {const R=Array.isArray(o.staff)?staffNorm(o.staff):[];STAFF=R.length?R:STAFF_DEF.map(P=>P.map(p=>p.slice()));}exhParse(o.exh);EXH.door=false;EXH.door2=false;setTimeout(()=>{try{openStartCam();}catch(_){}},0);
+  {const R=Array.isArray(o.staff)?staffNorm(o.staff):[];STAFF=R.length?R:STAFF_DEF.map(P=>P.map(p=>p.slice()));}exhParse(o.exh);EXH.door=false;EXH.door2=false;window.__owcP=o.owc;try{setOWC(o.owc);}catch(_){}setTimeout(()=>{try{openStartCam();}catch(_){}},0);
   /* v260: 시스템000 잡지칸의 오른쪽 앞칸(f1)에도 왼쪽(f0)과 같은 높이·개수의 선반을 (책은 비운 채로) */
   for(const r of o.items)if(r&&r.type==='sys000m'&&r.cfg&&r.cfg.f0&&Array.isArray(r.cfg.f0.L)&&!r.cfg.f1){r.cfg.f1={L:r.cfg.f0.L.map(e=>[e[0],e[1],[]])};if(Array.isArray(r.drDoorK)&&r.drDoorK.includes('f0')&&!r.drDoorK.includes('f1'))r.drDoorK=[...r.drDoorK,'f1'].sort();
     /* 예전 평선반 위에 따로 올려 두었던 채움용 책 묶음(books40)은 이제 떠 있게 되므로 치움 */const a=(+r.rot||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);o.items=o.items.filter(q=>{if(!q||q.type!=='books40'||!(+q.y>.5))return true;const dx=q.x-r.x,dz=q.z-r.z,lx=dx*ca-dz*sa,lz=dx*sa+dz*ca;return!(lz>0&&lz<.5&&lx>.02&&lx<.86);});}
@@ -2571,7 +2589,10 @@ function bubTick(dt){for(const b of dBubs){b.t+=dt;const g=objs.get(b.it.id),sc=
 const nearOf=(it,kind)=>{let b=null,bd=1e9;for(const j of items){if(types[j.type].kind!==kind||isStoreX(j.x))continue;const d=Math.hypot(j.x-it.x,j.z-it.z);if(d<bd){bd=d;b=j;}}return b;};
 const fwd=(j,off)=>{const a=j.rot*Math.PI/180;return[j.x+Math.sin(a)*off,j.z+Math.cos(a)*off];};
 // 벽·가구 판정 없이 곧장 걸어감(집 안으로 드나들 때). 도착하면 true
-function dogStraight(it,g,st,tx,tz,dt,sp){const dx=tx-it.x,dz=tz-it.z,L=Math.hypot(dx,dz);if(L<.02)return true;const k=Math.min(L,sp*dt)/L;it.x+=dx*k;it.z+=dz*k;g.position.set(it.x,0,it.z);st.moving=true;return false;}
+function dogStraight(it,g,st,tx,tz,dt,sp){const dx=tx-it.x,dz=tz-it.z,L=Math.hypot(dx,dz);if(L<.02)return true;
+  /* v268: 옆걸음·대각선 걸음 없이 — 먼저 그쪽으로 몸을 돌리고, 머리가 향한 방향으로만 걸음 */if(L<.05){const k=Math.min(L,sp*dt)/L;it.x+=dx*k;it.z+=dz*k;g.position.set(it.x,0,it.z);return false;}
+  const want=Math.atan2(dx,dz)*180/Math.PI,dr=((want-it.rot)%360+540)%360-180;it.rot+=Math.max(-260*dt,Math.min(260*dt,dr));g.rotation.y=it.rot*Math.PI/180;st.moving=true;if(Math.abs(dr)>30)return false;
+  const a=it.rot*Math.PI/180,step=Math.min(L,sp*dt*(Math.abs(dr)>12?.5:1));it.x+=Math.sin(a)*step;it.z+=Math.cos(a)*step;g.position.set(it.x,0,it.z);return false;}
 // 명령(버튼) 또는 스스로 고른 행동 시작
 /* 집 안에서 도는 동안: 집 옆벽·뒷벽 밖으로 나온 부분을 잘라서 보이지 않게 (재질은 복제해서 다른 물건에 영향 없음) */
 function dogClip(it,g,Hs){const on=!!Hs;if(on===!!g.userData.clipOn&&(!on||g.userData.clipH===Hs))return;g.userData.clipOn=on;g.userData.clipH=Hs;renderer.localClippingEnabled=true;let planes=null;
@@ -2630,6 +2651,8 @@ function dogTick(dt,now){bubTick(dt);
     const T=DPOSE[pose],c=st.cur,k=Math.min(1,dt*6);for(const key in T)c[key]+=(T[key]-c[key])*k;
     st.walk=st.moving?st.walk+dt*legSpd:st.walk*.85;const sw=st.moving?Math.sin(st.walk)*legAmp:0;
     if(D&&D.rig){D.rig.rotation.x=c.rx;D.rig.position.y=.14*D.sc-c.dy*D.sc+hop;D.legs.forEach((l,i)=>{const front=i<2;l.rotation.x=(front?c.fl:c.rl)+(i===0||i===3?sw:-sw);l.scale.y=front?c.fs:1;});
+      /* v268: 무릎은 다리를 앞으로 들 때 접히고(앞다리는 뒤로, 뒷다리는 앞으로), 허리는 걸음에 맞춰 살짝 좌우로 */if(D.knees){const mv=st.moving?1:0;D.knees.forEach((k_,i)=>{const front=i<2,ph=st.walk+((i===0||i===3)?0:Math.PI),lift=Math.max(0,Math.cos(ph))*mv*Math.min(1,legAmp/.6);k_.rotation.x=front?lift*.75:-lift*.6;});}
+      if(D.hip){const mv=st.moving?Math.min(1,legAmp/.6):0;D.hip.rotation.y+=((Math.sin(st.walk)*.09*mv)-D.hip.rotation.y)*Math.min(1,dt*10);D.hip.rotation.z+=((Math.cos(st.walk)*.035*mv)-D.hip.rotation.z)*Math.min(1,dt*10);}
       D.tail.rotation.z=Math.sin(now/(90/c.tw))*.45;D.head.rotation.x=c.hx+(pose==='eat'?(st.bob||0):0);D.head.rotation.y=(!st.moving&&pose==='stand')?Math.sin(now/900)*.4:pose==='pet'?Math.sin(now/300)*.15:0;
       g.rotation.y=it.rot*Math.PI/180+spin;}}
   if(dogHand&&!handUsed)dogHand.visible=false;}
@@ -2674,6 +2697,7 @@ const doorMeshes=[];scene.traverse(o=>{if(o.isMesh&&o.userData.door)doorMeshes.p
 // ---------------- 시점 ----------------
 let walk=false,yaw=0,pitch=0;const keys={};
 let baseFov=null;
+/* v268: 관리자 시작 시점 저장·불러오기(이 브라우저) */function admViewApply(){let v=null;try{v=JSON.parse(localStorage.getItem('sj-admview')||'null');}catch(_){}if(!v||!Array.isArray(v.p))return false;if(walk)setWalk(false);corrMode=false;if(baseFov!=null){camera.fov=baseFov;camera.updateProjectionMatrix();}camera.position.set(...v.p);controls.target.set(...v.t);controls.update();return true;}
 function setView(v){if(walk)setWalk(false);const t=Math.tan(10*Math.PI/180);corrMode=v==='corr';if(baseFov==null)baseFov=camera.fov;camera.fov=corrMode?82:baseFov;camera.updateProjectionMatrix();
   if(v==='corr'){camera.position.set(W/2,1.6,CZ1-.3);controls.target.set(W/2,1.62,TL-.5);controls.update();return;}
   if(v==='default'){camera.position.set(W/2,1.8,TL+2);controls.target.set(W/2,1.8-t*8,TL+2-8);}
@@ -2688,6 +2712,8 @@ function setWalk(on,quiet){if(on)WALKPREF=true;if(!on&&pov){const g=objs.get(pov
   else{controls.target.copy(camera.position).addScaledVector(d,2);controls.update();}}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $('bWalk').onclick=()=>{setWalk(!walk);WALKPREF=walk;};
+$('bAdmView').onclick=()=>{if(walk){toast('걷기 모드를 끝낸 뒤 저장해 주세요');return;}const r=v=>Math.round(v*1000)/1000;try{localStorage.setItem('sj-admview',JSON.stringify({p:camera.position.toArray().map(r),t:controls.target.toArray().map(r)}));toast('지금 시점을 관리자 시작 시점으로 저장했어요');}catch(_){toast('저장하지 못했어요');}};
+$('bAdmViewGo').onclick=()=>{if(!admViewApply())toast('저장한 시작 시점이 없어요');};
 function setDrop(cm){scrDrop=cm;for(const it of items)if(types[it.type].kind==='screen')rebuild(it);
   const sc=items.find(i=>types[i.type].kind==='screen');$('scrV').textContent=cm<=0?'올림':`${cm} cm`+(sc?` · 아래 끝 바닥에서 ${Math.round(((sc.y||0)-cm/100-.035)*100)} cm`:'');}
 // ---------------- 시간대별 햇빛: 해 위치(그림자 방향)·빛 색 온도·하늘색 ----------------
@@ -2737,7 +2763,7 @@ const DRAG=Object.freeze({LOOK_X:1,LOOK_Y:-1,PAN_X:-1,PAN_Y:1}); /* v222: 왼쪽
 const PAN_SX=DRAG.PAN_X,PAN_SY=DRAG.PAN_Y;
 const _osph=new THREE.Spherical(),_ooff=new THREE.Vector3();
 function orbitBy(dx,dy){/* 왼쪽 버튼 둘러보기 회전 (OrbitControls 왼쪽 버튼 대신 직접) */const h=cv.clientHeight||innerHeight,k=2*Math.PI/h*(controls.rotateSpeed||1);
-  if(true){/* v230: 어떤 상황에서도 시점을 돌리면 내 자리는 그대로, 고개만 돌림 */if(SEAT.on)controls.maxPolarAngle=Math.PI*.96;_ooff.copy(controls.target).sub(camera.position);const L0=Math.max(.12,_ooff.length());_osph.setFromVector3(_ooff);_osph.theta+=DRAG.LOOK_X*dx*k;_osph.phi+=DRAG.LOOK_Y*dy*k;_osph.phi=Math.max(.2,Math.min(Math.PI-.25,_osph.phi));_osph.radius=L0;_ooff.setFromSpherical(_osph);controls.target.copy(camera.position).add(_ooff);camera.lookAt(controls.target);return;}
+  if(true){/* v230: 어떤 상황에서도 시점을 돌리면 내 자리는 그대로, 고개만 돌림 */if(SEAT.on)controls.maxPolarAngle=Math.PI*.96;_ooff.copy(controls.target).sub(camera.position);const L0=Math.max(.12,_ooff.length());_osph.setFromVector3(_ooff);_osph.theta+=DRAG.LOOK_X*dx*k;_osph.phi+=DRAG.LOOK_Y*dy*k;_osph.phi=Math.max(.2,Math.min(Math.PI-.06,_osph.phi));_osph.radius=L0;_ooff.setFromSpherical(_osph);/* v268: 아래를 볼 때 바라보는 점이 바닥 밑으로 내려가 잘려 화면이 떨리던 문제 — 점을 시선 방향 그대로 바닥 위까지만 당김 */if(_ooff.y<0&&camera.position.y+_ooff.y<.001){const k=Math.max(.001,camera.position.y-.001)/(-_ooff.y);if(k<1)_ooff.multiplyScalar(Math.max(k,.12/L0));}controls.target.copy(camera.position).add(_ooff);camera.lookAt(controls.target);return;}
   _ooff.copy(camera.position).sub(controls.target);_osph.setFromVector3(_ooff);_osph.theta-=DRAG.LOOK_X*dx*k;_osph.phi-=DRAG.LOOK_Y*dy*k;
   _osph.phi=Math.max(.02,Math.min(controls.maxPolarAngle,_osph.phi));_osph.makeSafe();_ooff.setFromSpherical(_osph);camera.position.copy(controls.target).add(_ooff);camera.lookAt(controls.target);}
 function dragLook(dx,dy){/* 걷기 시선 — 관리자 둘러보기(orbitBy)와 화면이 같은 쪽으로 움직이게 맞춤(v221 측정: 오른쪽으로 끌면 장면이 왼쪽, 아래로 끌면 장면이 위로) */yaw+=DRAG.LOOK_X*dx*.004;pitch=Math.max(-1.2,Math.min(1.2,pitch-DRAG.LOOK_Y*dy*.004));}
@@ -2887,8 +2913,10 @@ $('bLock').onclick=()=>{setLock(!locked);toast(locked?'배치를 잠갔어요 ·
 document.querySelectorAll('.ph[data-p]').forEach(b=>b.onclick=()=>{const p=b.parentElement;p.classList.toggle('shut');b.querySelector('i').textContent=p.classList.contains('shut')?'펼치기':'접기';});
 /* v267: '온라인 전시장' 창은 가구 창 바로 아래에 붙음 */function placeExP(){const e=$('exP'),l=$('lib');if(!e||!l)return;const r=l.getBoundingClientRect();e.style.top=Math.round(r.bottom+8)+'px';e.style.maxHeight='calc(100% - '+Math.round(r.bottom+20)+'px)';e.style.left=Math.round(r.left)+'px';e.style.width=Math.round(r.width)+'px';}
 try{new ResizeObserver(placeExP).observe($('lib'));}catch(_){}addEventListener('resize',placeExP);setTimeout(placeExP,0);
+ /* v268: 오른쪽 창 셋 — 위에서부터 차례로 붙음. 방문자 화면에서는 '문 · 창 · 햇빛'을 '보기 옵션' 한 창으로 합침 */function placeCtl(){let prev=$('ctl');if(!prev)return;const r0=prev.getBoundingClientRect();for(const id of['ctl2','ctl3']){const e=$(id);if(!e)continue;if(getComputedStyle(e).display==='none')continue;const r=prev.getBoundingClientRect();const t=Math.round(r.bottom+8);e.style.top=t+'px';e.style.width=Math.round(r0.width)+'px';e.style.right=Math.round(innerWidth-r0.right)+'px';e.style.maxHeight=id==='ctl2'?'min(calc(100% - '+(t+14)+'px), 36vh)':'calc(100% - '+(t+14)+'px)';prev=e;}} function ctlMerge(){const v=document.body.classList.contains('visitor');const pb1=$('ctl').querySelector('.pb'),pb2=$('ctl2').querySelector('.pb');if(v){for(const c of[...pb2.children]){c.dataset.c2=1;pb1.appendChild(c);}$('ctl2').style.display='none';}else{for(const c of[...pb1.querySelectorAll(':scope>[data-c2]')])pb2.appendChild(c);$('ctl2').style.display='';}placeCtl();} try{const ro=new ResizeObserver(placeCtl);for(const id of['ctl','ctl2','ctl3'])ro.observe($(id));new MutationObserver(ctlMerge).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(_){}addEventListener('resize',placeCtl);setTimeout(ctlMerge,0);
+ /* v268: 사무실 벽 색 (전시장 벽과 따로, 배치와 함께 저장) */var OWC=null;var OWC_SW=['#f3f3f0','#f4efe4','#e9e6df','#dfe3dc','#dde4ea','#efe2dc','#e3e3e3'];function setOWC(c){const OWC_DEF='#f3f3f0';OWC=typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)&&c.toLowerCase()!==OWC_DEF?c.toLowerCase():null;try{wallMat.color.set(OWC||OWC_DEF);}catch(_){}try{$('owc').value=OWC||OWC_DEF;for(const b of $('owcSw').children)b.classList.toggle('on',b.dataset.c===(OWC||OWC_DEF));}catch(_){}} {const sw=$('owcSw');if(sw)for(const c of OWC_SW){const b=document.createElement('button');b.type='button';b.dataset.c=c;b.style.background=c;b.title=c;b.onclick=()=>{pushUndo();setOWC(c);changed();};sw.appendChild(b);} const inp=$('owc');if(inp){let t0=0;inp.oninput=()=>{if(Date.now()-t0>1500)pushUndo();t0=Date.now();setOWC(inp.value);changed();};} const rb=$('owcR');if(rb)rb.onclick=()=>{pushUndo();setOWC(null);changed();};if(OWC_SW)setOWC(window.__owcP||null);}
 $('bStore').onclick=()=>{setStore(!STOREON);toast(STOREON?'보관 공간을 펼쳤어요 · 보관된 가구를 불러왔어요':'보관 공간을 접었어요 · 보관된 가구는 불러오지 않아요');};
-{for(const id of['lib','ctl']){$(id).classList.add('shut');$(id).querySelector('i').textContent='펼치기';}}
+{for(const id of['lib','ctl','ctl2','ctl3']){$(id).classList.add('shut');$(id).querySelector('i').textContent='펼치기';}}
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
 
 /* ---------- v224 지도 보드: 소장각의 책이 바라보는 곳 ---------- */
@@ -3681,7 +3709,7 @@ function tick0(now){
     yaw+=((keys.arrowleft?1:0)-(keys.arrowright?1:0))*dt*1.8;
     if(sp&&(f||r)){const L=Math.hypot(f,r),dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)/L*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)/L*sp,p0=camera.position;walkTry(p0.x+dx,p0.z+dz)||walkTry(p0.x+dx,p0.z)||walkTry(p0.x,p0.z+dz);walkBob+=dt*(keys.shift?13:9);}
     camera.position.y=pov?pov.y:(CAMHOLD?camera.position.y:Math.abs(camera.position.y-1.6)>.04?camera.position.y+(1.6-camera.position.y)*Math.min(1,dt*5):1.6+Math.sin(walkBob)*.012);camera.rotation.set(pitch,yaw,0,'YXZ');}
-  else{controls.update();if(controls.target.y<0)controls.target.y=0;if(camera.position.y<.05)camera.position.y=.05;}
+  else{controls.update();if(controls.target.y<0){/* v268: 시선 방향을 바꾸지 않고 바닥 위로 */const d_=controls.target.clone().sub(camera.position);if(d_.y<-1e-4){const k=(camera.position.y-.001)/(-d_.y);if(k>0&&k<1)controls.target.copy(camera.position).addScaledVector(d_,k);else controls.target.y=0;}else controls.target.y=0;}if(camera.position.y<.05)camera.position.y=.05;}
   const p=camera.position;sky.visible=p.x>-1.5&&p.x<W+1.5&&p.z>-2&&p.z<TL+4&&p.y<H+.3; // 창밖 풍경은 건물 안(또는 바로 앞)에서 볼 때만
   leftG.visible=p.x>-.02;rightG.visible=p.x<W+.02;backG.visible=corrMode||p.z<TL+.02;corrHide.visible=corrMode||(p.z<TL+.02&&p.y<H+.01)||(p.z>CZ0&&p.z<CZ1&&p.y<CH&&p.x>CX0&&p.x<CX1&&corrMode);
   if(hiList.length){const k=.5+.25*Math.sin(now/260);for(const hg of hiList)hg.traverse(o=>{if(o.isMesh&&o.userData.m0)o.material.emissiveIntensity=k;});selHelper.material.opacity=.6+.4*Math.sin(now/260);}
@@ -3712,6 +3740,7 @@ const SIGNS=[{id:'books',uid:10,k:'소장각의 책',e:'SOJANGGAK BOOKS',act:'bo
   {id:'cal',uid:42,k:'8요일 달력',e:'MYANMAR 8 DAYS',ken:'8 Days',een:'MYANMAR CALENDAR',act:'cal',lx:-.138,lz:.62,y:2.42,r:180},
   {id:'stamp',uid:152,k:'문자 도장',e:'NAME STAMP',ken:'Name Stamp',een:'KHMER · THAI · BURMESE',act:'stamp',lx:-.27,lz:-.2,y:1.22,r:180},
   {id:'imac',uid:241,k:'Coming Soon',e:'소장각의 다음 책',ken:'Coming Soon',een:'NEXT FROM SOJANGGAK',act:'imac',lx:0,lz:.12,y:1.62},
+  {id:'sdg',uid:550,k:'Saudagar 게임',e:'SAUDAGAR GAME',ken:'Saudagar',een:'DRIVING ZINE GAME',act:'sdg',lx:0,lz:0,y:1.9,yAuto:1},
   {id:'open',fixed:1,k:'OPEN',e:'SOJANGGAK',ken:'OPEN',een:'SOJANGGAK',act:'door',y:2.32},
   {id:'staff',fixed:2,k:'STAFF ONLY',e:'직원 전용 · 소장각 창고',ken:'STAFF ONLY',een:'SOJANGGAK STORAGE',act:'staff',y:1.75}];
 const SGPX=.00104;
@@ -3733,15 +3762,15 @@ function buildSign(S,Cf){const C=signCanvas(Cf.k||' ',Cf.e||''),t=new THREE.Canv
   const geo=S.geo=new THREE.PlaneGeometry(C.W*SGPX,C.H*SGPX);S.hit=[];
   for(const back of[0,1]){const gh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.5,depthTest:false,depthWrite:false}));gh.renderOrder=30;
     const vi=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));vi.renderOrder=31;for(const m of[gh,vi]){m.position.y=(C.H/2-C.boardC)*SGPX;if(back)m.rotation.y=Math.PI;S.g.add(m);}S.hit.push(vi);}
-  S.halfH=C.boardC*SGPX;S.key=Cf.k+'|'+Cf.e;}
+  S.halfH=C.boardC*SGPX;S.key=Cf.k+'|'+Cf.e;if(S.id==='sdg')S.needScr=1;}
 for(const S of SIGNS){S.g=new THREE.Group();S.g.visible=false;scene.add(S.g);buildSign(S,S);
   const ch=el('button','sgRot','↻ 45°');ch.title='안내판 방향 돌리기';ch.hidden=true;ch.onclick=ev=>{ev.stopPropagation();if(S.fixed)return;pushUndo();sgSet(S,{r:(((sgCfg(S).r||0)+45)%360)||null});changed();};ch.addEventListener('pointerdown',ev=>ev.stopPropagation());document.body.append(ch);S.chip=ch;}
 const sgnP=new THREE.Vector3();
-function signAt(S0){if(S0.fixed===2)return VISITOR&&STAFF_SG?{it:null,a:STAFF_SG.a,S:sgCfg(S0),x:STAFF_SG.x,z:STAFF_SG.z,y:S0.y}:null;if(S0.fixed){const O=OPENP||{x:W/2,z:TL+.42,y:S0.y,r:0};return(LAYOK&&camera.position.z>TL+.05&&!mainOpen&&mainT<.05)?{it:null,a:O.r*Math.PI/180,S:sgCfg(S0),x:O.x,z:Math.max(O.z,TL+.165),y:O.y}:null;}const it=items.find(i=>i.uid===S0.uid);if(!it||isStoreX(it.x))return null;const S=sgCfg(S0),a=it.rot*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);return{it,a,S,x:it.x+S.lx*c+S.lz*sn,z:it.z-S.lx*sn+S.lz*c,y:S.y};}
+function signAt(S0){if(S0.fixed===2)return VISITOR&&STAFF_SG?{it:null,a:STAFF_SG.a,S:sgCfg(S0),x:STAFF_SG.x,z:STAFF_SG.z,y:S0.y}:null;if(S0.fixed){const O=OPENP||{x:W/2,z:TL+.42,y:S0.y,r:0};return(LAYOK&&camera.position.z>TL+.05&&!mainOpen&&mainT<.05)?{it:null,a:O.r*Math.PI/180,S:sgCfg(S0),x:O.x,z:Math.max(O.z,TL+.165),y:O.y}:null;}const it=items.find(i=>i.uid===S0.uid);if(!it||isStoreX(it.x))return null;const S=sgCfg(S0),a=it.rot*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);let yy=S.y;if(S0.yAuto&&S.y===S0.y){try{yy=boxOf(it).y1+1.02;}catch(_){}}return{it,a,S,x:it.x+S.lx*c+S.lz*sn,z:it.z-S.lx*sn+S.lz*c,y:yy};}
 const csRc=new THREE.Raycaster(),csV=new THREE.Vector3();
 function corrSees(x,y,z){const c=camera.position;if(c.z<=TL+.05)return true;if(mainT<.5)return false;const t=(TL-c.z)/(z-c.z);if(!(t>0&&t<1))return true;const px=c.x+(x-c.x)*t,py=c.y+(y-c.y)*t;if(!(px>DL+.03&&px<DR-.03&&py>0&&py<DH-.03))return false;
   /* v221: 열린 문짝·칸막이 문에 가려지면 숨김 */csV.set(x-c.x,y-c.y,z-c.z);const L=csV.length();csV.multiplyScalar(1/L);csRc.set(c,csV);csRc.far=L-.03;return!csRc.intersectObjects(doorMeshes,false).length;}
-function signTick(){feedTick();const inCorr=camera.position.z>TL+.05&&mainT<.5,bt=performance.now()/1000;let si=0;for(const S of SIGNS){si++;const P=signAt(S),show=!!P&&!(SEAT.on&&S.act==='seat')&&!(ACT.S&&(ACT.S===S||ACT.S===P.S))&&!(BKV.on&&(BKV.S===S||BKV.S===P.S))&&(S.fixed===1||(!inCorr&&corrSees(P.x,P.y,P.z)));if(P){const tk=sgTxt(P.S);if(S.key!==tk.k+'|'+tk.e)buildSign(S,tk);}const showO=show&&(!!S.fixed||!(VISITOR||walk)||!sgOccl(S,P));S.g.visible=showO;let chip=false;
+function signTick(){feedTick();const inCorr=camera.position.z>TL+.05&&mainT<.5,bt=performance.now()/1000;let si=0;for(const S of SIGNS){si++;if(S.needScr){S.needScr=0;try{const m=sdgScreen();m.position.y=-S.halfH-.33;S.g.add(m);S.hit.push(m);SDG.m=m;}catch(e){console.warn(e);}}const P=signAt(S),show=!!P&&!(SEAT.on&&S.act==='seat')&&!(ACT.S&&(ACT.S===S||ACT.S===P.S))&&!(BKV.on&&(BKV.S===S||BKV.S===P.S))&&(S.fixed===1||(!inCorr&&corrSees(P.x,P.y,P.z)));if(P){const tk=sgTxt(P.S);if(S.key!==tk.k+'|'+tk.e)buildSign(S,tk);}const showO=show&&(!!S.fixed||!(VISITOR||walk)||!sgOccl(S,P));S.g.visible=showO;let chip=false;
     if(showO){S.g.position.set(P.x,P.y+(locked?Math.sin(bt*2.4+si*1.3)*.018:0),P.z);S.g.rotation.y=P.a+((P.S.r||0)*Math.PI/180);S.g.scale.setScalar(P.S.sc||1);
       if(!locked&&!walk&&!S.fixed){sgnP.set(P.x,P.y-S.halfH-.04,P.z);const d=camera.position.distanceTo(sgnP);sgnP.project(camera);if(sgnP.z<1&&Math.abs(sgnP.x)<1&&Math.abs(sgnP.y)<1&&d<14){chip=true;S.chip.style.transform=`translate(${(sgnP.x+1)/2*innerWidth}px,${(1-sgnP.y)/2*innerHeight}px) translate(-50%,0)`;}}}
     S.chip.hidden=!chip;}
@@ -3761,8 +3790,8 @@ function bkQuiet(){if(!BKV.on)return;bkUnlock();BKV.on=false;bkv.hidden=true;clo
 {let d0=null;addEventListener('pointerdown',e=>{d0=(BKV.on&&e.target===cv)?{x:e.clientX,y:e.clientY}:null;},true);addEventListener('pointerup',e=>{if(!d0||!BKV.on||camTw)return;const m=Math.hypot(e.clientX-d0.x,e.clientY-d0.y);d0=null;if(m>8||e.target!==cv)return;let b=null;try{b=pickBook(e);}catch(_){}if(!b)setTimeout(()=>{if(BKV.on&&!camTw)bkQuiet();},0);},true);}
 const ACT={S:null,t:0};
 function seatQuiet(){if(!SEAT.on)return;SEAT.on=false;controls.maxPolarAngle=Math.PI-.02;stp.hidden=true;}
-function signAct(S0,S){try{VST.signs.add(S0.id);}catch(_){}ACT.S=S0;ACT.t=performance.now();if(SEAT.on&&S.act!=='seat')seatQuiet();if(BKV.on&&S.act!=='books')bkQuiet();if(!['popup','books','about','sea','seat','guest','imac','notice','cal','stamp','map','cgk'].includes(S.act))setTimeout(resumeWalk,50);
-  if(S.act==='cgk'){openCgkPanel();return;}if(S.act==='notice'){openNotice();return;}if(S.act==='cal'){openCal();return;}if(S.act==='stamp'){openStamp();return;}
+function signAct(S0,S){try{VST.signs.add(S0.id);}catch(_){}ACT.S=S0;ACT.t=performance.now();if(SEAT.on&&S.act!=='seat')seatQuiet();if(BKV.on&&S.act!=='books')bkQuiet();if(!['popup','books','about','sea','seat','guest','imac','notice','cal','stamp','map','cgk','sdg'].includes(S.act))setTimeout(resumeWalk,50);
+  if(S.act==='cgk'){openCgkPanel();return;}if(S.act==='sdg'){openSdg();return;}if(S.act==='notice'){openNotice();return;}if(S.act==='cal'){openCal();return;}if(S.act==='stamp'){openStamp();return;}
   if(S.act==='imac'){const it=items.find(i=>i.uid===S0.uid);if(it)openNext(it);return;}
   if(S.act==='map'){if(VISITOR)smFocus(smShow);else openSeaMap();return;}
   if(S.act==='about'){openAbout();return;}if(S.act==='guest'){openGuest();return;}
@@ -4194,10 +4223,28 @@ pip.addEventListener('pointerdown',e=>e.stopPropagation());pip.querySelector('.x
   hd.addEventListener('pointerup',()=>{dr=null;pip.classList.remove('drag');});}
 function embedUrl(u){const m=/^https?:\/\/(?:www\.)?instagram\.com\/([\w.]+)\/?$/i.exec(u||'');return m?`https://www.instagram.com/${m[1]}/embed/`:u;}
 function openPip(url,title){if(/instagram\.com\/thainy\.pharmacy\/?$/i.test(url||'')){openThGrid(title);return;}const f=pip.querySelector('iframe');pip.querySelector('.tt').textContent=(title||'')+(/^@/.test(title||'')?'':L(' · 소장각',' · Sojanggak'));pip.querySelector('.cp').textContent=L('주소 복사','Copy link');if(/reading-room\.html/.test(url))url=url.split('#')[0]+(LANG==='en'?'#en':'#ko');pip._u=url;const ft=pip.querySelector('.ft');ft.hidden=!/^https?:/i.test(url);ft.querySelector('span').textContent=url;const src=embedUrl(url);if(f.dataset.u!==src){f.src=src;f.dataset.u=src;}
-  {const cg=/congkak/.test(url||'');pip.classList.toggle('cgk',cg);pipBg.hidden=!cg;window.CGKFZ=cg;tick.fz=0;}
+  {const cg=/congkak|saudagar/.test(url||'');pip.classList.toggle('cgk',cg);pipBg.hidden=!cg;window.CGKFZ=cg;tick.fz=0;}
   if(pip.hidden){const W=Math.min(innerWidth-24,1100),H=Math.min(innerHeight-90,760);pip.style.width=W+'px';pip.style.height=H+'px';pip.style.left=(innerWidth-W)/2+'px';pip.style.top=Math.max(50,(innerHeight-H)/2)+'px';}pip.hidden=false;}
 function closePip(){pip.hidden=true;try{cgkRes.hidden=true;}catch(_){}pip.classList.remove('big');window.CGKON=false;window.CGKFZ=false;pipBg.hidden=true;try{cgkEnd();}catch(_){}resumeWalk();}
 window.closeRR=closePip; // 리딩룸 안의 '소장각 홈페이지' 링크를 누르면 이 창을 닫음
+
+/* ---------- v268: Saudagar 게임 (#550 위 공중 화면 + 안내판) — PC는 바로 플레이, 휴대폰은 장면 사진 넘겨 보기 ---------- */
+var SDG={m:null,i:0,n:8};var SDG_CAP=[['자바섬 디엥 고원에서 시작해요','Start on the Dieng Plateau, Java'],['출발 · 디엥 사원 길','Setting off · Dieng temple road'],['길에서 만난 사람들과 이야기해요','Chat with people on the road'],['지도 · 디엥에서 브로모까지','Map · from Dieng to Bromo'],['사진을 찍으면 가방에 쌓여요','Photos pile up in your bag'],['찍은 사진으로 작은 진을 만들어요','Make a little zine from your photos'],['출발지와 함께 갈 강아지 고르기','Pick a start and a dog companion'],['자동 주행으로 마을을 지나요','Auto-drive through the villages']];
+function sdgScreen(){const w=.8,h=w*649/1280;const mat=new THREE.MeshBasicMaterial({map:photoTex('sdg/'+(SDG.i%5+1)),side:THREE.DoubleSide,toneMapped:false});const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.renderOrder=29;
+  const bz=new THREE.Mesh(new THREE.PlaneGeometry(w+.028,h+.028),new THREE.MeshBasicMaterial({color:0x1c1d20,side:THREE.DoubleSide}));bz.position.z=-.004;bz.raycast=()=>{};m.add(bz);
+  const c=document.createElement('canvas');c.width=512;c.height=56;const x=c.getContext('2d');x.fillStyle='#e8a33a';x.fillRect(0,0,512,56);x.fillStyle='#1c1d20';x.font='700 26px "Pretendard","Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(MOBV?L('▶ 게임 장면 보기','▶ See the game'):L('▶ 눌러서 플레이','▶ Click to play'),256,29);const tt=new THREE.CanvasTexture(c);if(THREE.sRGBEncoding)tt.encoding=THREE.sRGBEncoding;
+  const bar=new THREE.Mesh(new THREE.PlaneGeometry(w*.62,w*.62*56/512),new THREE.MeshBasicMaterial({map:tt,side:THREE.DoubleSide,toneMapped:false}));bar.position.set(0,-h/2-.042,.002);bar.raycast=()=>{};m.add(bar);
+  m.rotation.x=-.08;return m;}
+setInterval(()=>{const m=SDG.m;if(!m||!m.parent||!m.parent.visible||window.CGKFZ)return;SDG.i=(SDG.i+1)%5;m.material.map=photoTex('sdg/'+(SDG.i+1));m.material.needsUpdate=true;},3600);
+function openSdg(){if(MOBV||innerWidth<760){openSdgSlides();return;}openPip('games/saudagar/index.html','Saudagar: Borderless Pasar');setTimeout(()=>{try{const f=pip.querySelector('iframe');f.focus();f.addEventListener('load',()=>{try{f.focus();}catch(_){}},{once:true});}catch(_){}},300);}
+window.__sdg={open:()=>openSdg(),slides:()=>openSdgSlides()};function openSdgSlides(){let o=document.getElementById('sdgM');if(o)o.remove();o=document.createElement('div');o.id='sdgM';
+  if(!document.getElementById('sdgCss')){const st=document.createElement('style');st.id='sdgCss';st.textContent=`#sdgM{position:fixed;inset:0;z-index:40;background:rgba(14,15,18,.72);display:flex;align-items:center;justify-content:center;padding:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#sdgM .bx{width:min(560px,100%);max-height:100%;overflow:auto;background:#faf6ec;border-radius:16px;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.4)}#sdgM .hd{display:flex;align-items:center;gap:8px;padding:10px 12px 8px 16px}#sdgM .hd b{flex:1;font-size:15px}#sdgM .hd button{border:0;background:#ece5d4;border-radius:8px;padding:4px 10px;font-size:15px;cursor:pointer}#sdgM .sc{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex:0 0 auto}#sdgM .sc::-webkit-scrollbar{display:none}#sdgM figure{flex:0 0 100%;margin:0;scroll-snap-align:center}#sdgM img{display:block;width:100%;aspect-ratio:1280/649;object-fit:cover;background:#ddd}#sdgM figcaption{font-size:12.5px;padding:8px 14px 0;color:#444}#sdgM .dt{display:flex;gap:6px;justify-content:center;padding:8px 0 4px}#sdgM .dt i{width:7px;height:7px;border-radius:50%;background:#cfc6b2}#sdgM .dt i.on{background:#e8a33a}#sdgM .pc{margin:6px 14px 14px;padding:10px 12px;border-radius:10px;background:#1c1d20;color:#fff;font-size:13px;line-height:1.5}#sdgM .pc small{display:block;color:#bbb;font-size:11.5px;margin-top:2px}#sdgM .sdgW{position:relative}#sdgM .nv{position:absolute;top:calc(50% - 30px);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:18px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}#sdgM .nv.p{left:8px}#sdgM .nv.n{right:8px}`;document.head.append(st);}
+  const bx=document.createElement('div');bx.className='bx';const hd=document.createElement('div');hd.className='hd';const b=document.createElement('b');b.textContent='Saudagar: Borderless Pasar';const x=document.createElement('button');x.textContent='✕';const close=()=>{o.remove();setTimeout(()=>{try{resumeWalk();}catch(_){}},50);};x.onclick=close;o.onclick=e=>{if(e.target===o)close();};hd.append(b,x);
+  const sc=document.createElement('div');sc.className='sc';const dt=document.createElement('div');dt.className='dt';
+  for(let i=0;i<SDG.n;i++){const f=document.createElement('figure'),im=document.createElement('img');im.src='photos/sdg/'+(i+1)+'.webp';im.alt=L(SDG_CAP[i][0],SDG_CAP[i][1]);if(i>1)im.loading='lazy';const cp=document.createElement('figcaption');cp.textContent=(i+1)+' / '+SDG.n+' · '+L(SDG_CAP[i][0],SDG_CAP[i][1]);f.append(im,cp);sc.append(f);dt.append(document.createElement('i'));}
+  const upd=()=>{const k=Math.round(sc.scrollLeft/Math.max(1,sc.clientWidth));[...dt.children].forEach((d,j)=>d.classList.toggle('on',j===k));};sc.addEventListener('scroll',upd,{passive:true});
+  const pc=document.createElement('div');pc.className='pc';pc.innerHTML=L('💻 PC에서 접속하면 직접 플레이할 수 있어요<small>소장각이 만든 자바섬 드라이빙 · 진 만들기 게임이에요. 키보드와 마우스로 움직여요.</small>','💻 Visit on a computer to play it yourself<small>A Java road-trip and zine-making game by Sojanggak. Played with keyboard and mouse.</small>');
+  const sw=document.createElement('div');sw.className='sdgW';sw.append(sc);for(const[c,t,d]of[['p','‹',-1],['n','›',1]]){const nb=document.createElement('button');nb.className='nv '+c;nb.textContent=t;nb.onclick=()=>sc.scrollBy({left:d*sc.clientWidth,behavior:'smooth'});sw.append(nb);}bx.append(hd,sw,dt,pc);o.append(bx);document.body.append(o);upd();}
 /* ---------- Congkak 놀이판: 가운데에 붙어 있는 콰트로 데스크 두 개 위 (게임은 games/congkak.html, 판 모양은 games/congkak-model.js) ---------- */
 const CGK={m:null,key:'',side:1,c:null,sp:null,spKey:'',d0:null};
 function cgkObj(){return CGK.item?objs.get(CGK.item.id):null;}
@@ -4928,9 +4975,9 @@ function exhSetCur(B){pushUndo();EXH.cur=B;changed();staffBuild();staffPanel();}
 function exaPanel(box){const h=t=>{const b=el('div',null,t);b.style.cssText='font-weight:700;margin-top:10px;font-size:12.5px';return b;};const B=EXH.cur;
   box.append(h('🖼 지금 전시장에 펼친 전시'));
   if(B){const d=el('div',null,`${B.t||'(제목 없음)'}${B.st?' — '+B.st:''} · v${B.v||1}`);d.style.cssText='font-size:12px;margin:3px 0 5px';box.append(d);
-    const r=el('div','grid');const sv=el('button','b','판본 저장'),em=el('button','b','전시장 비우기 → 보관소');sv.onclick=async()=>{const n=prompt('이번 판본 메모 (선택)','')||'';if(await exaSave(B,n)){changed();staffPanel();toast(`보관소에 v${B.v} 판본을 저장했어요`);}};
-    em.onclick=async()=>{const c=await dialog('전시장을 비울까요?',[el('div','dlg-n','지금 전시를 보관소에 새 판본으로 저장한 뒤 전시장을 비워요. 나중에 「이전 전시 불러오기」로 다시 펼칠 수 있어요. 전시는 닫힘(준비중)으로 바뀌어요.')],[{label:'비우고 보관',value:1,primary:true},{label:'취소',value:0}]);if(!c)return;if(!(await exaSave(B,'전시장 비우기')))return;pushUndo();EXH.cur=null;EXH.o=false;EXH.door=EXH.door2=false;changed();staffBuild();staffPanel();toast('보관소에 넣고 전시장을 비웠어요');};r.append(sv,em);box.append(r);}
-  else{const d=el('div','nt','전시장이 비어 있어요.');box.append(d);}
+    const r=el('div','grid');const sv=el('button','b','판본 저장'),em=el('button','b','🧹 전시장 비우기');em.title='지금 전시는 보관소에 그대로 남고, 전시장만 비워요';sv.onclick=async()=>{const n=prompt('이번 판본 메모 (선택)','')||'';if(await exaSave(B,n)){changed();staffPanel();toast(`보관소에 v${B.v} 판본을 저장했어요`);}};
+    em.onclick=async()=>{const inArc=(EXH.arc||[]).some(q=>q.id===B.id);const c=await dialog('전시장을 비울까요?',[el('div','dlg-n','지금 전시를 보관소에 새 판본으로 한 번 더 저장한 뒤 전시장만 비워요. 보관소에 저장된 전시와 예전 판본은 그대로 남아서 「이전 전시 불러오기」로 언제든 다시 펼칠 수 있어요. 전시는 닫힘(준비중)으로 바뀌어요.')],[{label:'보관하고 비우기',value:1,primary:true},{label:'취소',value:0}]);if(!c)return;let ok=false;try{ok=await exaSave(B,'전시장 비우기 직전');}catch(_){ok=false;}if(!ok){const c2=await dialog(inArc?'새 판본 저장은 못 했어요':'보관소에 저장하지 못했어요',[el('div','dlg-n',inArc?'이 전시는 이미 보관소에 있어요. 마지막으로 저장한 판본 뒤에 바꾼 내용만 사라져요. 그래도 비울까요?':'보관소에 저장하지 않고 비우면 이 전시는 되돌리기(Ctrl+Z)로만 살릴 수 있어요. 그래도 비울까요?')],[{label:'그래도 비우기',value:1},{label:'취소',value:0,primary:true}]);if(!c2)return;}pushUndo();EXH.cur=null;EXH.o=false;EXH.door=EXH.door2=false;changed();staffBuild();staffPanel();toast(ok?'보관소에 저장하고 전시장을 비웠어요':'전시장을 비웠어요');};r.append(sv,em);box.append(r);}
+  else{const d=el('div','nt','전시장이 비어 있어요. 아래 「이전 전시 불러오기」나 템플릿으로 펼칠 수 있어요.');box.append(d);}
   const r2=el('div','grid');r2.style.marginTop='5px';const ld=el('button','b','이전 전시 불러오기'),tp=el('button','b','템플릿: 악시스 문디');ld.onclick=()=>exaPick();tp.onclick=async()=>{if(EXH.cur){const c=await dialog('지금 전시를 바꿀까요?',[el('div','dlg-n','지금 펼친 전시는 판본으로 저장되지 않았다면 사라져요. 먼저 「판본 저장」을 권해요.')],[{label:'바꾸기',value:1,primary:true},{label:'취소',value:0}]);if(!c)return;}exhSetCur(exbAxis());toast('악시스 문디 전시를 펼쳤어요 · 전시 열기 전에는 관리자만 보여요');};r2.append(ld,tp);box.append(r2);
   const A=EXH.arc||[];box.append(h(`🗄 전시 보관소 (${A.length})`));if(!A.length)box.append(el('div','nt','아직 보관된 전시가 없어요. 「판본 저장」이나 「전시장 비우기」를 하면 여기 쌓여요.'));
   for(const m of A.slice(0,12)){const rw=el('div','r');rw.style.cssText='display:flex;gap:6px;align-items:center;font-size:12px;margin-top:3px';const n=el('span',null,`${m.t||m.id} · v${m.v} · ${new Date(m.at||0).toLocaleDateString('ko-KR')}`);n.style.flex='1';const b=el('button','b','열기');b.style.cssText='font-size:11px;padding:2px 8px';b.onclick=()=>exaOpen(m.id);rw.append(n,b);box.append(rw);}}
@@ -5266,8 +5313,8 @@ addEventListener('keydown',e=>{if(!BKV.on)return;if(e.key==='Escape')closeBooks(
       const isAdm=!!(user&&(((await user.isOwner())===true)||((await user.canEdit())===true)));
       const pub=db.doc('site/layout'),prv=db.doc('site/prev');let pubD=null;if(isAdm){ADMIN=true;setVisitor(false);}try{const pg=await pub.get();if(pg.exists)pubD=pg.data();}catch(e){}
       if(!isAdm){clearTimeout(to);if(pubD)loadPub(pubD);else loadStatic();say('','ok');return;}
-      ADMIN=true;setVisitor(false);staffPanel();pillarPanel();if(corrMode&&camera.position.z>TL+.05&&Math.abs(camera.position.x-W/2)<.05){if(walk)setWalk(false);setView('default');}toast('관리자 화면이에요 · 📢 게시를 눌러야 방문자 화면에 반영돼요');
-      const updPub=()=>{const e=$('pubSt');if(!e)return;e.textContent=pubD?`마지막 게시 ${new Date(pubD.t||0).toLocaleString('ko-KR')} · `+(pubD.snap===stripStaff(snap())?'지금 배치와 같아요':'게시 뒤에 바뀐 내용이 있어요'):'아직 게시한 적이 없어요 · 방문자는 기본 배치를 봐요';};updPub();setInterval(()=>{if(!PREVIEW&&!$('ctl').classList.contains('shut'))updPub();},4000);
+      ADMIN=true;setVisitor(false);staffPanel();pillarPanel();if(corrMode&&camera.position.z>TL+.05&&Math.abs(camera.position.x-W/2)<.05){if(walk)setWalk(false);if(!admViewApply())setView('default');}toast('관리자 화면이에요 · 📢 게시를 눌러야 방문자 화면에 반영돼요');
+      const updPub=()=>{const e=$('pubSt');if(!e)return;e.textContent=pubD?`마지막 게시 ${new Date(pubD.t||0).toLocaleString('ko-KR')} · `+(pubD.snap===stripStaff(snap())?'지금 배치와 같아요':'게시 뒤에 바뀐 내용이 있어요'):'아직 게시한 적이 없어요 · 방문자는 기본 배치를 봐요';};updPub();setInterval(()=>{if(!PREVIEW&&!$('ctl3').classList.contains('shut'))updPub();},4000);
       const doPub=async()=>{if(PREVIEW){toast('미리보기를 끝낸 뒤 게시해 주세요');return;}const nIn=el('input');nIn.type='text';nIn.maxLength=80;nIn.placeholder='무엇을 바꿨는지 한 줄 (예: 전시장 액자 3점 걸기)';nIn.style.cssText='width:100%;box-sizing:border-box;margin-top:10px;font:inherit;font-size:13px;padding:8px 10px;border:1px solid #ccc;border-radius:8px';setTimeout(()=>{try{nIn.focus();}catch(_){}},60);const c=await dialog('방문자 화면에 게시할까요?',[el('div','dlg-n','지금 관리자 화면의 배치·책·안내판 설정이 방문자 화면에 그대로 보여요. 게시할 때마다 기록이 남아(최근 20개) 「🗂 게시 기록」에서 골라 되돌릴 수 있어요.'),nIn],[{label:'게시',value:1,primary:true},{label:'취소',value:0}]);if(!c)return;
         const d={snap:stripStaff(snap()),set:setting(),t:Date.now(),by:uid};try{if(pubD)await prv.set(pubD);await pub.set(d);pubD=d;updPub();pubHist(d,nIn.value.trim());try{ghSync(d,false);}catch(_){}toast('게시했어요 · 방문자 화면에 반영돼요');}catch(e){toast('게시하지 못했어요. 잠시 뒤 다시 해 주세요');}};
       const hx=db.doc('site/hidx');async function pubHist(d,note){try{const hid='h'+d.t;await db.doc('site/'+hid).set({snap:d.snap,set:d.set,t:d.t,note:note||''});let L0=[];try{const g=await hx.get();if(g.exists)L0=g.data().list||[];}catch(_){}L0=L0.filter(x=>x&&x.id!==hid);L0.unshift({id:hid,t:d.t,note:note||''});const drop=L0.slice(20);L0=L0.slice(0,20);await hx.set({list:L0});for(const x of drop){try{const dd=db.doc('site/'+x.id);if(dd.delete)await dd.delete();}catch(_){}}}catch(_){}}
