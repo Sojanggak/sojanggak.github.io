@@ -167,3 +167,43 @@ addEventListener('pointerup',e=>{if(!mmDrag)return;const D=mmDrag;mmDrag=null;e.
 addEventListener('pointermove',e=>{if(VISITOR||mmDrag||e.buttons||e.target!==cv)return;if(memoPick(e))cv.style.cursor='grab';},false);
 
 
+/* ---------- v270 황동 망원경: 접안렌즈 점을 누르면 망원경 속 시야(배율 12×) · 끌어서 방향 · 휠/슬라이더로 초점 · 바깥이나 ✕·Esc로 나가기 ---------- */
+const SCP={on:false,it:null,s0:null,mag:12,d:5,bl:0,fr:0,dn:null};
+const scp=el('div');scp.id='scp';scp.hidden=true;document.body.append(scp);
+scp.innerHTML='<div class="ring"></div><div class="ui"><b class="tt"></b><label class="fc"><span class="fl"></span><input type="range" min="0" max="1000" step="1"></label><button class="af b"></button><button class="x">✕</button></div><div class="hint"></div>';
+{const st=document.createElement('style');st.textContent='#scp{position:fixed;inset:0;z-index:80;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#scp.dr{cursor:grabbing}#scp .ring{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none}#scp .ui{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(30,24,14,.82);color:#f3e6c4;border:1px solid #8a7440;border-radius:12px;padding:8px 12px;font:13px/1.3 sans-serif;white-space:nowrap;max-width:94vw;flex-wrap:wrap;justify-content:center}#scp .fc{display:flex;gap:6px;align-items:center}#scp input{width:150px;accent-color:#c9a653}#scp button{background:#4a3c20;color:#f3e6c4;border:1px solid #8a7440;border-radius:8px;padding:4px 9px;font:inherit;cursor:pointer}#scp .hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);color:#e9dcc0;font:12px/1.4 sans-serif;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:8px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}';document.head.append(st);}
+const scpIn=scp.querySelector('input');
+function scpR(){return Math.min(innerWidth,innerHeight)*.44;}
+function scpLay(){const R=scpR(),rg=scp.querySelector('.ring');scp.style.background=`radial-gradient(circle at 50% 50%, rgba(0,0,0,0) ${R-1}px, rgba(8,6,3,.96) ${R+1}px, #000 ${R+40}px)`;Object.assign(rg.style,{width:2*R+'px',height:2*R+'px',marginLeft:-R+'px',marginTop:-R+'px',boxShadow:`inset 0 0 ${R*.16}px ${R*.07}px rgba(0,0,0,.9), 0 0 0 4px #5a4724, 0 0 0 6px #1c150b`});}
+addEventListener('resize',()=>{if(SCP.on)scpLay();});
+const scpG=()=>SCP.it&&objs.get(SCP.it.id);
+const SCPV=new THREE.Vector3(),SCPD=new THREE.Vector3();
+function scpRay(){const g=scpG(),T=g&&g.userData.tel;if(!T)return false;T.tilt.updateWorldMatrix(true,false);T.tilt.localToWorld(SCPV.set(.2,0,0));T.tilt.localToWorld(SCPD.set(1.2,0,0)).sub(SCPV).normalize();return true;}
+function scpCam(){if(!scpRay())return;camera.position.copy(SCPV).addScaledVector(SCPD,.006);camera.up.set(0,1,0);const t=SCPV.clone().addScaledVector(SCPD,3);camera.lookAt(t);controls.target.copy(t);
+  /* 초점: 가운데 물체까지 거리(d)와 맞춘 거리(1/df)가 다를수록 흐림 */if(++SCP.fr%6===0){const rc=new THREE.Raycaster(camera.position.clone(),SCPD.clone(),.02,80);const h=rc.intersectObjects(scene.children,true).find(q=>{const o=q.object;if(o.isSprite||o.isLine||o.isPoints)return false;for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;});SCP.d=h?h.distance:80;}
+  const want=Math.min(9,Math.abs(1/SCP.d-(SCP.it._df||0))*16*(scpR()/400));SCP.bl+=(want-SCP.bl)*.25;cv.style.filter=SCP.bl>.15?`blur(${SCP.bl.toFixed(2)}px)`:'';}
+{const _r0=renderer.render.bind(renderer);renderer.render=function(s,c){if(SCP.on&&c===camera)try{scpCam();}catch(_){}return _r0(s,c);};}
+const scpDf=v=>2.5*Math.pow(1-v/1000,2),scpV=df=>Math.round(1000*(1-Math.sqrt(Math.max(0,Math.min(2.5,df))/2.5)));
+function scpLab(){const df=SCP.it._df||0,m=df<.02?'∞':(1/df).toFixed(1)+' m';scp.querySelector('.fl').textContent=L('초점 ','Focus ')+m;}
+function scpSetDf(df){const it=SCP.it;it._df=Math.max(0,Math.min(2.5,df));scpIn.value=scpV(it._df);scpLab();telAim(scpG(),it);}
+scpIn.oninput=()=>scpSetDf(scpDf(+scpIn.value));
+scp.querySelector('.af').onclick=e=>{e.stopPropagation();scpSetDf(1/Math.max(.4,SCP.d));};
+scp.querySelector('.x').onclick=e=>{e.stopPropagation();scopeClose();};
+scp.querySelector('.ui').addEventListener('pointerdown',e=>e.stopPropagation());
+function scpTurn(dx,dy){const it=SCP.it,k=camera.fov*Math.PI/180/innerHeight;it._ay=(it._ay||0)+dx*k;it._ae=Math.max(-.5,Math.min(.7,(it._ae==null?.05:it._ae)+dy*k));telAim(scpG(),it);}
+scp.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();SCP.dn={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,id:e.pointerId,m:false};try{scp.setPointerCapture(e.pointerId);}catch(_){}scp.classList.add('dr');});
+scp.addEventListener('pointermove',e=>{const D=SCP.dn;if(!D||e.pointerId!==D.id)return;const dx=e.clientX-D.lx,dy=e.clientY-D.ly;D.lx=e.clientX;D.ly=e.clientY;if(Math.hypot(e.clientX-D.x,e.clientY-D.y)>5)D.m=true;if(D.m)scpTurn(dx,dy);});
+scp.addEventListener('pointerup',e=>{const D=SCP.dn;SCP.dn=null;scp.classList.remove('dr');if(!D||D.m)return;if(Math.hypot(e.clientX-innerWidth/2,e.clientY-innerHeight/2)>scpR())scopeClose();});
+scp.addEventListener('pointercancel',()=>{SCP.dn=null;scp.classList.remove('dr');});
+scp.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();scpSetDf((SCP.it._df||0)+(e.deltaY>0?-1:1)*.06);},{passive:false});
+addEventListener('keydown',e=>{if(!SCP.on)return;const K={ArrowLeft:[-14,0],KeyA:[-14,0],ArrowRight:[14,0],KeyD:[14,0],ArrowUp:[0,-14],KeyW:[0,-14],ArrowDown:[0,14],KeyS:[0,14]}[e.code];if(e.key==='Escape')scopeClose();else if(K)scpTurn(-K[0],-K[1]);else if(e.key==='+'||e.key==='=')scpSetDf((SCP.it._df||0)+.06);else if(e.key==='-')scpSetDf((SCP.it._df||0)-.06);else return;e.preventDefault();e.stopImmediatePropagation();},true);
+function scopeOpen(it){if(SCP.on||SCP.it&&SCP.busy)return;const g=objs.get(it.id),T=g&&g.userData.tel;if(!T)return;
+  SCP.it=it;SCP.busy=1;SCP.s0={p:camera.position.clone(),t:controls.target.clone(),fov:camera.fov,walk:!!walk,yaw:typeof yaw!=='undefined'?yaw:0,pitch:typeof pitch!=='undefined'?pitch:0};
+  T.tilt.updateWorldMatrix(true,false);const e=T.tilt.localToWorld(new THREE.Vector3(-.5,.06,0)),o=T.tilt.localToWorld(new THREE.Vector3(.2,0,0));
+  camTo(e.x,e.y,e.z,o.x,o.y,o.z,.9,()=>{SCP.on=true;SCP.busy=0;SCP.fr=5;SCP.bl=0;const g2=objs.get(it.id);if(g2)g2.visible=false;dotG.visible=false;camera.fov=SCP.s0.fov/SCP.mag;camera.updateProjectionMatrix();
+    scp.querySelector('.tt').textContent=L('황동 망원경 · 배율 ','Brass telescope · ')+SCP.mag+'×';scp.querySelector('.af').textContent=L('자동 초점','Autofocus');
+    scp.querySelector('.hint').textContent=L('끌어서 방향 바꾸기 · 휠이나 슬라이더로 초점 · 바깥을 누르면 나가기','Drag to aim · wheel or slider to focus · tap outside to exit');
+    scpLay();scp.hidden=false;if(it._df==null){try{scpCam();}catch(_){}const rc=new THREE.Raycaster(camera.position.clone(),SCPD.clone(),.02,80),h=rc.intersectObjects(furnRoot.children.filter(c=>c.visible),true)[0];SCP.d=h?h.distance:8;it._df=1/Math.max(.4,SCP.d);}scpSetDf(it._df);});}
+function scopeClose(){if(!SCP.on)return;SCP.on=false;scp.hidden=true;cv.style.filter='';const it=SCP.it,s0=SCP.s0,g=it&&objs.get(it.id);if(g)g.visible=true;dotG.visible=true;camera.fov=s0.fov;camera.updateProjectionMatrix();
+  camera.position.copy(s0.p);controls.target.copy(s0.t);camera.lookAt(s0.t);try{controls.update();}catch(_){}
+  if(s0.walk){try{setWalk(true,true);yaw=s0.yaw;pitch=s0.pitch;}catch(_){}}RESUME=false;}

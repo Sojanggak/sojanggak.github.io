@@ -153,6 +153,7 @@ function dotsFor(it){const T=types[it.type];if(!T)return[];const k=T.kind,dm=dim
   else if(k==='awardbk')o.push({p:[0,h*.62,.03],a:'book',n:2});
   else if(k==='awardins'||k==='awardkst')o.push({p:[0,h*.72,.05],a:'book',n:1});
   else if(k==='exframe')o.push({p:[0,h*.5,d/2+.05],a:'frame'});
+  else if(k==='telescope'){const ae=it._ae==null?.05:it._ae,ay=it._ay||0,px=-.235*Math.cos(ae),py=.33-.235*Math.sin(ae)+.035;o.push({p:[px*Math.cos(ay),py,-px*Math.sin(ay)],a:'scope'});}
   return o;}
 let DOTT=null;const dotG=new THREE.Group();scene.add(dotG);const DOTS=[];
 let DOTP=null;function dotTexP(){if(DOTP)return DOTP;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g2=x.createRadialGradient(32,32,0,32,32,32);g2.addColorStop(0,'rgba(255,255,255,1)');g2.addColorStop(.3,'rgba(255,140,200,1)');g2.addColorStop(.55,'rgba(255,70,160,.95)');g2.addColorStop(.75,'rgba(255,70,160,.3)');g2.addColorStop(.9,'rgba(255,70,160,0)');x.fillStyle=g2;x.fillRect(0,0,64,64);DOTP=new THREE.CanvasTexture(c);return DOTP;}
@@ -212,7 +213,8 @@ function runDot(D){if(BKV.on)bkQuiet();seatQuiet();if(D.door){if(D.door==='main'
     const P=W_(0,.72,d/2+.62),T_=W_(0,.06,-d/2+.02);camTo(P[0],P[1],P[2],T_[0],T_[1],T_[2],1,()=>openPip(u,m?'@'+m[1]:u));}
   else if(q.a==='coat'){const cs=(Array.isArray(it.coats)?it.coats:(it.open?[1,4,6]:[])).slice(),j=cs.indexOf(q.i);if(j>=0)cs.splice(j,1);else cs.push(q.i);it.coats=cs;delete it.open;rebuild(it);toast(L(j>=0?'옷을 내렸어요':'옷을 걸었어요',j>=0?'Took the coat off':'Hung a coat'));}
   else if(q.a==='air'){if(AIRS.has(it.id)){const f=AIRS.get(it.id);scene.remove(f.g);AIRS.delete(it.id);toast(L('공기청정기를 껐어요','Air purifier off'));}else{airOn(it);toast(L('공기청정기를 켰어요 · 옆으로 빨아들여 위로 깨끗한 바람','Air purifier on · draws air in from the sides, fresh air out the top'));}}
-  else if(q.a==='seat')openSeat(it);}
+  else if(q.a==='seat')openSeat(it);
+  else if(q.a==='scope')scopeOpen(it);}
 // 봉식이: 누를 때마다 무작위 행동
 function dogPlay(it){const cm=dogSt.get(it.id)?.mode,acts=['sit','lie','run','play','vpet','vpet'],m=(cm==='sit'||cm==='lie')?'vpet':cm==='vpet'?'sit':acts[Math.floor(Math.random()*acts.length)];dogDo(it,m,false);
   const st=dogSt.get(it.id);if(st)st.nextSay=0;dogSay(it,['나는 봉식','뛰뛰!','우다다다','나를 만져라','심심해','멍!','왈왈!','헥헥'],1,true);

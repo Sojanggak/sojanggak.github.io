@@ -79,6 +79,7 @@ const BASE={
   ledbar:{name:'막대형 LED 스탠드',w:.12,d:.12,h:1.2,color:'#e8eaec',kind:'ledbar'},
   mushlamp:{name:'주황 버섯 조명',w:.135,d:.135,h:.165,color:'#ff7a12',kind:'mushlamp'},
   flipclock:{name:'플립 시계',w:.22,d:.08,h:.2,color:'#f4f4f2',kind:'flipclock'},
+  telescope:{name:'황동 망원경 (길이 40cm, 나무 삼각대)',w:.45,d:.26,h:.36,color:'#b39a58',kind:'telescope'},
   awardbk:{name:'한국에서 가장 아름다운 책 2022 상장',w:.3,d:.06,h:.214,color:'#8e918c',kind:'awardbk'},
   awardins:{name:'인스퍼어워드 골든페이퍼 상패',w:.1,d:.07,h:.2,color:'#5a3218',kind:'awardins'},
   awardkst:{name:'한국타이포그라피학회 최우수작품상',w:.26,d:.075,h:.19,color:'#c89a62',kind:'awardkst'},
@@ -134,7 +135,7 @@ const BASE={
   namestamp:{name:'문자 도장 (파란 받침대)',w:.22,d:.14,h:.1,color:'#1f5fd6',kind:'namestamp'},
   onyx8:{name:'하만카돈 오닉스 스튜디오 8',w:.312,d:.164,h:.276,color:'#ddd6ca',kind:'speaker'},
 };
-const KINDS={exframe:'액자',congkak:'놀이판',ledbar:'LED 스탠드',mushlamp:'버섯 조명',flipclock:'시계',awardbk:'상장',awardins:'상패',awardkst:'상패',lute:'악기',namestamp:'문자 도장',spirebox:'금속 합',potplant:'화분',plantbench:'화분 받침대',rattanlamp:'라탄 조명',barchair:'바 체어',alframe:'알루미늄 프레임',palmfan:'부채',desklamp:'클램프 조명',laptop:'노트북',airpurifier:'공기청정기',circulator:'서큘레이터',greenshelf:'초록 나무 선반장',blurposter:'블러 포스터',pegshelf:'타공판 선반',thaicush:'삼각 쿠션',pegboard:'타공판',clothesrack:'옷 행거',imac:'일체형 컴퓨터',keyboard:'키보드',mouse:'마우스',monstand:'모니터 받침대',photoboard:'사진 보드',microwave:'전자레인지',crate:'플라스틱 박스',suitcase:'캐리어',archfold:'병풍 파티션',drawercab:'서랍장',speaker:'스피커',box:'상자형',cabinet:'수납장',desk:'책상·테이블',shelf:'책장',chair:'의자',system000:'시스템 선반',doghouse:'강아지 집',dogbowl:'강아지 밥그릇',carton:'골판지 상자',books:'책 묶음',armchair:'암체어',rocker:'흔들의자',lacquer:'칠기 상자',curtaincab:'커튼 수납장',steelrack:'스틸 선반',plant:'화분',screen:'천장 스크린',projector:'천장 프로젝터',laserprinter:'레이저 프린터',inkjet:'잉크젯 프린터',polepart:'천장 고정 파티션',rack:'스틸 렉',fridge:'냉장고',trashbin:'쓰레기통',housecab:'유리 장식장',cabopen:'위 빈칸 수납장',sink:'싱크대',motiondesk:'모션 데스크',taskchair:'회전의자',folddesk:'접이식 책상',wallshelf:'벽 선반',fabricscreen:'패브릭 가림막',person:'사람 모형',dog:'강아지',board:'연결판',extinguisher:'소화기',quattro:'콰트로 데스크',shellchair:'쉘 의자',stool:'쌓는 스툴'};
+const KINDS={telescope:'망원경',exframe:'액자',congkak:'놀이판',ledbar:'LED 스탠드',mushlamp:'버섯 조명',flipclock:'시계',awardbk:'상장',awardins:'상패',awardkst:'상패',lute:'악기',namestamp:'문자 도장',spirebox:'금속 합',potplant:'화분',plantbench:'화분 받침대',rattanlamp:'라탄 조명',barchair:'바 체어',alframe:'알루미늄 프레임',palmfan:'부채',desklamp:'클램프 조명',laptop:'노트북',airpurifier:'공기청정기',circulator:'서큘레이터',greenshelf:'초록 나무 선반장',blurposter:'블러 포스터',pegshelf:'타공판 선반',thaicush:'삼각 쿠션',pegboard:'타공판',clothesrack:'옷 행거',imac:'일체형 컴퓨터',keyboard:'키보드',mouse:'마우스',monstand:'모니터 받침대',photoboard:'사진 보드',microwave:'전자레인지',crate:'플라스틱 박스',suitcase:'캐리어',archfold:'병풍 파티션',drawercab:'서랍장',speaker:'스피커',box:'상자형',cabinet:'수납장',desk:'책상·테이블',shelf:'책장',chair:'의자',system000:'시스템 선반',doghouse:'강아지 집',dogbowl:'강아지 밥그릇',carton:'골판지 상자',books:'책 묶음',armchair:'암체어',rocker:'흔들의자',lacquer:'칠기 상자',curtaincab:'커튼 수납장',steelrack:'스틸 선반',plant:'화분',screen:'천장 스크린',projector:'천장 프로젝터',laserprinter:'레이저 프린터',inkjet:'잉크젯 프린터',polepart:'천장 고정 파티션',rack:'스틸 렉',fridge:'냉장고',trashbin:'쓰레기통',housecab:'유리 장식장',cabopen:'위 빈칸 수납장',sink:'싱크대',motiondesk:'모션 데스크',taskchair:'회전의자',folddesk:'접이식 책상',wallshelf:'벽 선반',fabricscreen:'패브릭 가림막',person:'사람 모형',dog:'강아지',board:'연결판',extinguisher:'소화기',quattro:'콰트로 데스크',shellchair:'쉘 의자',stool:'쌓는 스툴'};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let types=clone(BASE);
 function clampN(v,a,b){v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):a;}
@@ -233,6 +234,27 @@ function archGeo(){if(archGeo.g)return archGeo.g;const{P,t}=ARCH,H=1.23,r=P/2,sh
   const foot=new THREE.ExtrudeGeometry(fs,{depth:ARCH.foot.t,bevelEnabled:false,curveSegments:8});foot.translate(0,0,-ARCH.foot.t/2);
   return archGeo.g={ex,face,foot,H};}
 function dimsOf(it){const T=types[it.type],h=it.h||T.h;if(T.kind==='potplant'){const k=it.sc||1,pd=POTD[T.style]||T.w;return{w:pd*k,d:pd*k,h:T.h*k};}if(T.kind==='barchair')return{w:T.w,d:T.d,h:BAR_S[it.lv==null?1:it.lv]+.35};if(T.kind==='desklamp')return{w:T.w,d:T.d,h:LAMP_H[it.lv==null?2:it.lv]};if(T.kind==='laptop')return it.open?{w:T.w,d:T.d+MB_BK,h:MB_BH+T.d*Math.sin(MB_A)}:{w:T.w,d:T.d,h:T.h};if(T.kind==='thaicush')return it.folded?{w:T.w,d:CUSH_FD,h:.473}:{w:T.w,d:T.d,h:T.h};if(T.kind==='archfold'){const L=archLayout(it.fs|0);return{w:L.w,d:L.d,h:1.23,fs:it.fs|0};}if(T.kind==='person'){const P=personGeo(it);return{w:P.w,d:P.d,h:P.top};}if(T.kind==='folddesk'&&it.stand)return{w:h,d:FOLDD,h:it.w||T.w,stand:true};if(T.kind==='folddesk'&&it.folded)return{w:it.w||T.w,d:FOLDD,h};if(T.kind==='motiondesk'){const n=(it.noL?0:1)+(it.noR?0:1);return{w:(it.w||T.w)+n*MPART.t,d:Math.max(it.d||T.d,n?MPART.w:0),h};}return{w:it.w||T.w,d:it.d||T.d,h:STKK[T.kind]?h+((it.n||1)-1)*stkStep(T,h):h};}
+/* v270 망원경 재질: 세월 먹은 황동(얼룩·긁힘), 널링 링, 붉은 갈색 나무결 — 한 번만 만들어 같이 씀 */
+let TELM=null;
+function telMats(){if(TELM)return TELM;const rnd=(a,b)=>a+Math.random()*(b-a);
+  const brass=cvTex(512,256,(x,w,h)=>{x.fillStyle='#bfa462';x.fillRect(0,0,w,h);
+    for(let i=0;i<120;i++){const cx=rnd(0,w),cy=rnd(0,h),r=rnd(4,26),gr=x.createRadialGradient(cx,cy,0,cx,cy,r),dk=Math.random()<.55;gr.addColorStop(0,dk?`rgba(110,84,40,${rnd(.06,.2)})`:`rgba(222,200,134,${rnd(.08,.22)})`);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(cx-r,cy-r,r*2,r*2);}
+    for(let i=0;i<18;i++){const cx=rnd(0,w),cy=rnd(0,h),r=rnd(4,22),gr=x.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,`rgba(104,108,66,${rnd(.05,.14)})`);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(cx-r,cy-r,r*2,r*2);}
+    x.lineWidth=.6;for(let i=0;i<260;i++){x.strokeStyle=Math.random()<.5?`rgba(235,215,150,${rnd(.08,.25)})`:`rgba(70,52,24,${rnd(.08,.2)})`;const y0=rnd(0,h),x0=rnd(0,w);x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+rnd(-30,30),y0+rnd(-3,3));x.stroke();}
+    const id=x.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){const n=rnd(-9,9);d[i]+=n;d[i+1]+=n;d[i+2]+=n*.7;}x.putImageData(id,0,0);});
+  brass.wrapS=brass.wrapT=THREE.RepeatWrapping;
+  const knT=cvTex(256,16,(x,w,h)=>{for(let i=0;i<w;i+=4){x.fillStyle='#8a7238';x.fillRect(i,0,2,h);x.fillStyle='#d2b972';x.fillRect(i+2,0,2,h);}});
+  const wood=cvTex(64,512,(x,w,h)=>{x.fillStyle='#8a4528';x.fillRect(0,0,w,h);for(let i=0;i<46;i++){const xx=rnd(0,w),ww=rnd(.6,3);x.fillStyle=Math.random()<.5?`rgba(60,22,10,${rnd(.12,.32)})`:`rgba(176,98,58,${rnd(.12,.32)})`;x.beginPath();x.moveTo(xx,0);for(let y=0;y<=h;y+=32)x.lineTo(xx+Math.sin(y/70+i)*rnd(1,3),y);x.lineTo(xx+ww,h);x.lineTo(xx+ww,0);x.fill();}
+    for(let i=0;i<6;i++){const cy=rnd(0,h),gr=x.createLinearGradient(0,cy-30,0,cy+30);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(120,52,26,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,cy-30,w,60);}});
+  const wood2=wood.clone();wood2.needsUpdate=true;
+  const lk=new THREE.TorusGeometry(.0021,.00055,5,10);lk.rotateY(Math.PI/2);lk.scale(1,1,1.5);
+  const mk=o=>{const m=new THREE.MeshStandardMaterial(o);m.userData.envB=.9;return m;};
+  TELM={br:mk({map:brass,color:0xffffff,metalness:.82,roughness:.42}),brD:mk({map:brass,color:0xc9b48a,metalness:.8,roughness:.5}),kn:mk({map:knT,bumpMap:knT,bumpScale:.002,color:0xffffff,metalness:.85,roughness:.38}),
+    wd:new THREE.MeshStandardMaterial({map:wood,roughness:.42,metalness:0}),wd2:new THREE.MeshStandardMaterial({map:wood2,color:0xd9c3b8,roughness:.55}),dk:new THREE.MeshStandardMaterial({color:0x1d1710,roughness:.8}),
+    gl:new THREE.MeshStandardMaterial({color:0x2b3b44,metalness:.2,roughness:.05,envMapIntensity:1.2}),ch:mk({color:0xb8a470,metalness:.85,roughness:.35}),lk};
+  return TELM;}
+/* 경통 방향: it._ay(좌우, 라디안) · it._ae(위아래), 초점 it._df(디옵터 1/거리) 만큼 드로 튜브가 빠짐 */
+function telAim(g,it){const T=g&&g.userData.tel;if(!T)return;T.yawG.rotation.y=it._ay||0;T.tilt.rotation.z=it._ae==null?.05:it._ae;const dr=g.userData.telDraw;if(dr)dr.position.x=-Math.min(.03,(it._df||0)*.012);}
 function build(T,dm,it){const M=MB;
   const g=new THREE.Group(),c=new THREE.Color(T.color),mat=M({color:c,roughness:.6}),dk=M({color:c.clone().multiplyScalar(.85),roughness:.65});
   const hm=M({color:0x9a9da1,metalness:.6,roughness:.3}),{w,d,h}=dm;
@@ -548,6 +570,50 @@ function build(T,dm,it){const M=MB;
     const tp=new THREE.Mesh(new THREE.CylinderGeometry(.026,.026,.006,32),ogl);tp.position.y=.162+.003;g.add(tp);
     const bl=new THREE.Mesh(new THREE.CircleGeometry(.05,24),M({color:0xfff1d6,emissive:0xffb35a,emissiveIntensity:.9}));bl.rotation.x=Math.PI/2;bl.position.y=.12;g.add(bl);
     if(!MOBV&&!FEWL){const pl=new THREE.PointLight(0xffa04a,.28,1.6,1.8);pl.position.y=.1;g.add(pl);}{const gw=mkGlow(.22);gw.position.y=.12;g.add(gw);}
+  }else if(T.kind==='telescope'){
+    // v270 황동 망원경(길이 40cm) + 나무 삼각대: 황동 경통·드로 튜브 2단·널링 링, 체인 달린 대물 뚜껑, 접이식 나무 다리·황동 밴드·발굽·다리 체인
+    const S=telMats(),br=S.br,brD=S.brD,wd=S.wd,dk=S.dk,gl=S.gl,HA=.33;
+    const yawG=new THREE.Group();yawG.position.y=0;g.add(yawG);const tilt=new THREE.Group();tilt.position.y=HA;yawG.add(tilt);
+    const tb=(r1,r2,x0,x1,m,par,seg)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,x1-x0,seg||32),m);q.rotation.z=-Math.PI/2;q.position.x=(x0+x1)/2;q.castShadow=true;(par||tilt).add(q);return q;};
+    // 경통(대물 쪽 +x) — 후드 슬리브·본통·이음 링
+    tb(.0262,.0262,.158,.2,br);tb(.0272,.0272,.194,.2,br);tb(.0236,.0236,-.045,.158,br);tb(.0262,.0262,.15,.158,brD);tb(.0252,.0252,-.058,-.045,br);tb(.0228,.0252,-.064,-.058,brD);
+    const lens=new THREE.Mesh(new THREE.CircleGeometry(.0225,28),gl);lens.rotation.y=Math.PI/2;lens.position.x=.188;tilt.add(lens);
+    const rim=new THREE.Mesh(new THREE.RingGeometry(.0222,.0262,28),dk);rim.rotation.y=Math.PI/2;rim.position.x=.1885;tilt.add(rim);
+    // 드로 튜브(초점 맞출 때 뒤로 빠짐)
+    const drw=new THREE.Group();tilt.add(drw);g.userData.telDraw=drw;
+    tb(.0192,.0192,-.118,-.02,br,drw);tb(.0206,.0206,-.104,-.096,brD,drw);
+    const kn=tb(.0212,.0212,-.134,-.118,S.kn,drw,40);
+    tb(.0158,.0158,-.19,-.128,br,drw);tb(.0172,.0172,-.168,-.161,brD,drw);tb(.0142,.0158,-.196,-.19,brD,drw);
+    tb(.0135,.0135,-.214,-.196,br,drw);tb(.0164,.0164,-.222,-.212,br,drw);
+    const ey=new THREE.Mesh(new THREE.CircleGeometry(.006,18),dk);ey.rotation.y=-Math.PI/2;ey.position.x=-.2222;drw.add(ey);
+    // 대물 뚜껑 + 체인(대물 링 아래에서 늘어짐)
+    const chainAt=(a,b,n,par)=>{const lk=S.lk;n=Math.max(n,Math.round(a.distanceTo(b)/.0052));for(let i=0;i<n;i++){const t=(i+.5)/n,p=a.clone().lerp(b,t);p.y-=Math.sin(t*Math.PI)*a.distanceTo(b)*.08;const m=new THREE.Mesh(lk,S.ch);m.position.copy(p);m.lookAt(a.clone().lerp(b,t+.01));if(i%2)m.rotateZ(Math.PI/2);par.add(m);}};
+    const capY=-.072;chainAt(new THREE.Vector3(.195,-.026,0),new THREE.Vector3(.2,capY+.018,0),7,tilt);
+    const cap=new THREE.Group();cap.position.set(.2,capY,0);cap.rotation.z=.35;tilt.add(cap);
+    {const c1=new THREE.Mesh(new THREE.CylinderGeometry(.0285,.0285,.007,30),br);c1.rotation.z=Math.PI/2;c1.castShadow=true;cap.add(c1);const c2=new THREE.Mesh(new THREE.CylinderGeometry(.0262,.0262,.011,30),brD);c2.rotation.z=Math.PI/2;c2.position.x=-.004;cap.add(c2);}
+    // 받침: U자 요크 + 가로 볼트 + 기둥 + 나비 나사
+    bx(.03,.006,.03,brD,0,HA-.0262,0,yawG,true);for(const sz of[-1,1]){bx(.022,.03,.004,br,0,HA-.016,sz*.0255,yawG,true);const bo=new THREE.Mesh(new THREE.CylinderGeometry(.0045,.0045,.008,6),brD);bo.rotation.x=Math.PI/2;bo.position.set(0,HA-.012,sz*.031);yawG.add(bo);}
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(.0065,.0075,.05,14),br);post.position.y=HA-.055;post.castShadow=true;yawG.add(post);
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.012,18),br);col.position.y=.277;g.add(col);
+    const ts=new THREE.Mesh(new THREE.CylinderGeometry(.0035,.0035,.016,8),brD);ts.rotation.z=Math.PI/2;ts.position.set(.016,.279,0);g.add(ts);const tsh=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.004,12),br);tsh.rotation.z=Math.PI/2;tsh.position.set(.025,.279,0);g.add(tsh);
+    // 삼각대 머리: 황동 원판 + 세 갈래 힌지
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.034,.036,.012,36),br);hub.position.y=.265;hub.castShadow=true;g.add(hub);
+    const top=.259,FR=.125,FY=.004;
+    for(let k=0;k<3;k++){const a=k*Math.PI*2/3+Math.PI/6,ca=Math.cos(a),sa=Math.sin(a);
+      const lug=new THREE.Group();lug.position.set(ca*.036,top,sa*.036);lug.rotation.y=-a;g.add(lug);
+      for(const s of[-1,1])bx(.016,.022,.004,br,.004,-.006,s*.0145,lug,true);const pin=new THREE.Mesh(new THREE.CylinderGeometry(.0042,.0042,.037,6),brD);pin.rotation.x=Math.PI/2;pin.position.set(.004,-.004,0);lug.add(pin);
+      // 다리: 바깥 판 두 장 + 안쪽 미닫이 판(두 단), 위는 힌지, 아래는 황동 밴드·발굽
+      const P0=new THREE.Vector3(ca*.042,top-.008,sa*.042),P1=new THREE.Vector3(ca*FR,FY,sa*FR),L=P0.distanceTo(P1);
+      const leg=new THREE.Group();leg.position.copy(P0);g.add(leg);{const yA=P0.clone().sub(P1).normalize(),rA=new THREE.Vector3(ca,0,sa),zA=rA.addScaledVector(yA,-rA.dot(yA)).normalize(),xA=new THREE.Vector3().crossVectors(yA,zA);leg.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xA,yA,zA));}
+      // leg 로컬: -y 가 발 쪽, x 가 다리 폭(접선), z 가 두께(바깥쪽)
+      for(const s of[-1,1])bx(.009,L*.98,.016,wd,s*.0085,-L*.49,0,leg,true);
+      bx(.008,L*.62,.012,wd,0,-L*.36,-.001,leg,true);bx(.007,L*.5,.011,S.wd2,0,-L*.73,-.001,leg,true);
+      bx(.0015,L*.9,.0165,dk,0,-L*.47,0,leg);
+      const band=(f,hh)=>{bx(.029,hh,.0195,br,0,-L*f,0,leg,true);};band(.66,.014);band(.975,.02);bx(.026,.004,.012,brD,0,-L*.995,0,leg);
+      const kb=new THREE.Mesh(new THREE.CylinderGeometry(.0032,.0032,.011,8),brD);kb.rotation.x=Math.PI/2;kb.position.set(0,-L*.66,.015);leg.add(kb);const kh=new THREE.Mesh(new THREE.CylinderGeometry(.0055,.0055,.004,14),br);kh.rotation.x=Math.PI/2;kh.position.set(0,-L*.66,.021);leg.add(kh);}
+    // 세 다리를 잇는 체인(밴드 높이에서 가운데로 살짝 처짐)
+    g.updateMatrixWorld(true);{const cy=top-(top-FY)*.66,cr=.042+(FR-.042)*.66,ctr=new THREE.Vector3(0,cy-.03,0);for(let k=0;k<3;k++){const a=k*Math.PI*2/3+Math.PI/6;chainAt(new THREE.Vector3(Math.cos(a)*(cr-.004),cy,Math.sin(a)*(cr-.004)),ctr,9,g);}}
+    g.userData.tel={yawG,tilt,HA};telAim(g,it||{});
   }else if(T.kind==='flipclock'){
     // v231 플립 시계: 흰 숫자 카드 두 장 + 크롬 기둥, 지금 한국 시각을 보여 줌
     const cr=M({color:0xd9dcdf,metalness:.85,roughness:.18}),bkm=M({color:0x1d1d1f,roughness:.4}),cw=.088,ch=.078,cd=.07,y0=.1;

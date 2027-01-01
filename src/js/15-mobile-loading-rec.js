@@ -236,5 +236,6 @@ async function recRun(){if(REC.run)return;REC.run=true;const sign=id=>SIGNS.find
 if(REC.on){const go=el('button',null,'● 촬영 시작');go.id='recGo';go.onclick=async()=>{go.remove();for(const n of[3,2,1]){const c=el('div',null,String(n));c.id='recCd';document.body.append(c);await recW(.8);c.remove();}recRun();};const w=()=>{if(typeof LAYOK!=='undefined'&&LAYOK)document.body.append(go);else setTimeout(w,500);};setTimeout(w,1500);}
 
 window.__app={cam:(a,b,c,d,e,f,t)=>{if(!mainOpen)toggleMain();if(walk)setWalk(false);camTo(a,b,c,d,e,f,t||.01);},items:()=>items,st:()=>({mainOpen,mainT,VISITOR,ADMIN,walk}),camera,controls,scene,renderer,W,TL,BL,H,fn:{stackMove,tryMove,stackOf,topUnder,applySize,rotateSel,delSel,select,dimsOf,setItems,supportOf,stoolGather,stoolSplit,snap,dupSel,freeSpot,rotateSel,updateSel,sendAllToStore,sendSeries,blockedB,boxOf,mkBox,parseMemo,fillTops,supTop,gapInfo,setGap,alignSnap,dogTick,dogDo,setPose,sitNearest,personGeo,setMountH,placeFabric,setFull,makeGroup,breakGroup,groupIds,selectGroup,flatOf,diffFlat,getVers,toggleSel,moveMulti,rotateMulti,multiRoots,allSel,setDeskH,toggleFold,reseatBooks,rasterPlace,keepZones,savePos,restorePos,placeNear,snap,load,nrot}};
+window.__app.tel={scopeOpen,scopeClose,telAim,SCP,objs,camTo,cv}; // v270 망원경 시험용
 }
 }
