@@ -830,6 +830,13 @@ function lyRows(g,it,R,cx,z0,s,dz,Y,P,tag,tilt){const rows=[0,1].map(r=>(R[r]||[
     gp.add(me);gp.rotation.y=s>0?0:Math.PI;/* 앞줄: 선반 앞끝에서 2cm 안쪽 선에 앞모서리를 맞춤 · 뒷줄: 기둥 쪽에 맞춤 */gp.position.set(cx+s*x,Y+t_/2+.0005*k,z0+s*(vr?dz-.02-bh/2:.012+bh/2));g.add(gp);};
   back.forEach((o,k)=>put(o,xB[k],0,k));front.forEach((o,k)=>put(o,xF[k],1,k));}
 // 한 줄에 놓을 책들의 가로 위치(보는 사람 왼쪽→오른쪽). 폭이 넘치면 조금씩 겹쳐 놓음
+/* v260: 디스플레이 선반 카테고리 태그 — 노란 정사각 카드, 검정 영문 대문자 condensed, 책 표지처럼 선반 맨 왼쪽에 기대 놓음 */
+const TAGW=.085,TAGMAT={};function shTag(it,key,k){const c=it&&it.cfg&&it.cfg[key];const v=c&&c.T&&c.T[k];return typeof v==='string'&&v.trim()?v.trim().toUpperCase().slice(0,32):'';}
+function tagMat(t){if(TAGMAT[t])return TAGMAT[t];const S=512,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');x.fillStyle='#ffd21f';x.fillRect(0,0,S,S);
+  const words=t.split(/\s+/).filter(Boolean),F=(sz)=>`800 ${sz}px "Oswald","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif`,SQ=.7,maxW=S*.84;let lines=[],sz=150;
+  for(;sz>=40;sz-=6){x.font=F(sz);lines=[];let cur='';for(const w of words){const tr=cur?cur+' '+w:w;if(x.measureText(tr).width*SQ<=maxW||!cur)cur=tr;else{lines.push(cur);cur=w;}}if(cur)lines.push(cur);if(lines.length*sz*1.0<=S*.8&&lines.every(l=>x.measureText(l).width*SQ<=maxW))break;}
+  x.fillStyle='#111';x.textBaseline='middle';x.textAlign='center';const lh=sz*1.0,y0=S/2-(lines.length-1)*lh/2;lines.forEach((l,i)=>{x.save();x.translate(S/2,y0+i*lh);x.scale(SQ,1);x.fillText(l,0,sz*.04);x.restore();});
+  const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;const pap=M({color:0xf2c200,roughness:.8});const m=new THREE.MeshStandardMaterial({map:tx,roughness:.75});return TAGMAT[t]=[pap,pap,pap,pap,m,m];}
 function bkRow(ns,avail,it){const ws=ns.map(n=>bkD(it,n).w),g=.008,W=ws.reduce((a,b)=>a+b,0)+g*(ns.length-1);
   if(W<=avail){let x=-W/2;return ws.map(w=>{const c=x+w/2;x+=w+g;return c;});}
   if(ns.length<2)return[0];const st=(avail-ws[0]/2-ws[ws.length-1]/2)/(ns.length-1);return ws.map((w,i)=>-avail/2+ws[0]/2+i*st);}
@@ -1468,8 +1475,9 @@ function build(T,dm,it){const M=MB;
             for(const q of[-1,1]){const tm=new THREE.Mesh(tg,white);tm.position.set(cx+q*(P.bw/2-.004)+.002,0,z0);tm.castShadow=true;tm.receiveShadow=true;tm.userData.shf=secKey(s,j)+':'+k;g.add(tm);}}
           const nz=new THREE.Vector3(0,-Math.sin(th),Math.cos(th)).multiplyScalar(s*.012);
           if(!cust){for(const dx of[-.22,.2]){const cv=bx(P.bw*.32,L*.78,.006,M({color:new THREE.Color(COVER[Math.floor(rnd()*COVER.length)]),roughness:.6}),cx+dx*P.bw,yb+.01+dy/2+nz.y,(zb+zt)/2+nz.z,g,true);cv.rotation.x=th;}}
-          else{const ns=(bk||[]).filter(n=>BKM[n]),xs=bkRow(ns,P.bw-.02,it),uy=Math.cos(th),uz=Math.sin(th),ny=-Math.sin(th)*s,nz2=Math.cos(th)*s,by=yb+dy/2-uy*L/2,bz=(zb+zt)/2-uz*L/2;
-            ns.forEach((n,i)=>{const b=BKM[n],t_=bkTh(it,n),me=bookMesh(n,t_,s>0?4:5,it),a_=.012+bkD(it,n).h/2,o_=.009+t_/2+i*.0015;if(!me)return;me.userData.bloc=secKey(s,j)+'|m|'+k+'|0|'+i;me.position.set(cx+s*xs[i],by+uy*a_+ny*o_,bz+uz*a_+nz2*o_);me.rotation.x=th;g.add(me);});}
+          else{const tg_=shTag(it,secKey(s,j),k),tOff=tg_?(TAGW+.022)/2:0,ns=(bk||[]).filter(n=>BKM[n]),xs=bkRow(ns,P.bw-.02-(tg_?TAGW+.022:0),it),uy=Math.cos(th),uz=Math.sin(th),ny=-Math.sin(th)*s,nz2=Math.cos(th)*s,by=yb+dy/2-uy*L/2,bz=(zb+zt)/2-uz*L/2;
+            if(tg_){const tm=new THREE.Mesh(new THREE.BoxGeometry(TAGW,TAGW,.003),tagMat(tg_)),a_=.012+TAGW/2,o_=.013;tm.position.set(cx-s*(P.bw/2-.01-TAGW/2),by+uy*a_+ny*o_,bz+uz*a_+nz2*o_);tm.rotation.x=th;if(s<0)tm.rotation.y=0;tm.castShadow=true;tm.userData.shf=secKey(s,j)+':'+k;g.add(tm);}
+            ns.forEach((n,i)=>{const b=BKM[n],t_=bkTh(it,n),me=bookMesh(n,t_,s>0?4:5,it),a_=.012+bkD(it,n).h/2,o_=.009+t_/2+i*.0015;if(!me)return;me.userData.bloc=secKey(s,j)+'|m|'+k+'|0|'+i;me.position.set(cx+s*(xs[i]+tOff),by+uy*a_+ny*o_,bz+uz*a_+nz2*o_);me.rotation.x=th;g.add(me);});}
         }else if(sk_==='drawer'){
           // 깊이 45cm 서랍장: 몸체 + 서랍 앞판 2개 + 손잡이 홈
           const y0=.18,y1=.6,dz=P.sd,zc=z0+s*dz/2,DK=secKey(s,j);
@@ -1929,6 +1937,9 @@ function load(json){const o=typeof json==='string'?JSON.parse(json):json;if(!o||
   if(o.bubSc&&typeof o.bubSc==='object')BUBSC={feed:(v=>isFinite(v)&&v>=.1&&v<1)(+o.bubSc.feed)?+o.bubSc.feed:1,mus:(v=>isFinite(v)&&v>=.1&&v<1)(+o.bubSc.mus)?+o.bubSc.mus:1};
   {const pl=o.pillar;if(pl&&isFinite(pl.z)&&isFinite(pl.w)&&isFinite(pl.d))setPillar(+pl.z,+pl.w,+pl.d);else setPillar(PILLAR0.z,PILLAR0.w,PILLAR0.d);}
   {const R=Array.isArray(o.staff)?staffNorm(o.staff):[];STAFF=R.length?R:STAFF_DEF.map(P=>P.map(p=>p.slice()));}exhParse(o.exh);EXH.door=false;setTimeout(()=>{try{openStartCam();}catch(_){}},0);
+  /* v260: 시스템000 잡지칸의 오른쪽 앞칸(f1)에도 왼쪽(f0)과 같은 높이·개수의 선반을 (책은 비운 채로) */
+  for(const r of o.items)if(r&&r.type==='sys000m'&&r.cfg&&r.cfg.f0&&Array.isArray(r.cfg.f0.L)&&!r.cfg.f1){r.cfg.f1={L:r.cfg.f0.L.map(e=>[e[0],e[1],[]])};if(Array.isArray(r.drDoorK)&&r.drDoorK.includes('f0')&&!r.drDoorK.includes('f1'))r.drDoorK=[...r.drDoorK,'f1'].sort();
+    /* 예전 평선반 위에 따로 올려 두었던 채움용 책 묶음(books40)은 이제 떠 있게 되므로 치움 */const a=(+r.rot||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);o.items=o.items.filter(q=>{if(!q||q.type!=='books40'||!(+q.y>.5))return true;const dx=q.x-r.x,dz=q.z-r.z,lx=dx*ca-dz*sa,lz=dx*sa+dz*ca;return!(lz>0&&lz<.5&&lx>.02&&lx<.86);});}
   renderLib();setItems(o.items);
   memos=(Array.isArray(o.memos)?o.memos:[]).filter(m=>m&&isFinite(m.x0)&&isFinite(m.z1)).map(m=>({id:memoSeq++,x0:+m.x0,z0:+m.z0,x1:+m.x1,z1:+m.z1,text:String(m.text||'').slice(0,500),src:m.src==='all'?'all':'store',last:m.last?String(m.last).slice(0,200):undefined}));drawMemos();renderMemoList();
   const skL=items.find(i=>types[i.type].kind==='sink');
@@ -2199,11 +2210,11 @@ function sysPanel(it,T,body){const P=sysP(T,dimsOf(it),it),secs=[];
   const num=(v,mn,mx,fn,w)=>{const e=el('input');e.type='number';e.min=mn;e.max=mx;e.value=v;e.style.cssText='width:'+(w||58)+'px;font-size:12px';e.onchange=()=>{const x=Math.round(+e.value);if(!isFinite(x)){e.value=v;return;}fn(Math.max(mn,Math.min(mx,x)));};return e;};
   const lo=ndr(it,s,j)?15:67.5,avail=P.bw-.02;
   // 책 고르기: 선반 폭(약 80cm) 안에 들어가는 만큼 추가, 이미 어딘가 놓인 책은 ✓ 표시하고 고를 수 없음
-  const bkPick=(cur,set,_a,pad)=>{const w=el('div');w.style.cssText='width:100%;'+(pad?'':'padding-left:56px')+';display:flex;flex-direction:column;gap:3px;margin-top:3px';const used=placedBooks();
-    const opt=(n,base)=>{const b=BKM[n],mine=base.includes(n),fits=bkW(base.filter(x=>x!==n).concat([n]),it)<=avail+1e-6;const dis=(used.has(n)&&!mine)||!fits;return[n,(used.has(n)?'✓ ':'')+b.t+` (${b.w}mm)`+(!fits&&!used.has(n)?' · 자리 부족':''),dis];};
+  const bkPick=(cur,set,_a,pad)=>{const AV=typeof _a==='number'?_a:avail;const w=el('div');w.style.cssText='width:100%;'+(pad?'':'padding-left:56px')+';display:flex;flex-direction:column;gap:3px;margin-top:3px';const used=placedBooks();
+    const opt=(n,base)=>{const b=BKM[n],mine=base.includes(n),fits=bkW(base.filter(x=>x!==n).concat([n]),it)<=AV+1e-6;const dis=(used.has(n)&&!mine)||!fits;return[n,(used.has(n)?'✓ ':'')+b.t+` (${b.w}mm)`+(!fits&&!used.has(n)?' · 자리 부족':''),dis];};
     const mk=(v,base,onv,first)=>{const e=el('select');e.style.cssText='font-size:12px;max-width:100%';const o0=el('option',null,first);o0.value='';e.append(o0);for(const b of BOOKS){const[n,l,dis]=opt(b.n,base);const o=el('option',null,l);o.value=n;if(dis&&n!==v)o.disabled=true;if(n===v)o.selected=true;e.append(o);}e.onchange=()=>onv(e.value?+e.value:0);return e;};
     cur.forEach((n,q)=>w.append(mk(n,cur.filter((_,k)=>k!==q),v=>{const c=cur.slice();if(v)c[q]=v;else c.splice(q,1);set(c);},'— 빼기 —')));
-    const left=avail-bkW(cur,it)-(cur.length?.008:0),can=BOOKS.some(b=>!used.has(b.n)&&bkD(it,b.n).w<=left+1e-6);
+    const left=AV-bkW(cur,it)-(cur.length?.008:0),can=BOOKS.some(b=>!used.has(b.n)&&bkD(it,b.n).w<=left+1e-6);
     if(can)w.append(mk(0,cur,v=>{if(v)set(cur.concat([v]));},'+ 책 추가'));
     const n_=el('div',null,`${cur.length}권 · 남은 폭 ${Math.max(0,Math.round(left*1000))}mm`);n_.style.cssText=sm;w.append(n_);return w;};
   row('선반 수',sel([1,2,3,4,5].map(n=>[n,n+'단']),L.length,v=>edit(()=>{const c=cfgOf();v=+v;while(c.L.length>v)c.L.pop();while(c.L.length<v){const t=c.L.length?c.L[c.L.length-1][0]:lo-45;c.L.push([Math.min(H-8,t+45),'f',[]]);}},1)));
@@ -2214,7 +2225,8 @@ function sysPanel(it,T,body){const P=sysP(T,dimsOf(it),it),secs=[];
     const r=row((i+1)+'단',dn,hin,up,el('span',null,'cm'),
       sel([['f','평선반'],['d','디스플레이 선반']],e.t==='mag'?'d':'f',v=>edit(()=>{const q=cfgOf().L[i];q[1]=v;if(!q[2])q[2]=[];if(v==='d'&&q.length>3)q.length=3;if(v==='f')q[2]=[];},1)));
     if(SYSSHF===i+1){r.style.background='rgba(255,200,60,.18)';r.style.borderRadius='6px';}
-    if(e.t==='mag'&&e.cust){const w=bkPick(e.bk||[],v=>edit(()=>{cfgOf().L[i][2]=v;}),'최대 폭');r.after(w);}
+    if(e.t==='mag'&&e.cust){const w=bkPick(e.bk||[],v=>edit(()=>{cfgOf().L[i][2]=v;}),P.bw-.02-(shTag(it,key,i+1)?TAGW+.022:0));r.after(w);
+      {const tr=el('div');tr.style.cssText='width:100%;padding-left:56px;display:flex;gap:4px;align-items:center;margin-top:3px';const lb=el('span',null,'카테고리 태그');lb.style.cssText=sm;const ti=el('input');ti.placeholder='영문 (예: SCRIPTS)';ti.maxLength=32;ti.value=shTag(it,key,i+1);ti.style.cssText='font-size:12px;width:150px;text-transform:uppercase';ti.oninput=()=>{ti.value=ti.value.replace(/[^A-Za-z0-9 &\-\/'.]/g,'');};ti.onchange=()=>edit(()=>{const c=cfgOf(),v=ti.value.trim().toUpperCase();if(v){c.T=c.T||{};c.T[i+1]=v;}else if(c.T){delete c.T[i+1];if(!Object.keys(c.T).length)delete c.T;}},1);const hn=el('span',null,'노란 카드가 선반 맨 왼쪽에 붙어요');hn.style.cssText=sm;tr.append(lb,ti,hn);w.before(tr);}}
     else if(e.t==='flat'&&e.cust){const w=el('div');w.style.cssText='width:100%;padding-left:56px';const R=e.rows||[[],[]];['뒷줄','앞줄'].forEach((lab,q)=>{const l=el('div',null,lab+' (눕혀 놓기)');l.style.cssText=sm+';margin-top:3px';w.append(l,bkPick(R[q]||[],v=>edit(()=>{const c=cfgOf().L[i];const rr=(c[3]||[[],[]]).map(x=>(x||[]).slice());rr[q]=v;c[3]=rr;if(!rr[0].length&&!rr[1].length)c.length=3;},1),null,1));if(q===1)w.append(alBtns(it,key+'|f|'+(i+1),edit));if(q===0){const tk=key+':'+(i+1),on=Array.isArray(it.cbTilt)&&it.cbTilt.includes(tk),tb=el('button','b'+(on?' on':''),on?'뒷줄 45° 세움 ✓':'뒷줄 45°로 세우기');tb.style.cssText='font-size:11.5px;margin-top:3px';tb.onclick=()=>edit(()=>{let T_=(it.cbTilt||[]).filter(x=>x!==tk);if(!on)T_.push(tk);if(T_.length)it.cbTilt=T_;else delete it.cbTilt;});w.append(tb);}});r.after(w);}
     else if(e.t==='mag'){const w=el('div',null,'책을 고르려면 선반 높이나 종류를 한 번 바꾸거나 아래 버튼을 눌러 주세요');w.style.cssText=sm+';padding-left:56px';r.after(w);const b=el('button','b','이 디스플레이 선반에 책 놓기');b.style.cssText='margin-left:56px;margin-top:3px';b.onclick=()=>edit(()=>{cfgOf();});w.after(b);}});
   // DOM 순서 맞추기: row()가 box 끝에 붙으므로 책 선택칸은 after()로 각 단 바로 밑에 놓임
