@@ -30,7 +30,7 @@ body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto
 #sel.float{box-shadow:0 10px 32px rgba(0,0,0,.28);border-color:#39c12a}
 .panel.shut .pb{display:none}.panel.shut .ph{border-bottom:0}
 .pb{padding:10px 12px;overflow:auto}
-#lib{left:12px;top:12px;width:236px;max-height:calc(50% - 18px)}
+#lib{left:12px;top:12px;width:236px;max-height:calc(50% - 18px)} #exP{left:12px;top:60px;width:236px;max-height:calc(50% - 18px)}
 #ctl{right:12px;top:12px;width:224px;max-height:calc(58% - 18px)}
 #sel{right:12px;bottom:46px;width:224px;max-height:calc(42% - 52px)}
 #verList{margin-top:6px}.ver{border:1px solid var(--line);border-radius:7px;padding:6px 7px;margin-bottom:5px;background:var(--btn)}.ver b{display:block;word-break:break-all}.ver small{color:var(--sub)}.ver .vb{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:4px}.ver .vb .b{min-height:24px;padding:2px 0;text-align:center;font-size:11px}
@@ -186,6 +186,8 @@ setTimeout(function(){if(!window.__v192ok&&W&&X.style.display!=='block')W.style.
   </div>
 </aside>
 
+<aside id="exP" class="panel adm shut"><button class="ph" data-p="exP">온라인 전시장 <i>펼치기</i></button><div class="pb"><div id="staffP"></div></div></aside>
+
 <section id="ctl" class="panel">
   <button class="ph" data-p="ctl"><span class="adm-t">보기 · 문 · 배치</span><span class="vis-t">보기 옵션</span> <i>접기</i></button>
   <div class="pb">
@@ -224,7 +226,7 @@ setTimeout(function(){if(!window.__v192ok&&W&&X.style.display!=='block')W.style.
     <select class="t" id="sunD" aria-label="창 방향"><option value="180">창: 남향</option><option value="135">창: 남동향</option><option value="225">창: 남서향</option><option value="90">창: 동향</option><option value="270">창: 서향</option><option value="0">창: 북향</option></select></div>
     <h4 class="adm">배경 밝기 <span id="bgV">5 / 10</span></h4>
     <input class="adm" type="range" id="bg" min="0" max="10" step="1" value="5" aria-label="배경 밝기">
-    <div class="adm"><h4>시트 관리 · 방문 통계</h4><div class="grid" style="margin-bottom:6px"><button class="b" id="bReview">📍 추천·방명록 검토</button><button class="b" id="bStats">📊 방문 통계</button></div></div><div class="adm"><h4>게시 (방문자 화면)</h4><div id="pubSt" style="font-size:11.5px;color:var(--sub);margin-bottom:5px">게시 상태를 확인하는 중…</div><div class="grid"><button class="b pri" id="bPub2">📢 지금 배치 게시</button><button class="b" id="bVis2">👁 방문자 화면 보기</button><button class="b" id="bPubBack">이전 게시본으로</button><button class="b" id="bPubLoad" title="방문자에게 보이는 게시본을 편집 화면으로 가져와요">게시본 불러오기</button><button class="b" id="bPubHist" title="게시할 때 남긴 기록을 보고 골라 불러오거나 다시 게시해요">🗂 게시 기록</button><button class="b" id="bPubSync" title="지금 게시본을 홈페이지(sojanggak.github.io)에도 보내요">🌐 홈페이지에 반영</button><button class="b" id="bStaffFix" title="가림 구역(렉·싱크대·냉장고·상자 등) 집기를 11월 27일 저장본에서 다시 넣어요">빠진 집기 복구</button><button class="b" id="bPubJson">홈페이지용 layout.json</button></div><h4>온라인 전시장</h4><div id="staffP"></div><h4>중간 기둥 (#153 옆) 치수</h4><div id="pilP"></div>
+    <div class="adm"><h4>시트 관리 · 방문 통계</h4><div class="grid" style="margin-bottom:6px"><button class="b" id="bReview">📍 추천·방명록 검토</button><button class="b" id="bStats">📊 방문 통계</button></div></div><div class="adm"><h4>게시 (방문자 화면)</h4><div id="pubSt" style="font-size:11.5px;color:var(--sub);margin-bottom:5px">게시 상태를 확인하는 중…</div><div class="grid"><button class="b pri" id="bPub2">📢 지금 배치 게시</button><button class="b" id="bVis2">👁 방문자 화면 보기</button><button class="b" id="bPubBack">이전 게시본으로</button><button class="b" id="bPubLoad" title="방문자에게 보이는 게시본을 편집 화면으로 가져와요">게시본 불러오기</button><button class="b" id="bPubHist" title="게시할 때 남긴 기록을 보고 골라 불러오거나 다시 게시해요">🗂 게시 기록</button><button class="b" id="bPubSync" title="지금 게시본을 홈페이지(sojanggak.github.io)에도 보내요">🌐 홈페이지에 반영</button><button class="b" id="bStaffFix" title="가림 구역(렉·싱크대·냉장고·상자 등) 집기를 11월 27일 저장본에서 다시 넣어요">빠진 집기 복구</button><button class="b" id="bPubJson">홈페이지용 layout.json</button></div><h4>중간 기둥 (#153 옆) 치수</h4><div id="pilP"></div>
 <h4>배치</h4>
     <div class="grid">
       <button class="b" id="bSave">저장</button>
@@ -260,7 +262,7 @@ setTimeout(function(){if(!window.__v192ok&&W&&X.style.display!=='block')W.style.
   <div class="pb" id="selBody"><span style="color:var(--sub)">가구를 클릭하면 여기에 정보가 나와요.</span></div>
 </section>
 
-<div id="ur"><button class="b adm pri" id="bPub" title="지금 배치를 방문자 화면에 게시">📢 게시</button><button class="b adm" id="bVis" title="방문자에게 보이는 화면 미리보기">👁 방문자 화면</button><button class="b adm" id="bUndo" title="Ctrl/⌘+Z">↶ 실행 취소</button><button class="b adm" id="bRedo" title="Ctrl/⌘+Shift+Z">↷ 다시 실행</button><button class="b" id="bMemo" style="display:none" title="평면도에 영역을 그리고 메모로 자동 배치">✎ 메모</button><button class="b" id="bMusic" title="배경음악">♪ 음악</button><button class="b adm" id="bLock" title="가구가 선택·이동되지 않게 잠그고 시점만 움직여요">🔓 잠금</button></div>
+<div id="ur"><button class="b adm pri" id="bPub" title="지금 배치를 방문자 화면에 게시">📢 게시</button><button class="b adm" id="bVis" title="방문자에게 보이는 화면 미리보기">👁 방문자 화면</button><button class="b adm" id="bUndo" title="Ctrl/⌘+Z">↶ 실행 취소</button><button class="b adm" id="bRedo" title="Ctrl/⌘+Shift+Z">↷ 다시 실행</button><button class="b" id="bMemo" style="display:none" title="평면도에 영역을 그리고 메모로 자동 배치">✎ 메모</button><button class="b" id="bMusic" title="배경음악">♪ 음악</button><button class="b adm" id="bStore" title="보관 공간을 펼쳐 그 안의 가구를 불러와요. 접어 두면 가구를 불러오지 않아 가벼워요">📦 보관 공간</button><button class="b adm" id="bLock" title="가구가 선택·이동되지 않게 잠그고 시점만 움직여요">🔓 잠금</button></div>
 <section id="mus" hidden><div class="mh"><b>배경음악</b><span id="musNow">재생 목록이 비어 있어요</span><button class="b" id="musX" aria-label="닫기">닫기</button></div>
   <div class="mctl"><button class="b" id="musPrev" aria-label="이전 곡">⏮</button><button class="b pri" id="musPlay" aria-label="재생">▶</button><button class="b" id="musNext" aria-label="다음 곡">⏭</button>
   <button class="b" id="musShuf" aria-label="섞어 듣기">섞기</button><button class="b" id="musRep" aria-label="반복">전체 반복</button><input type="range" id="musVol" min="0" max="1" step="0.05" value="0.6" aria-label="음량"></div>
@@ -379,7 +381,7 @@ floor.rotation.x=-Math.PI/2;floor.position.set(W/2,0,TL/2);floor.receiveShadow=t
 // ---------------- 보관 공간 (왼쪽 벽 바깥) ----------------
 const ST={x0:-4.3,x1:-.8,z0:.3,z1:12.55},STMID=(ST.x1+0)/2,NEED=ST; // '배치 필요' 구역은 없앰(보관 공간과 같은 범위로 취급) // 중심 x가 STMID보다 작으면 보관 공간
 const isStoreX=x=>x<STMID;
-const storeG=new THREE.Group();scene.add(storeG);storeG.visible=false;
+var STOREON=false;const storeG=new THREE.Group();scene.add(storeG);storeG.visible=false;
 {const scene=storeG;const sw=ST.x1-ST.x0,sl=ST.z1-ST.z0,stTex=tex((g,s)=>{g.fillStyle='#c9d6cf';g.fillRect(0,0,s,s);g.fillStyle='#b3c3ba';g.fillRect(0,0,s,3);g.fillRect(0,0,3,s);});stTex.repeat.set(sw/.5,sl/.5);
   const sf=new THREE.Mesh(new THREE.PlaneGeometry(sw,sl),M({map:stTex,roughness:.9}));sf.rotation.x=-Math.PI/2;sf.position.set((ST.x0+ST.x1)/2,-.002,(ST.z0+ST.z1)/2);sf.receiveShadow=true;scene.add(sf);
   const pts=[[ST.x0,ST.z0],[ST.x1,ST.z0],[ST.x1,ST.z1],[ST.x0,ST.z1],[ST.x0,ST.z0]].map(([x,z])=>new THREE.Vector3(x,.004,z));scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x4f7a66})));
@@ -1786,7 +1788,9 @@ function build(T,dm,it){const M=MB;
 let items=[],nextId=1,selId=null;const objs=new Map();
 const furnRoot=new THREE.Group();scene.add(furnRoot);
 function defaultItems(){const a=[];for(let i=0;i<8;i++)a.push({type:'cab800',x:.2,z:BL+.45+.8*i,rot:90,y:0});a.push({type:'cab1200',x:W-.2,z:4.0,rot:-90,y:0});a.push({type:'sys000',x:W/2,z:8.95,rot:90,y:0},{type:'sys000',x:W/2,z:10.85,rot:90,y:0});a.push({type:'box3',x:W-.3,z:11.0,rot:0,y:0},{type:'box4',x:W-.3,z:11.5,rot:0,y:0},{type:'box5',x:W-.3,z:12.1,rot:0,y:0});return a;}
-function addObj(it){seatClearSoon();if(!it.uid)it.uid=Math.max(0,...items.map(q=>q.uid||0))+1;const g=build(types[it.type],dimsOf(it),it);if(!INST_SKIP.has(it.type))instify(g);g.userData.fid=it.id;g.traverse(o=>{if(o.isMesh)o.userData.fid=it.id;else if(o.isLine||o.isPoints)o.raycast=()=>{};});if(it.lum&&it.lum!==1)g.traverse(o=>{if(o.isLight)o.intensity*=it.lum;else if(o.userData&&o.userData.glow&&o.material)o.material.opacity=Math.min(1,o.material.opacity*it.lum);});furnRoot.add(g);objs.set(it.id,g);sync(it);} /* v233: 가구 속 선(악기 줄 등)은 클릭에 걸리지 않게 — 선은 1m 둘레까지 잡혀서 #280 위 물건과 막대 조명을 가로막았음 */
+function addObj(it){seatClearSoon();if(!it.uid)it.uid=Math.max(0,...items.map(q=>q.uid||0))+1;
+  /* v267: 보관 공간을 접어 두면 그 안의 가구는 만들지 않고 빈 자리표만 둠(화면·CPU 절약) */if(!STOREON&&isStoreX(it.x)){const g=new THREE.Group();g.userData.fid=it.id;g.userData.lazy=1;furnRoot.add(g);objs.set(it.id,g);g.position.set(it.x,it.y||0,it.z);g.rotation.y=it.rot*Math.PI/180;return;}
+  const g=build(types[it.type],dimsOf(it),it);if(!INST_SKIP.has(it.type))instify(g);g.userData.fid=it.id;g.traverse(o=>{if(o.isMesh)o.userData.fid=it.id;else if(o.isLine||o.isPoints)o.raycast=()=>{};});if(it.lum&&it.lum!==1)g.traverse(o=>{if(o.isLight)o.intensity*=it.lum;else if(o.userData&&o.userData.glow&&o.material)o.material.opacity=Math.min(1,o.material.opacity*it.lum);});furnRoot.add(g);objs.set(it.id,g);sync(it);} /* v233: 가구 속 선(악기 줄 등)은 클릭에 걸리지 않게 — 선은 1m 둘레까지 잡혀서 #280 위 물건과 막대 조명을 가로막았음 */
 /* v251: 앉은 사람의 몸통이 책상·테이블 상판에 걸리면 그만큼 뒤로 물러 앉힘 (데이터는 그대로, 화면에서만) */
 /* v263: 책상 위 손이 노트북·물건을 뚫지 않게 — 손 아래 가장 높은 면을 찾아 손목을 올림 */
 const HLIFT=new WeakMap();
@@ -1802,7 +1806,7 @@ function seatClear(){try{const bb=new THREE.Box3(),tmp=new THREE.Box3();for(cons
       const d=ax?(fx>0?tor.max.x-bb.min.x:bb.max.x-tor.min.x):(fz>0?tor.max.z-bb.min.z:bb.max.z-tor.min.z);const side=ax?Math.min(tor.max.z,bb.max.z)-Math.max(tor.min.z,bb.min.z):Math.min(tor.max.x,bb.max.x)-Math.max(tor.min.x,bb.min.x);if(side>.04&&d>0&&d<.25)pen=Math.max(pen,d);});}
   if(pen>0){const k=Math.min(.16,pen+.02),sx=fx*k,sz=fz*k;g.position.x-=sx;g.position.z-=sz;g.userData.sc=[sx,sz];}}}catch(e){console.warn('seatClear',e);}clearTimeout(handLift.t);handLift.t=setTimeout(handLift,120);}
 function rebuild(it){const o=objs.get(it.id);if(o)furnRoot.remove(o);objs.delete(it.id);addObj(it);if(types[it.type]&&types[it.type].kind==='screen')projRefresh();}
-function sync(it){const g=objs.get(it.id);if(!g)return;g.position.set(it.x,it.y||0,it.z);g.rotation.y=it.rot*Math.PI/180;if(it.id===selId)updateSel();if(types[it.type]&&types[it.type].kind==='screen')projRefresh();}
+function sync(it){const g=objs.get(it.id);if(!g)return;if(g.userData.lazy?!isStoreX(it.x)||STOREON:(!STOREON&&isStoreX(it.x)&&it.id!==selId)){rebuild(it);return;}g.position.set(it.x,it.y||0,it.z);g.rotation.y=it.rot*Math.PI/180;if(it.id===selId)updateSel();if(types[it.type]&&types[it.type].kind==='screen')projRefresh();}
 let PRJ_T=0;function projRefresh(){clearTimeout(PRJ_T);PRJ_T=setTimeout(()=>{for(const p of items)if(p.on&&types[p.type].kind==='projector')rebuild(p);},30);}
 function setItems(list){for(const g of objs.values())furnRoot.remove(g);objs.clear();items=[];nextId=1;
   for(const r of list){if(!r||!types[r.type])continue;const it={id:nextId++,type:r.type,x:+r.x||0,z:+r.z||0,rot:+r.rot||0,y:clampN(r.y||0,0,H)};
@@ -2090,7 +2094,8 @@ const STAFF_KEEP=new Set(['polepart','fabricscreen']);
 const inStaff=(x,z,m)=>!!STAFF&&staffPolys().some(P=>inPolyS(P,x,z)||(m&&dPolyEdge(P,x,z)<m));
 function stripStaff(str){return str;try{const o=JSON.parse(str);if(!Array.isArray(o.staff)||!o.staff.length)return str;const S0=STAFF;STAFF=staffNorm(o.staff);const T=o.types||{};o.items=o.items.filter(i=>{const k=(T[i.type]||types[i.type]||{}).kind;return!(inStaff(i.x,i.z)&&!STAFF_KEEP.has(k));});STAFF=S0;return JSON.stringify(o);}catch(e){return str;}}
 let VISITOR=true,PREVIEW=false,ADMIN=false; // 처음엔 방문자 화면. 소유자·편집자가 확인되면 관리자 화면으로
-function setVisitor(v){VISITOR=v;document.body.classList.toggle('visitor',v);storeG.visible=!v;try{staffBuild();}catch(e){}if(v){setLock(true);if(selId!=null)select(null);}}
+function setStore(on){STOREON=!!on;storeG.visible=STOREON&&!VISITOR;for(const it of items)if(isStoreX(it.x)){const g=objs.get(it.id);if(!g||(!!g.userData.lazy)===!STOREON)continue;rebuild(it);}try{staffBuild();}catch(_){}const b=document.getElementById('bStore');if(b){b.classList.toggle('on',STOREON);b.textContent=STOREON?'📦 보관 공간 접기':'📦 보관 공간';}}
+function setVisitor(v){VISITOR=v;document.body.classList.toggle('visitor',v);storeG.visible=STOREON&&!v;try{staffBuild();}catch(e){}if(v){setLock(true);if(selId!=null)select(null);}}
 function changed(){if(VISITOR)return;autosave();window.__cloudDirty&&window.__cloudDirty();}
 
 // ---------------- 선택 표시 ----------------
@@ -2880,6 +2885,9 @@ let locked=true; // 열 때마다 항상 잠긴 상태로 시작
 function setLock(v){if(!v&&VISITOR){v=true;if(typeof ADMIN!=='undefined'&&!ADMIN&&!PREVIEW)try{toast('관리자인지 확인하는 중이에요 · 잠시 뒤 다시 눌러 주세요');}catch(_){}else if(PREVIEW)try{toast('방문자 미리보기 중에는 잠금을 풀 수 없어요');}catch(_){}}locked=v;try{localStorage.setItem('sjg_lock',v?'1':'0');}catch(e){}const b=$('bLock');b.classList.toggle('on',v);b.textContent=v?'🔒 잠김':'🔓 잠금';if(v&&selId!=null)select(null);}
 $('bLock').onclick=()=>{setLock(!locked);toast(locked?'배치를 잠갔어요 · 끌면 시점만 움직여요':'잠금을 풀었어요 · 가구를 옮길 수 있어요');};setLock(locked);
 document.querySelectorAll('.ph[data-p]').forEach(b=>b.onclick=()=>{const p=b.parentElement;p.classList.toggle('shut');b.querySelector('i').textContent=p.classList.contains('shut')?'펼치기':'접기';});
+/* v267: '온라인 전시장' 창은 가구 창 바로 아래에 붙음 */function placeExP(){const e=$('exP'),l=$('lib');if(!e||!l)return;const r=l.getBoundingClientRect();e.style.top=Math.round(r.bottom+8)+'px';e.style.maxHeight='calc(100% - '+Math.round(r.bottom+20)+'px)';e.style.left=Math.round(r.left)+'px';e.style.width=Math.round(r.width)+'px';}
+try{new ResizeObserver(placeExP).observe($('lib'));}catch(_){}addEventListener('resize',placeExP);setTimeout(placeExP,0);
+$('bStore').onclick=()=>{setStore(!STOREON);toast(STOREON?'보관 공간을 펼쳤어요 · 보관된 가구를 불러왔어요':'보관 공간을 접었어요 · 보관된 가구는 불러오지 않아요');};
 {for(const id of['lib','ctl']){$(id).classList.add('shut');$(id).querySelector('i').textContent='펼치기';}}
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
 
@@ -3677,7 +3685,7 @@ function tick0(now){
   const p=camera.position;sky.visible=p.x>-1.5&&p.x<W+1.5&&p.z>-2&&p.z<TL+4&&p.y<H+.3; // 창밖 풍경은 건물 안(또는 바로 앞)에서 볼 때만
   leftG.visible=p.x>-.02;rightG.visible=p.x<W+.02;backG.visible=corrMode||p.z<TL+.02;corrHide.visible=corrMode||(p.z<TL+.02&&p.y<H+.01)||(p.z>CZ0&&p.z<CZ1&&p.y<CH&&p.x>CX0&&p.x<CX1&&corrMode);
   if(hiList.length){const k=.5+.25*Math.sin(now/260);for(const hg of hiList)hg.traverse(o=>{if(o.isMesh&&o.userData.m0)o.material.emissiveIntensity=k;});selHelper.material.opacity=.6+.4*Math.sin(now/260);}
-  const above=p.y>H-.01;ceilMat.opacity=1;ceilMat.visible=!above;for(const o of ceilFix.children)if(!o.isLight)o.visible=!above;storeG.visible=!VISITOR;if(SINKLN)SINKLN.visible=!VISITOR&&SINKIN;if(SINKCAP)SINKCAP.visible=PIPEON;
+  const above=p.y>H-.01;ceilMat.opacity=1;ceilMat.visible=!above;for(const o of ceilFix.children)if(!o.isLight)o.visible=!above;storeG.visible=STOREON&&!VISITOR;if(SINKLN)SINKLN.visible=!VISITOR&&SINKIN;if(SINKCAP)SINKCAP.visible=PIPEON;
   if(CORRSH.length&&(mainT>.3||p.z<TL-.05)){for(const m of CORRSH){m.receiveShadow=true;if(m.material)m.material.needsUpdate=true;}CORRSH.length=0;}
   const dl=$('dist');if(distMid&&distLine.visible){tmp.copy(distMid).project(camera);if(tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1){dl.hidden=false;dl.style.left=((tmp.x+1)/2*innerWidth)+'px';dl.style.top=((1-tmp.y)/2*innerHeight)+'px';}else dl.hidden=true;}else dl.hidden=true;
   try{exhTick(dt);}catch(_){}/* v263: 전시장 안·창가에 앉아 있을 땐 바깥 안내판·말풍선 움직임을 쉬게 함 */const qz=window.QZ,qk=(tick.qk=(tick.qk||0)+1);if(!qz||!EXIN())dogTick(dt,now);if(!qz)spkTick();if(!qz||qk%10===0)signTick();camTwTick(dt);
@@ -4388,7 +4396,7 @@ function staffBuild(){SNAPC=null;for(const it of items){const k=types[it.type]&&
 const EXDH=2.12,EXCOL=[['밝은 주황','#ff9a3c'],['흰색','#fefefc'],['연한 회색','#d9d9d6'],['짙은 회색','#5b5d60'],['검은색','#1c1c1c'],['노란색','#ffd400'],['연노란색','#fff3b0']];
 var EXWMAT=null,EXFMAT=null,EXBMAT=null;
 function EXWM(){if(!EXWMAT)EXWMAT=new THREE.MeshStandardMaterial({color:0xfefefc,roughness:.93,side:THREE.DoubleSide});EXWMAT.color.set(EXH.wc||'#fefefc');return EXWMAT;}
-function EXBM(){if(!EXBMAT)EXBMAT=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6,side:THREE.DoubleSide});return EXBMAT;}
+function EXBM(){if(!EXBMAT)EXBMAT=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6,side:THREE.DoubleSide});/* v267: 걸레받이·문틀도 벽 색을 따라감 */EXBMAT.color.set(EXH.wc||'#fefefc');return EXBMAT;}
 function EXFM(){if(!EXFMAT)EXFMAT=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.78});EXFMAT.color.set(EXH.fc||'#ffffff');return EXFMAT;}
 function exAim(h,pt){const dir=pt.clone().sub(h.hp);if(dir.lengthSq()<1e-6)return;dir.normalize();h.can.position.copy(h.hp).addScaledVector(dir,.05);h.can.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),dir);h.lens.position.copy(h.hp).addScaledVector(dir,.106);h.lens.lookAt(h.hp.clone().addScaledVector(dir,3));h.to.position.copy(pt);h.to.updateMatrixWorld();h.pt=pt.clone();}
 function exhParse(e){e=e&&typeof e==='object'?e:{};EXH.o=!!e.o;EXH.cur=e.cur&&typeof e.cur==='object'&&Array.isArray(e.cur.items)?e.cur:null;EXH.arc=Array.isArray(e.arc)?e.arc.filter(q=>q&&q.id).slice(0,60).map(q=>({id:String(q.id).slice(0,40),t:String(q.t||'').slice(0,80),st:String(q.st||'').slice(0,120),v:+q.v||1,at:+q.at||0})):[];const hx=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null;EXH.wc=hx(e.wc);EXH.fc=hx(e.fc);EXH.pal=Array.isArray(e.pal)?e.pal.map(hx).filter(Boolean).slice(0,16):[];
@@ -4401,7 +4409,7 @@ function exColorUI(which){const box=el('div','excol'),cur=()=>which==='f'?EXH.fc
     if(which==='f'){const b=el('button','swb none');b.style.cssText='height:28px;padding:0 8px;margin:0;border-radius:7px;border:1px solid rgba(0,0,0,.2);cursor:pointer;background:repeating-linear-gradient(45deg,#eee 0 5px,#fff 5px 10px);font-size:11px;flex:0 0 auto';b.title='기본 바닥 그대로';b.textContent='기본';if(!EXH.fc)b.classList.add('on');b.onclick=()=>set(null);row.append(b);}
     const all=EXCOL.concat((EXH.pal||[]).map(c=>['저장한 색',c]));for(const[nm,c]of all){const b=el('button','swb');b.style.cssText='width:28px;height:28px;min-width:28px;min-height:28px;flex:0 0 28px;padding:0;margin:0;border-radius:7px;border:1px solid rgba(0,0,0,.2);cursor:pointer;box-sizing:border-box';b.style.background=c;b.title=nm+' '+c;if((cur()||(which==='f'?'':'#fefefc'))===c)b.classList.add('on');b.onclick=()=>set(c);
       if(nm==='저장한 색'){b.oncontextmenu=ev=>{ev.preventDefault();ev.stopPropagation();pushUndo();EXH.pal=EXH.pal.filter(x=>x!==c);changed();draw();};b.title+=' · 오른쪽 클릭하면 목록에서 지워요';}row.append(b);}
-    const pk=el('div','pk'),inp=el('input');inp.type='color';inp.value=cur()||(which==='f'?'#d8d4cb':'#fefefc');inp.oninput=()=>{if(which==='f')EXH.fc=inp.value;else EXH.wc=inp.value;if(which==='f'&&!staffG.children.some(o=>o.userData&&o.userData.exf))staffBuild();else{EXWM();EXFM();}};inp.onchange=()=>{changed();staffBuild();draw();};
+    const pk=el('div','pk'),inp=el('input');inp.type='color';inp.value=cur()||(which==='f'?'#d8d4cb':'#fefefc');inp.oninput=()=>{if(which==='f')EXH.fc=inp.value;else EXH.wc=inp.value;if(which==='f'&&!staffG.children.some(o=>o.userData&&o.userData.exf))staffBuild();else{EXWM();EXFM();EXBM();}};inp.onchange=()=>{changed();staffBuild();draw();};
     const sv=el('button','b','＋ 이 색 저장');sv.onclick=()=>{const c=inp.value.toLowerCase();if(!EXH.pal)EXH.pal=[];if(EXCOL.some(q=>q[1]===c)||EXH.pal.includes(c)){toast('이미 목록에 있는 색이에요');return;}pushUndo();EXH.pal.push(c);if(EXH.pal.length>16)EXH.pal.shift();if(which==='f')EXH.fc=c;else EXH.wc=c;changed();staffBuild();draw();toast('색을 목록에 저장했어요');};
     pk.append(inp,el('span',null,'직접 고르기'),sv);box.append(row,pk);}
   draw();return box;}
@@ -4470,7 +4478,7 @@ function exhBuild(){for(let i=doorMeshes.length-1;i>=0;i--)if(doorMeshes[i].user
   const D=EXD;if(!D)return;const ux=(D.bx-D.ax)/D.L,uz=(D.bz-D.az)/D.L,nx=-uz,nz=ux,mx=(D.ax+D.bx)/2,mz=(D.az+D.bz)/2,R=staffPolys();
   const outS=R.some(P=>inPolyS(P,mx+nx*.15,mz+nz*.15))?-1:1;EXHM.outS=outS;
   const g=new THREE.Group();g.position.set(D.ax,0,D.az);g.rotation.y=-Math.atan2(uz,ux);staffG.add(g);EXHM.g=g;
-  const DH2=2.12,metal=new THREE.MeshStandardMaterial({color:0xf4f4f2,roughness:.4,metalness:.1});
+  const DH2=2.12,metal=EXBM();
   const B=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||g).add(o);return o;};
   const WMm=EXWM(),wz=outS*.05;
   B(.03,DH2,.05,WMm,.015,DH2/2,wz);B(.03,DH2,.05,WMm,D.L-.015,DH2/2,wz);
