@@ -57,9 +57,9 @@ function makeCongkak(THREE,opt){
   {const s=new THREE.Shape(),hl=D.L/2,hb=D.B/2,r=.05;
     s.moveTo(-hl+r,-hb);s.lineTo(hl-r,-hb);s.quadraticCurveTo(hl,-hb,hl,-hb+r);s.lineTo(hl,hb-r);s.quadraticCurveTo(hl,hb,hl-r,hb);s.lineTo(-hl+r,hb);s.quadraticCurveTo(-hl,hb,-hl,hb-r);s.lineTo(-hl,-hb+r);s.quadraticCurveTo(-hl,-hb,-hl+r,-hb);
     for(let i=0;i<16;i++){const p=pitXZ(i),h=new THREE.Path();if(isSt(i))h.absellipse(p.x,-p.z,D.SRX,D.SRZ,0,Math.PI*2,true,0);else h.absarc(p.x,-p.z,D.HR,0,Math.PI*2,true);s.holes.push(h);}
-    const geo=new THREE.ExtrudeGeometry(s,{depth:D.DEP,bevelEnabled:true,bevelThickness:D.BEV,bevelSize:D.BEV,bevelSegments:4,curveSegments:40,steps:1});geo.rotateX(-Math.PI/2);
+    const geo=new THREE.ExtrudeGeometry(s,{depth:D.DEP,bevelEnabled:true,bevelThickness:D.BEV,bevelSize:D.BEV,bevelSegments:3,curveSegments:24,steps:1});geo.rotateX(-Math.PI/2);
     const m=new THREE.Mesh(geo,[topMat,sideMat]);m.position.y=D.LEG+D.BEV;m.castShadow=m.receiveShadow=true;g.add(m);
-    const lathe=new THREE.LatheGeometry(Array.from({length:15},(_,k)=>{const a=k/14*Math.PI/2;return new THREE.Vector2(Math.max(1e-4,Math.sin(a)),-Math.cos(a));}),40);
+    const lathe=new THREE.LatheGeometry(Array.from({length:9},(_,k)=>{const a=k/8*Math.PI/2;return new THREE.Vector2(Math.max(1e-4,Math.sin(a)),-Math.cos(a));}),20);
     for(let i=0;i<16;i++){const p=pitXZ(i),c=new THREE.Mesh(lathe,cupMat);c.position.set(p.x,D.Y0-D.BEV,p.z);if(isSt(i))c.scale.set(D.SRX,D.SD,D.SRZ);else c.scale.set(D.HR,D.HD,D.HR);c.receiveShadow=true;g.add(c);}}
   /* 다리 네 개 */
   {const lg=new THREE.BoxGeometry(.05,D.LEG+.002,.06);for(const x of[-.34,.34])for(const z of[-.07,.07]){const l=new THREE.Mesh(lg,woodMat);l.position.set(x,(D.LEG+.002)/2,z);l.castShadow=true;g.add(l);
@@ -67,9 +67,9 @@ function makeCongkak(THREE,opt){
   /* 양 끝 용머리: 옆모습 실루엣을 두께 있게 깎은 모양 (사진의 조각 판처럼) */
   {const P=[[-.035,0],[.036,0],[.042,.045],[.034,.09],[.046,.13],[.075,.142],[.112,.148],[.12,.158],[.08,.166],[.062,.172],[.1,.182],[.128,.192],[.13,.205],[.1,.212],[.082,.222],[.07,.238],[.05,.236],[.04,.258],[.024,.244],[.008,.266],[-.006,.244],[-.024,.252],[-.028,.226],[-.05,.214],[-.036,.196],[-.056,.176],[-.04,.16],[-.058,.138],[-.042,.12],[-.056,.095],[-.042,.075],[-.052,.048],[-.04,.03]];
     const s=new THREE.Shape();s.moveTo(P[0][0],P[0][1]);s.lineTo(P[1][0],P[1][1]);s.splineThru(P.slice(2).map(([x,y])=>new THREE.Vector2(x,y)).concat([new THREE.Vector2(P[0][0],P[0][1])]));
-    const T=.044,geo=new THREE.ExtrudeGeometry(s,{depth:T-.012,bevelEnabled:true,bevelThickness:.006,bevelSize:.005,bevelSegments:4,curveSegments:6});geo.translate(0,0,-(T-.012)/2);geo.computeVertexNormals();
+    const T=.044,geo=new THREE.ExtrudeGeometry(s,{depth:T-.012,bevelEnabled:true,bevelThickness:.006,bevelSize:.005,bevelSegments:2,curveSegments:4});geo.translate(0,0,-(T-.012)/2);geo.computeVertexNormals();
     const headMat=new THREE.MeshStandardMaterial({map:woodTex,bumpMap:sideBump,bumpScale:.6,roughness:.48,color:0xf2e0d6});
-    const eyeM=new THREE.MeshStandardMaterial({color:0x1c0d06,roughness:.3}),eg=new THREE.SphereGeometry(.0065,12,8);
+    const eyeM=new THREE.MeshStandardMaterial({color:0x1c0d06,roughness:.3}),eg=new THREE.SphereGeometry(.0065,8,6);
     for(const sgn of[1,-1]){const hd=new THREE.Group();hd.position.set(sgn*D.HEADX,D.Y0-.002,0);hd.scale.set(sgn*D.HS,D.HS,D.HS);g.add(hd);
       const m=new THREE.Mesh(geo,headMat);m.castShadow=true;m.receiveShadow=true;hd.add(m);
       for(const z of[-1,1]){const e=new THREE.Mesh(eg,eyeM);e.position.set(.088,.205,z*(T/2+.001));e.scale.z=.5;hd.add(e);}
@@ -77,7 +77,7 @@ function makeCongkak(THREE,opt){
       tg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));tg.computeVertexNormals();hd.add(new THREE.Mesh(tg,new THREE.MeshStandardMaterial({color:0xf3e7d0,side:THREE.DoubleSide})));}}
 
   /* 씨앗: 개오지 조개껍데기 */
-  const seedGeo=new THREE.SphereGeometry(1,16,10),seedMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.38});
+  const seedGeo=new THREE.SphereGeometry(1,9,6),seedMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.38});
   const PAL=[0xf3ead6,0xefe1c4,0xf7f0e1,0xe8d8b8,0xf1e4ca],SEED_S=new THREE.Vector3(.0064,.0035,.0046);
   function seedQuat(k){return new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(k*3)*.25-.12,rnd(k*7)*Math.PI*2,rnd(k*11)*.25-.12));}
   function slot(i,k){const p=pitXZ(i),st=isSt(i),per=st?12:6,ly=Math.floor(k/per),j=k%per,dep=st?D.SD:D.HD,bot=D.Y0-D.BEV-dep,y=bot+.0034+ly*.005;
